@@ -5,7 +5,7 @@ export async function extract(url) {
   let full, size;
   async function read(start,end) {
     if(full) return full.subarray(start,end);
-    const res=await fetch(url,{headers:{Range:'bytes='+start+'-'+(end-1),'Accept-Encoding':'identity'},signal:AbortSignal.timeout(240000)});
+    const res=await fetch(url,{headers:{Range:'bytes='+start+'-'+(end-1),'Accept-Encoding':'identity'},signal:AbortSignal.timeout(600000)});
     if(!res.ok) throw Error('Geofabrik HTTP '+res.status);
     url=res.url || url;
     const data=Buffer.from(await res.arrayBuffer());

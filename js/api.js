@@ -1,4 +1,4 @@
-import {localStations} from './stations.js?v=31';
+import {localStations,rememberRegion,cachedRegion} from './stations.js?v=32';
 import {
   OVERPASS_PROXY_URL,
   OSRM_PROXY_URL,
@@ -130,7 +130,7 @@ export async function queryOverpass(query, parentSignal) {
 
     if (response.ok) {
       const data = await response.json();
-      if (!data.remark && Array.isArray(data.elements)) return data.elements;
+      if (!data.remark && Array.isArray(data.elements)) return rememberRegion(query,data.elements);
     }
     if ([400,403,429].includes(response.status)) {
       const errJson = await response.json().catch(() => ({}));
@@ -140,10 +140,12 @@ export async function queryOverpass(query, parentSignal) {
     }
   } catch (err) {
     if (parentSignal?.aborted) throw new DOMException('Request aborted', 'AbortError');
-    if (err.status) throw err;
+    if (err.status) {const cached=cachedRegion(query); if(cached) return cached; throw err;}
   }
 
-  return queryOverpassDirect(query, parentSignal);
+  const cached=cachedRegion(query);
+  if(cached) return cached;
+  return rememberRegion(query,await queryOverpassDirect(query,parentSignal));
 }
 
 export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { includeGeometry = false, preferShorter = false } = {}) {

@@ -1,4 +1,4 @@
-import {readFileSync,mkdtempSync,rmSync} from 'node:fs';
+import {readFileSync,renameSync,mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import assert from 'node:assert/strict';
 const zip=readFileSync(new URL('fixture.zip',import.meta.url));
@@ -17,7 +17,10 @@ for(const missing of [false,true]){
     return new Response(zip.subarray(start,end+1),{status:206,headers:{'content-range':'bytes '+range+'/'+zip.length}});
   };
   try{
-    await import('../scripts/build.mjs?missing='+missing);
+    await import('../scripts/update.mjs?missing='+missing);
+    renameSync(output+'/stations-vn.json',output+'/input.json');
+    globalThis.fetch=()=>{throw Error('Build attempted network')};
+    await import('../scripts/build.mjs?dir='+output);
     assert.ok(calls.includes(latest));
     assert.equal(calls.includes(root),missing);
     const result=JSON.parse(readFileSync(output+'/stations-vn.json'));

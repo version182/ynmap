@@ -1,14 +1,17 @@
 import assert from 'node:assert/strict';
 import {buildRouteOverpassQueries,buildBboxQuery} from './js/geo.js';
 
-import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
+import {renameSync,mkdtempSync,rmSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 const output=process.env.YNMAP_TEST_DIR=mkdtempSync(tmpdir()+'/test-ynmap-');
 process.on('exit',()=>rmSync(output,{recursive:true,force:true}));
 const cities=[[105.84,21.03],[108.23,16.06],[106.7,10.78],[105.78,10.03]];
 const elements=cities.flatMap(([lon,lat],i)=>Array.from({length:30},(_,j)=>({type:'way',id:i*30+j,center:{lat,lon:lon+j/10000},tags:{name:'Test'}})));
 globalThis.fetch=async()=>Response.json({elements});
-await import('./scripts/build.mjs');
+await import('./scripts/update.mjs');
+    renameSync(output+'/stations-vn.json',output+'/input.json');
+    globalThis.fetch=()=>{throw Error('Build attempted network')};
+    await import('./scripts/build.mjs?dir='+output);
 rmSync(output+'/stations-vn.json');
 const {queryOverpass,parseOverpassElements}=await import(output+'/js/api.js');
 let requests=[];
