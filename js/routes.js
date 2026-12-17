@@ -1,4 +1,4 @@
-import {chooseTrip} from './api.js?v=830';
+import {chooseTrip} from './api.js?v=910';
 const colors=['#a13c00','#7335b8','#00745d','#b21c60','#4a617c'];
 export function uniqueRoutes(routes){
   const seen=new Set();
@@ -33,7 +33,7 @@ export function renderChoices(route,pick){
   const box=document.getElementById('trip-options');
   box.replaceChildren();
   box.hidden=false;
-  document.getElementById('road-summary').textContent=(route.vehicle==='car'?'Ô tô':'Xe máy')+' · '+choices.length+' tuyến · Đang chọn tuyến '+(choices.indexOf(selected)+1);
+  document.getElementById('road-summary').textContent=(route.vehicle==='car'?'Ô tô':'Xe máy')+' · '+choices.length+' tuyến · Đang chọn tuyến '+(choices.indexOf(selected)+1)+(selected.ruleStatus?' · '+selected.ruleStatus:'');
   choices.forEach((leg,i)=>{
     const b=document.createElement('button');
     b.type='button';

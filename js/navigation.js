@@ -830,7 +830,7 @@ export class NavigationController {
     let activeLimit = null;
     let bestLimitDist = 90;
     for (const h of hazards) {
-      if (!h.speedLimit) continue;
+      if (!h.speedLimit || h.approximate) continue;
       const d = ahead(h);
       if (d>=0 && d < bestLimitDist) {
         bestLimitDist = d;

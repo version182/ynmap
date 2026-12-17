@@ -1,4 +1,5 @@
-import {signInfo} from './road-types.js?v=900';
+import {turnMarkers} from './restrictions.js?v=910';
+import {signInfo} from './road-types.js?v=910';
 import { alongRoute } from './corridor.js';
 
 export const HAZARDS_PROXY_URL = '/api/hazards';
@@ -35,13 +36,15 @@ export function parseHazardElements(elements) {
     const t = el.tags || {};
 
     const sign=String(t.traffic_sign||t['traffic_sign:forward']||t['traffic_sign:backward']||'').trim();
+    if(el.type==='way'&&sign==='VN:W.245'){list.push({id:'slow-'+el.id,type:'warning',icon:'!',label:'Đi chậm · vị trí ước tính trên đoạn OSM',speech:'Phía trước có đoạn cần đi chậm.',alertMeters:120,lat,lon});continue}
     const add=(type,icon,label,alertMeters)=>list.push({id:type+'-'+el.id,type,icon,label,
       speech:'Phía trước có '+label+'.',alertMeters,lat,lon,speedLimit:null});
     if(t.junction==='roundabout'||t.highway==='mini_roundabout'){
       add('roundabout','↺','Vòng xuyến',0);
       continue;
     }
-    const parts=sign.replace(/([RS]\.[EGH]),(\d)/gi,'$1~$2').split(/[;,]/).map(x=>x.replace('~',',')).map(x=>x.trim().replace(/^(?:VN:)?P\.?(127|128|130)(?=\[|$)/i,'VN:P.$1'));
+    const parts=sign.replace(/^VN:401,127\[(\d+)\]$/i,'I.401;VN:P.127[$1]').replace(/([RS]\.[EGH]),(\d)/gi,'$1~$2').split(/[;,]/).map(x=>x.replace('~',',')).map(x=>x.trim().replace(/^(?:VN:)?P\.?(127|128|130)(?=\[|$)/i,'VN:P.$1'));
+    if(sign==='yes'&&!t.maxspeed&&!t.highway)add('sign','?','Có biển báo · chưa rõ loại',0);
     const named=[...new Set(parts.map(signInfo).filter(item=>item && !(item.code==='P.127' && parseMaxSpeedValue(t.maxspeed))))];
     const signedLimit=parts.map(parseMaxSpeedValue).find(Boolean);
     if(t.enforcement==='average_speed')add('traffic_camera','📷','Camera tốc độ trung bình',300);
@@ -125,15 +128,16 @@ export function parseHazardElements(elements) {
     }
 
     const limit = parseMaxSpeedValue(t.maxspeed) || signedLimit;
+    const approximate=el.type==='way';
     if (limit) {
       list.push({
         id: `spd-${el.type}-${el.id}`,
         type: 'maxspeed',
         icon: String(limit),
-        label: `Giới hạn tốc độ ${limit} km/h`,
+        label: (approximate?'Đoạn đường OSM · ':'')+`Giới hạn tốc độ ${limit} km/h`,
         speech: `Đoạn đường giới hạn tốc độ ${limit} ki lô mét giờ.`,
-        alertMeters: 180,
-        speedLimit: limit,
+        alertMeters: approximate?0:180,
+        approximate, speedLimit: limit,
         lat,
         lon
       });
@@ -146,9 +150,9 @@ export function filterHazardsAlongRoute(hazards,routeFeature){
   const coords=routeFeature?.geometry?.coordinates;
   if(!coords?.length||!hazards?.length)return [];
   const last=new Map();
-  return alongRoute(coords,hazards,.045).filter(h=>{
+  return alongRoute(coords,hazards.filter(h=>h.type!=='restriction'),.045).filter(h=>{
     const maxOffset = h.type.includes('camera') ? .042 : (h.type === 'traffic_signals' || h.type === 'maxspeed' ? .036 : .026);
-    if(h.routeOffsetKm > maxOffset) return false;
+    if(h.routeOffsetKm > (h.approximate ? .004 : maxOffset)) return false;
     const key=h.type==='traffic_signals'||h.type==='traffic_camera'?h.type:h.type+'|'+h.label;
     const minSpacing = h.type === 'traffic_signals' ? .032 : (h.type === 'maxspeed' ? .12 : .045);
     if(!h.custom&&h.routeProgressKm-(last.get(key)??-1)<minSpacing)return false;
@@ -178,6 +182,10 @@ export function roadSnapshot() {
         }
       }catch{ /* Keep the national snapshot available. */ }
     }
+    try{
+      const r=await fetch('/rules/turns.json');
+      if(r.ok)all.push(...turnMarkers(await r.json()));
+    }catch{ /* The sign layer remains usable without junction overlays. */ }
     return all;
   }).catch(()=>null);
   return snapshot;

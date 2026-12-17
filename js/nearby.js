@@ -2,15 +2,16 @@ export function inView(source,custom,bounds){
   return [...custom,...source].filter(p=>bounds.contains([p.lon,p.lat]));
 }
 export function describe(points){
-  let lights=0,cameras=0,signs=0,rings=0;
+  let lights=0,cameras=0,signs=0,rings=0,limits=0;
   for(const h of points){
-    if(h.type==='roundabout')rings++;
+    if(h.type==='restriction'||h.approximate)limits++;
+    else if(h.type==='roundabout')rings++;
     else if(h.type==='traffic_signals')lights++;
     else if(h.type.includes('camera'))cameras++;
     else if(!['bump','level_crossing'].includes(h.type))signs++;
   }
-  const other=points.length-lights-cameras-signs-rings;
-  return [...(rings?[rings+' vòng xuyến']:[]),lights+' điểm đèn',signs+' biển',cameras+' camera',...(other?[other+' khác']:[])].join(' · ');
+  const other=points.length-limits-lights-cameras-signs-rings;
+  return [...(rings?[rings+' vòng xuyến']:[]),...(limits?[limits+' hạn chế OSM']:[]),lights+' điểm đèn',signs+' biển',cameras+' camera',...(other?[other+' khác']:[])].join(' · ');
 }
 
 const gap=(a,b)=>Math.hypot((a.lat-b.lat)*111195,(a.lon-b.lon)*111195*Math.cos(a.lat*Math.PI/180));

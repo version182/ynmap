@@ -1,4 +1,16 @@
-# YNMap V9.0
+# YNMap V9.1
+
+## Dữ liệu và lọc tuyến
+
+Bản trích xuất [Geofabrik Việt Nam ngày 16/12/2026](https://download.geofabrik.de/asia/vietnam/vietnam-261216.osm.pbf) thuộc [OpenStreetMap và cộng tác viên, ODbL 1.0](https://www.openstreetmap.org/copyright). Các tệp road-vn.json và rules/ là dữ liệu dẫn xuất theo ODbL 1.0. Không cần Python trên Vercel.
+
+Bật 🚦 và phóng tới mức 16. Nhấn nhãn tím OSM ↱ để xem quy tắc ở nút giao, phương tiện và hướng tiếp cận gần đúng. Nhãn OSM kèm số là tốc độ tham khảo của đoạn đường. Dấu hỏi là điểm chưa rõ loại biển. Đây không phải vị trí biển đã khảo sát. Điểm có tọa độ chưa đủ thông tin sẽ không tự chặn tuyến.
+
+Trước khi xếp hạng, ứng dụng tải dữ liệu theo ô địa lý của các tuyến và lọc ứng viên khớp hướng đi, phương tiện, đoạn đường cấm hoặc quan hệ hạn chế rẽ qua một nút. Bao gồm tuyến ghé trạm và tìm lại đường. Khi tất cả ứng viên bị loại, ứng dụng báo lỗi. Khi không tải được dữ liệu, bộ định tuyến gốc vẫn hoạt động và phần tóm tắt chính báo thiếu dữ liệu đối chiếu.
+
+Có thể bỏ sót đường cấm khi hình học tuyến khác OSM, mất đỉnh, rẽ qua nhiều đoạn, đường rất ngắn, biển theo giờ, giới hạn tải trọng, loại xe đặc biệt hoặc ngoại lệ. Có thể khớp nhầm đường chồng tầng. Các lệnh bắt buộc rẽ dùng hướng đoạn ra để phát hiện sai lệch rõ rệt. Kết quả không bảo đảm hợp lệ ngoài thực địa. Không suy ra lệnh cấm đi từ biển cấm dừng, cấm đỗ hay cấm còi.
+
+Workflow .github/workflows/roads.yml chạy lúc 03 giờ 30 Việt Nam trên nhánh mặc định nếu GitHub Actions được bật và được phép ghi. Tải OSM một lần, chạy scripts/restrictions.py và scripts/roads.py, kiểm thử và build trước khi ghi thay đổi. Chạy thủ công mặc định chỉ thử. Các tệp hiện hành được thay thế, lịch sử Git vẫn tăng. Ngày ghi trên tệp khi tự động cập nhật là ngày xử lý UTC khi nội dung đổi. Triển khai bằng npm run build, đầu ra dist.
 
 ## Tra cứu biển báo
 

@@ -1,4 +1,4 @@
-import {signs} from './sign-data.js?v=900';
+import {signs} from './sign-data.js?v=910';
 // Metadata for user pins and explicitly tagged OSM features.
 const groups=[
  ['Camera','traffic_camera','📷',250,['Camera giao thông','Camera giám sát xử phạt','Camera vượt đèn đỏ','Camera nhận diện biển số','Camera giám sát làn đường','Camera tốc độ trung bình']],
@@ -46,7 +46,9 @@ catalog.push(...book);
 export function signInfo(raw){
   const code=raw.trim().replace(/^(VN|VI):/i,'').split(': ')[0]
     .replace(/^R\.413([i-p])$/i,'R.412$1').replace(/^(DP|IE|[IPWRS])(?=\d)/i,'$1.');
-  return lookup.get(code.toLowerCase()) || byName.get(codes.get(code));
+  const numeric=code.match(/^([1-4])\d\d[a-z]?$/i);
+  const key=numeric?['','P','W','R','I'][numeric[1]]+'.'+code:code;
+  return lookup.get(key.toLowerCase()) || byName.get(codes.get(code));
 }
 const single=new Set(book.filter(h=>book.filter(b=>b.file===h.file).length===1).map(h=>h.code));
 function signGraphic(h){
@@ -75,6 +77,7 @@ export function pinSelector(){
 }
 
 export function signSvg(h){
+  if(h.approximate && Number.isInteger(h.speedLimit))return '<span class="sign-code">OSM '+h.speedLimit+'</span>';
   let face='';
   if(h.type==='maxspeed' && Number.isInteger(h.speedLimit) && h.speedLimit>0 && h.speedLimit<=140)
     face='<text x="50" y="69" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="'+(h.speedLimit>=100?40:54)+'" fill="#10151c">'+h.speedLimit+'</text>';

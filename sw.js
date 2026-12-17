@@ -1,26 +1,27 @@
-const CACHE_NAME = 'ynmap-shell-v900';
+const CACHE_NAME = 'ynmap-shell-v910';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './css/style.css?v=900',
-  './js/main.js?v=900',
-  './js/imagery.js?v=900',
-  './js/segments.js?v=900',
-  './js/nearby.js?v=900',
-  './js/routes.js?v=900',
-  './js/road-types.js?v=900',
-  './js/sign-data.js?v=900',
-  './js/sign-book.js?v=900',
-  './js/navigation.js?v=900',
-  './js/places.js?v=900',
-  './js/hazards.js?v=900',
-  './js/api.js?v=900',
+  './css/style.css?v=910',
+  './js/main.js?v=910',
+  './js/imagery.js?v=910',
+  './js/segments.js?v=910',
+  './js/nearby.js?v=910',
+  './js/routes.js?v=910',
+  './js/road-types.js?v=910',
+  './js/sign-data.js?v=910',
+  './js/restrictions.js?v=910',
+  './js/sign-book.js?v=910',
+  './js/navigation.js?v=910',
+  './js/places.js?v=910',
+  './js/hazards.js?v=910',
+  './js/api.js?v=910',
   './js/config.js',
   './js/corridor.js',
   './js/geo.js',
   './js/guidance.js',
-  './js/stations.js?v=900',
+  './js/stations.js?v=910',
   './js/storage.js',
   './js/weather.js',
   './icons/icon-192.png',
@@ -52,7 +53,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   // Không cache API động và stations-vn.json (đã lưu trong IndexedDB)
-  if (url.pathname.startsWith('/api/') || url.pathname.endsWith('/cameras-hcm.json') || url.pathname.endsWith('/road-vn.json') || url.pathname.endsWith('/stations-vn.json')) {
+  if (url.pathname.startsWith('/rules/') || url.pathname.startsWith('/api/') || url.pathname.endsWith('/cameras-hcm.json') || url.pathname.endsWith('/road-vn.json') || url.pathname.endsWith('/stations-vn.json')) {
     return;
   }
 

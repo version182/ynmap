@@ -1,19 +1,19 @@
-import {openSignBook} from './sign-book.js?v=900';
-import {installImagery} from './imagery.js?v=900';
-import {inView,describe,ringTurns,groupSignals} from './nearby.js?v=900';
-import {catalog,pinSelector,signSvg} from './road-types.js?v=900';
-import {driveTime,uniqueRoutes,alternatives,renderChoices} from './routes.js?v=900';
+import {openSignBook} from './sign-book.js?v=910';
+import {installImagery} from './imagery.js?v=910';
+import {inView,describe,ringTurns,groupSignals} from './nearby.js?v=910';
+import {catalog,pinSelector,signSvg} from './road-types.js?v=910';
+import {driveTime,uniqueRoutes,alternatives,renderChoices} from './routes.js?v=910';
 import { alongRoute, numbered } from './corridor.js';
-import { getSnapshot } from './stations.js?v=900';
-import { routePainter } from './guidance.js?v=900';
-import { NavigationController } from './navigation.js?v=900';
-import { parseDirectLocationInput } from './places.js?v=900';
+import { getSnapshot } from './stations.js?v=910';
+import { routePainter } from './guidance.js?v=910';
+import { NavigationController } from './navigation.js?v=910';
+import { parseDirectLocationInput } from './places.js?v=910';
 import {
   roadSnapshot, fetchRouteHazards,
   filterHazardsAlongRoute,
   buildShareRouteUrl,
   parseSharedRouteParams
-} from './hazards.js?v=900';
+} from './hazards.js?v=910';
 import {
   DEFAULT_CENTER,
   VIETNAM_BOUNDS_COORDS,
@@ -23,7 +23,7 @@ import {
   MAP_STYLE_LIGHT,
   MAP_STYLE_DARK,
   FUEL_ICON
-} from './config.js?v=900';
+} from './config.js?v=910';
 import {
   evaluateOpeningHours,
   evaluateArrivalStatus,
@@ -40,7 +40,7 @@ import {
   pickRecommendedNextStop,
   buildBboxQuery,
   buildRouteOverpassQueries
-} from './geo.js?v=900';
+} from './geo.js?v=910';
 import {
   parseOverpassElements,
   isAreaCached,
@@ -53,7 +53,7 @@ import {
   computeStationDetour,
   enrichTopStationsWithDetour,
   searchPlacesApi
-} from './api.js?v=900';
+} from './api.js?v=910';
 import {
   loadFavorites,
   saveFavorites,
@@ -71,7 +71,7 @@ import {
   deleteCustomHazard,
   exportUserBackup,
   importUserBackup
-} from './storage.js?v=900';
+} from './storage.js?v=910';
 
 const $ = (id) => document.getElementById(id);
 
@@ -511,6 +511,7 @@ function showTrip(stop) {
 
 let routeTarget = null;
 $('vehicle').onchange = () => {
+  if(!routeTarget && areaVisible)refreshAreaRoads();
   if (routeTarget) findGasAlongRoute(routeTarget.destination, { origin: routeTarget.origin });
   else $('detail-card').classList.remove('show');
 };
@@ -1975,11 +1976,14 @@ function displayPoints(){
   resetPins();
   if(routeMode?!showHazards:!areaVisible)return;
   const detailed=map.getZoom()>=16;
-  if(routeMode&&document.body.classList.contains('nav-active')){drawRoadPins(routeHazards);return}
+  if(routeMode&&document.body.classList.contains('nav-active')){drawRoadPins(routeHazards.filter(h=>map.getBounds().contains([h.lon,h.lat])));return}
   const nearby=!routeMode||(includeNearby&&detailed&&trafficData);
   const bounds=map.getBounds();
   const {top,left}=exposedMap();
+  const modeMask=$('vehicle').value==='scooter'?2:1;
   const points=inView(nearby?trafficData||[]:routeHazards,nearby?[...customHazards,...turnPins]:[],bounds).filter(h=>{
+    if(h.type==='restriction'&&(!detailed||!(h.mask&modeMask)))return false;
+    if(h.approximate&&!detailed)return false;
     const p=map.project([h.lon,h.lat]);
     return p.x>=left&&p.x<=innerWidth&&p.y>=top&&p.y<=innerHeight;
   });
@@ -2053,7 +2057,7 @@ function drawRoadPins(points){
     const el = document.createElement('div');
     el.className = 'hazard-pin';
     if(map.getZoom()>=17)el.classList.add('road-close');
-    const allowedHazardTypes = new Set(['roundabout','speed_camera', 'level_crossing', 'traffic_signals', 'bump', 'maxspeed', 'stop', 'yield', 'sign', 'traffic_camera', 'ban','warning','mandatory','info']);
+    const allowedHazardTypes = new Set(['restriction','roundabout','speed_camera', 'level_crossing', 'traffic_signals', 'bump', 'maxspeed', 'stop', 'yield', 'sign', 'traffic_camera', 'ban','warning','mandatory','info']);
     const safeType = allowedHazardTypes.has(h.type) ? h.type : 'speed_camera';
     const badge = document.createElement('div');
     badge.className = `hazard-badge ${safeType}${h.custom ? ' custom' : ''}`;
@@ -2065,6 +2069,7 @@ function drawRoadPins(points){
         dot.style.background=color;badge.append(dot);
       }
     }
+    if(safeType==='restriction')badge.textContent='OSM ↱';
     const svg=signSvg(h);
     if(svg)el.innerHTML=svg;
     else el.append(badge);
@@ -2077,7 +2082,7 @@ function drawRoadPins(points){
         caption.textContent=(h.exit?'Lối '+h.exit:'Vòng xuyến')+(h.signals?' · 🚦':'');
         el.append(caption);
       }
-    }else if(map.getZoom()>=17&&safeType!=='traffic_signals'){
+    }else if(map.getZoom()>=17&&safeType!=='traffic_signals'&&safeType!=='restriction'&&!h.approximate){
       const label=document.createElement('span');
       label.className='road-caption';
       label.textContent=h.label.split(' · ')[0];

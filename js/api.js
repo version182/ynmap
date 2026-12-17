@@ -1,5 +1,6 @@
-import {checkpoints,combine,km} from './segments.js?v=830';
-import {localStations,rememberRegion,cachedRegion} from './stations.js?v=830';
+import {nationalRules,checkedChoices} from './restrictions.js?v=910';
+import {checkpoints,combine,km} from './segments.js?v=910';
+import {localStations,rememberRegion,cachedRegion} from './stations.js?v=910';
 import {
   OVERPASS_PROXY_URL,
   OSRM_PROXY_URL,
@@ -173,7 +174,10 @@ async function splitRide(from,to,via,signal,progress){
     if(end===via)stationIndex=parts.length;
     from=end;
   }
-  return combine(parts,stationIndex);
+  const ride=combine(parts,stationIndex);
+  const choices=checkedChoices(ride.choices,'scooter',await nationalRules(ride.choices));
+  signal?.throwIfAborted();
+  return {...choices[0],choices};
 }
 
 export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { vehicle = "car", segment=false, progress, engine="default", includeGeometry = false, preferShorter = false, via = null, shape = false, alternatives = preferShorter } = {}) {
@@ -191,7 +195,7 @@ export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { vehicle = "ca
   const data = await res.json();
   if (data.code !== 'Ok' || !data.routes?.length) throw new Error('Không tìm được tuyến đường.');
 
-  const choices=data.routes.filter(r=>Number.isFinite(r.distance)&&r.distance>0&&Number.isFinite(r.duration)&&r.duration>0
+  let choices=data.routes.filter(r=>Number.isFinite(r.distance)&&r.distance>0&&Number.isFinite(r.duration)&&r.duration>0
     && (!includeGeometry || r.geometry?.coordinates?.length>=2)
     && (!shape || r.legs?.length===1)).map(route=>({
       distanceKm: route.distance/1000, durationMin:route.duration/60,
@@ -199,6 +203,10 @@ export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { vehicle = "ca
       geometry:includeGeometry?route.geometry:null
     }));
   if(!choices.length)throw Error('Không có tuyến đường hợp lệ.');
+  if(includeGeometry && !segment){
+    choices=checkedChoices(choices,vehicle,await nationalRules(choices));
+    signal?.throwIfAborted();
+  }
   return {...chooseTrip(choices,preferShorter),choices};
 }
 
