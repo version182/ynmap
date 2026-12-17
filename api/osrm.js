@@ -27,7 +27,7 @@ function parseAndValidateVietnamCoords(rawCoords) {
     if (!isInVietnam(lat, lon)) {
       throw new Error('All route coordinates must be within Vietnam bounds');
     }
-    rounded.push(`${lon.toFixed(4)},${lat.toFixed(4)}`);
+    rounded.push(`${lon.toFixed(6)},${lat.toFixed(6)}`);
   }
   return rounded.join(';');
 }
@@ -53,9 +53,10 @@ export default async function handler(req, res) {
   const overview = req.query?.overview === 'full' ? 'full' : 'false';
   const geometries = req.query?.geometries === 'geojson' ? 'geojson' : 'polyline';
 
+  const alternatives = req.query?.alternatives === 'true' && normalizedCoords.split(';').length === 2;
   const hash = crypto
     .createHash('sha256')
-    .update(`${normalizedCoords}|${overview}|${geometries}`)
+    .update(`${normalizedCoords}|${overview}|${geometries}|${alternatives}`)
     .digest('hex');
   const cacheKey = `cache:osrm:v2:${hash}`;
 
@@ -70,7 +71,7 @@ export default async function handler(req, res) {
   const timer = setTimeout(() => controller.abort(), 10000);
 
   try {
-    const targetUrl = `${OSRM_BASE}/${normalizedCoords}?overview=${overview}&geometries=${geometries}&steps=false`;
+    const targetUrl = `${OSRM_BASE}/${normalizedCoords}?overview=${overview}&geometries=${geometries}&steps=false&alternatives=${alternatives}`;
     const upstream = await fetch(targetUrl, {
       headers: {
         Accept: 'application/json',

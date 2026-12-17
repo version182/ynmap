@@ -798,7 +798,7 @@ async function findGasAlongRoute(destination) {
   setBusy($('btn-search'), true, 'Đang tìm...');
 
   try {
-    const mainLeg = await fetchOsrmLeg(origin, [destination.lat, destination.lon], controller.signal, { includeGeometry: true });
+    const mainLeg = await fetchOsrmLeg(origin, [destination.lat, destination.lon], controller.signal, { includeGeometry: true, preferShorter: true });
     if (requestId !== routeRequestId || controller.signal.aborted) return;
 
     const line = { type: 'Feature', properties: {}, geometry: mainLeg.geometry };

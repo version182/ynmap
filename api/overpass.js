@@ -4,9 +4,7 @@ import { getCache, setCache } from './_cache.js';
 import { isInVietnam, validateAndSnapBbox, MAX_AROUND_RADIUS_M } from './_geo.js';
 
 const OVERPASS_ENDPOINTS = [
-  'https://overpass.openstreetmap.fr/api/interpreter',
-  'https://lz4.overpass-api.de/api/interpreter',
-  'https://z.overpass-api.de/api/interpreter',
+  'https://overpass-api.de/api/interpreter',
   'https://overpass.private.coffee/api/interpreter'
 ];
 const OVERPASS_TTL_SEC = 1800;
@@ -19,7 +17,7 @@ function normalizeAndValidateOverpassQuery(rawQuery) {
   if (!query || query.length > 8000) {
     throw new Error('Invalid or missing Overpass query');
   }
-  if (!/amenity\s*=\s*["']?fuel["']?/i.test(query)) {
+  if (!/["']?amenity["']?\s*=\s*["']?fuel["']?/i.test(query)) {
     throw new Error('Only amenity=fuel queries are allowed');
   }
 
@@ -89,7 +87,7 @@ async function fetchFromMirror(endpoint, query, timeoutMs, controller) {
     }
 
     const json = await res.json();
-    if (!Array.isArray(json.elements)) {
+    if (json.remark || !Array.isArray(json.elements)) {
       throw new Error('Mirror missing elements array');
     }
     return { elements: json.elements };
@@ -154,7 +152,7 @@ export default async function handler(req, res) {
   }
 
   const hash = crypto.createHash('sha256').update(normalized.query).digest('hex');
-  const cacheKey = `cache:overpass:v2:${hash}`;
+  const cacheKey = `cache:overpass:v3:${hash}`;
   res.setHeader('X-Query-Mode', normalized.mode);
 
   const cached = await getCache(cacheKey, 300);

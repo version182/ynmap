@@ -8,9 +8,7 @@ import {
 import { normalizeStation, evaluateOpeningHours } from './geo.js';
 
 const DIRECT_OVERPASS_MIRRORS = [
-  'https://overpass.openstreetmap.fr/api/interpreter',
-  'https://lz4.overpass-api.de/api/interpreter',
-  'https://z.overpass-api.de/api/interpreter',
+  'https://overpass-api.de/api/interpreter',
   'https://overpass.private.coffee/api/interpreter'
 ];
 
@@ -98,7 +96,7 @@ async function queryOverpassDirect(query, parentSignal) {
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json();
-      if (!Array.isArray(json.elements)) throw new Error('Dữ liệu không hợp lệ');
+      if (json.remark || !Array.isArray(json.elements)) throw new Error('Dữ liệu không hợp lệ');
       controllers.forEach((c, i) => { if (i !== idx) c.abort(); });
       return json.elements;
     } finally {
@@ -110,7 +108,7 @@ async function queryOverpassDirect(query, parentSignal) {
     return await Promise.any(tasks);
   } catch {
     if (parentSignal?.aborted) throw new DOMException('Request aborted', 'AbortError');
-    throw new Error('Máy chủ dữ liệu Overpass đang quá tải, vui lòng thử lại sau vài giây');
+    throw new Error('Không nhận được dữ liệu từ Overpass, vui lòng kiểm tra kết nối và thử lại');
   } finally {
     parentSignal?.removeEventListener('abort', onParentAbort);
   }
@@ -132,35 +130,40 @@ export async function queryOverpass(query, parentSignal) {
 
     if (response.ok) {
       const data = await response.json();
-      if (Array.isArray(data.elements)) return data.elements;
+      if (!data.remark && Array.isArray(data.elements)) return data.elements;
     }
-    if (response.status === 400 || response.status === 403) {
+    if ([400,403,429].includes(response.status)) {
       const errJson = await response.json().catch(() => ({}));
-      throw new Error(errJson?.error || `Proxy Overpass lỗi (HTTP ${response.status})`);
+      const reason = response.status === 429 ? 'Quá nhiều yêu cầu, vui lòng thử lại sau một phút'
+        : response.status === 403 ? 'Tên miền chưa được phép truy cập API' : 'Truy vấn cây xăng không hợp lệ';
+      throw Object.assign(new Error(reason), {status:response.status, cause:errJson});
     }
   } catch (err) {
     if (parentSignal?.aborted) throw new DOMException('Request aborted', 'AbortError');
-    if (/Proxy Overpass lỗi|Forbidden|Invalid/i.test(err?.message || '')) throw err;
+    if (err.status) throw err;
   }
 
   return queryOverpassDirect(query, parentSignal);
 }
 
-export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { includeGeometry = false } = {}) {
+export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { includeGeometry = false, preferShorter = false } = {}) {
   const overview = includeGeometry ? 'full' : 'false';
   const geometries = includeGeometry ? 'geojson' : 'polyline';
   const coords = `${fromLatLon[1]},${fromLatLon[0]};${toLatLon[1]},${toLatLon[0]}`;
-  const url = `${OSRM_PROXY_URL}?coords=${encodeURIComponent(coords)}&overview=${overview}&geometries=${geometries}`;
+  const url = `${OSRM_PROXY_URL}?coords=${encodeURIComponent(coords)}&overview=${overview}&geometries=${geometries}&alternatives=${preferShorter}`;
 
   const res = await fetchWithTimeout(url, { headers: { Accept: 'application/json' } }, 15000, signal);
   if (!res.ok) throw new Error(`Proxy OSRM lỗi (HTTP ${res.status})`);
   const data = await res.json();
   if (data.code !== 'Ok' || !data.routes?.length) throw new Error('Không tìm được tuyến đường bằng ô tô.');
 
+  const route = preferShorter
+    ? data.routes.reduce((best, item) => item.distance < best.distance && (!includeGeometry || item.geometry?.coordinates?.length >= 2) ? item : best)
+    : data.routes[0];
   return {
-    distanceKm: data.routes[0].distance / 1000,
-    durationMin: data.routes[0].duration / 60,
-    geometry: includeGeometry ? data.routes[0].geometry : null
+    distanceKm: route.distance / 1000,
+    durationMin: route.duration / 60,
+    geometry: includeGeometry ? route.geometry : null
   };
 }
 

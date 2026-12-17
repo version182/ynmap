@@ -223,7 +223,7 @@ export function buildBboxQuery(box) {
   const e = Math.min(box.east + lonPad, VIETNAM_BOUNDS_COORDS.east).toFixed(4);
   return {
     paddedBox: { south: Number(s), west: Number(w), north: Number(n), east: Number(e) },
-    query: `[out:json][timeout:15];(node["amenity"="fuel"](${s},${w},${n},${e});way["amenity"="fuel"](${s},${w},${n},${e}););out center tags;`
+    query: `[out:json][timeout:15];(node["amenity"="fuel"](${s},${w},${n},${e});way["amenity"="fuel"](${s},${w},${n},${e}););out body center;`
   };
 }
 
@@ -271,7 +271,7 @@ export function buildRouteOverpassQueries(line) {
   const queries = [];
   for (let i = 0; i < clauses.length; i += 4) {
     const batch = clauses.slice(i, i + 4).join('');
-    queries.push(`[out:json][timeout:15];(${batch});out center tags;`);
+    queries.push(`[out:json][timeout:15];(${batch});out body center;`);
   }
   return queries;
 }
