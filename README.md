@@ -1,4 +1,33 @@
-# YNMap V9.1
+# YNMap V9.5
+
+Trong Thông số xe, nhập ngưỡng nhắc tốc độ cho từng phương tiện khi đường thiếu dữ liệu. Để trống để tắt. Khung xanh Tự đặt là ngưỡng cá nhân, không phải giới hạn pháp lý. Dấu hỏi nghĩa là chưa có mức phù hợp. Khi các làn khác nhau, ứng dụng hiển thị khoảng giá trị để nhắc kiểm tra biển đúng làn. Không lấy mức cao nhất làm giới hạn chung. Khung giờ đơn giản tính theo giờ Việt Nam.
+
+
+Khi dẫn đường hoặc chạy thử, vòng tròn có nhãn OSM cho biết tốc độ tham khảo của đoạn khớp với tuyến. Khi tốc độ hiển thị lớn hơn mức này, vòng tròn chuyển đỏ và ứng dụng yêu cầu phát cảnh báo nếu giọng nói được bật. Mỗi mức cảnh báo lặp lại sau tối thiểu 20 giây nếu vẫn vượt và mức không đổi. Biển sắp tới được thông báo riêng. Không tự áp tốc độ camera hoặc biển ghim cho cả đoạn.
+
+Dữ liệu rules/speed gồm 45.406 đối tượng đường từ bản OSM Việt Nam 16/12/2026. Dùng chiều hình học và loại xe khi có thông số riêng, nếu không có dùng giá trị chung. Không suy đoán khi dữ liệu mâu thuẫn, chưa tải xong, đường không khớp hoặc lệch tuyến trên 12 m. Có thể thiếu hoặc nhầm dữ liệu trên đường song song hay chồng tầng, GPS kém, giới hạn theo làn hoặc điều kiện riêng. Không thay thế biển thực tế.
+
+GitHub Actions chạy scripts/speeds.py trong cùng lượt cập nhật giao thông. Triển khai đầy đủ rules/speed, js/speed.js và .github/workflows/roads.yml cùng các tệp khác. Vercel chỉ chạy npm run build.
+
+Chọn phương tiện, mở **Thông số xe · Lịch ngày lễ** rồi nhập khối lượng thực tế gồm xe và hàng, tải trọng trục lớn nhất theo tấn và kích thước thực tế theo mét. Ứng dụng lưu riêng cho từng phương tiện trên trình duyệt. Nếu để trống thông số, ứng dụng bỏ qua phép so sánh đó. Ô tô vẫn dùng định tuyến ô tô con. Không dùng làm bộ định tuyến chuyên dụng cho xe tải hoặc xe chở hàng nguy hiểm.
+
+Dữ liệu OSM Việt Nam ngày 16/12/2026 có 298.462 bản ghi quy tắc, gồm 48.629 giới hạn theo đoạn và chiều trên 3.632 đối tượng đường, cùng 70 vị trí có thông số giới hạn. Không coi các vị trí đó là biển đã khảo sát thực địa. Đã thêm 620 quy tắc có ngày tháng cụ thể theo định dạng OSM. Hỗ trợ so sánh số đơn giản, lịch lặp hàng tuần hoặc theo ngày tháng, ngoại lệ ngày lễ và giờ qua đêm. Bỏ qua biểu thức chưa phân tích được. Không tự suy luận ý nghĩa của mọi tổ hợp biển phụ.
+
+Trong mục ghim, chọn P.115–P.119 để nhập giới hạn thực tế, hướng đi, loại xe, ngày và giờ. Với biển có ngoại lệ, chọn “Trừ ngày lễ” hoặc “Chỉ ngày lễ”. Khi chọn cả ngày, khoảng tính từ 00 giờ tới hết ngày. Lịch dùng múi giờ Việt Nam. Lịch gợi ý một số mốc 2026–2027, không đại diện toàn bộ kỳ nghỉ. Thêm hoặc xóa ngày theo quy định áp dụng, đặc biệt các kỳ nghỉ kéo dài, nghỉ bù và năm khác. Quy tắc theo ngày tháng cố định hoạt động độc lập với lịch này. Lịch và hồ sơ xe lưu cục bộ, chưa nằm trong bản sao lưu ghim. Tham khảo [lịch năm 2027](https://xaydungchinhsach.chinhphu.vn/lich-nghi-tet-nghi-le-2027-119261115134738791.htm).
+
+Cần cập nhật đồng thời mã nguồn, rules/, road-vn.json và .github/workflows/roads.yml. Chạy npm test và npm run build. Không cần chạy Python trên Vercel.
+
+## Lịch tuần đã có từ V9.2
+
+## Lịch cấm và ghim cá nhân
+
+Bản 16/12/2026 chứa 3.544 quy tắc có lịch, gồm 1.060 quy tắc tại nút giao và 2.484 quy tắc trên đoạn đường theo chiều và phương tiện. Đây là số quy tắc xử lý từ OSM, không phải số biển vật lý. Dữ liệu điểm thực địa của bản 9.1 được giữ nguyên.
+
+Bật 🚦 và phóng tới mức 16. Chạm ◷ ↱ để xem lịch Việt Nam. Màu xám biểu thị ngoài giờ lúc vẽ bản đồ. Khi tính tuyến và khi nhấn Bắt đầu, ứng dụng kiểm tra thời gian dự kiến đến điểm theo tỷ lệ chiều dài tuyến và tổng thời gian di chuyển, chưa tính ùn tắc hay thời gian dừng. Mốc kết thúc không thuộc giờ cấm. Lịch qua đêm tính theo ngày bắt đầu. Xem phần V9.3 về ngoại lệ và giới hạn hỗ trợ.
+
+Nhấn giữ bản đồ ngay trên đường bị hạn chế hoặc tâm nút giao. Mở “Tra cứu và ghim biển báo”, chọn biển cấm có hỗ trợ rồi chọn hướng xe chạy khi đến điểm, loại xe, thứ và khung giờ. Lựa chọn mặc định chỉ cảnh báo. Lưu trên thiết bị và có thể đưa vào bản sao lưu. Không ghim sát lề để chặn tuyến, vì ứng dụng đối chiếu đường chạy trong khoảng 5 m hoặc đỉnh rẽ trong khoảng 6 m. Không dùng cho đường chồng tầng hoặc khi chưa xác minh chính xác. Để bỏ hạn chế, chạm vào ghim, xác nhận xóa rồi tìm lại đường.
+
+Hỗ trợ ghim hạn chế theo mã P.101, P.102, P.103a–c, P.104, P.105, P.123a–b, P.124a–f và P.136–139. Đây là bộ lọc các phương án do dịch vụ định tuyến trả về. Các mã khác vẫn dùng để tra cứu hoặc cảnh báo.
 
 ## Dữ liệu và lọc tuyến
 
