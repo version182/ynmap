@@ -1,4 +1,4 @@
-import { VIETNAM_BOUNDS_COORDS, ROUTE_BUFFER_KM, DETOUR_TOP_K } from './config.js';
+import { VIETNAM_BOUNDS_COORDS, DETOUR_TOP_K } from './config.js';
 
 const DAY_CODES = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
@@ -63,8 +63,8 @@ function parseTimeRanges(value) {
 export function evaluateOpeningHours(raw, now = new Date()) {
   if (!raw || !String(raw).trim()) return { state: 'unknown', text: 'Chưa có dữ liệu giờ mở cửa', is247: false };
   const value = String(raw).trim();
-  if (/^(24\/7|24h|24 hours)$/i.test(value)) return { state: 'open', text: 'Mở cửa 24/7', is247: true };
-  if (/^(off|closed)$/i.test(value)) return { state: 'closed', text: value, is247: false };
+  if (/^(24\/7|24h|24 hours)\$/i.test(value)) return { state: 'open', text: 'Mở cửa 24/7', is247: true };
+  if (/^(off|closed)\$/i.test(value)) return { state: 'closed', text: value, is247: false };
 
   const day = (now.getDay() + 6) % 7;
   const minute = now.getHours() * 60 + now.getMinutes();
@@ -76,7 +76,7 @@ export function evaluateOpeningHours(raw, now = new Date()) {
   let hasRecognizedRule = false;
 
   for (const clause of clauses) {
-    const dayMatch = clause.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?)(?:,(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?)*)\s+(.+)$/);
+    const dayMatch = clause.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?)(?:,(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?)*)\s+(.+)\$/);
     const daySpec = dayMatch ? dayMatch[1] : '';
     const timeSpec = dayMatch ? dayMatch[2] : clause;
     const days = expandDaySpec(daySpec);
@@ -164,7 +164,7 @@ export function formatSignedDuration(minutes) {
   if (absMin < 60) return `${sign}${absMin} phút`;
   const h = Math.floor(absMin / 60);
   const m = absMin % 60;
-  return `${sign}${h}g${m > 0 ? ` ${m}p` : ''}`;
+  return `${sign}${h}g${m > 0 ? ` \${m}p` : ''}`;
 }
 
 export function detectSideOfRoute(line, progressKm, routeLengthKm, station, offsetKm) {
@@ -223,32 +223,55 @@ export function buildBboxQuery(box) {
   const e = Math.min(box.east + lonPad, VIETNAM_BOUNDS_COORDS.east).toFixed(4);
   return {
     paddedBox: { south: Number(s), west: Number(w), north: Number(n), east: Number(e) },
-    query: `[out:json][timeout:20];nwr["amenity"="fuel"](${s},${w},${n},${e});out center tags;`
+    query: `[out:json][timeout:15];(node["amenity"="fuel"](${s},${w},${n},${e});way["amenity"="fuel"](${s},${w},${n},${e}););out center tags;`
   };
 }
 
 export function buildRouteOverpassQueries(line) {
-  const simplified = window.turf.simplify(line, { tolerance: 0.001, highQuality: false });
-  let coords = simplified?.geometry?.coordinates || [];
-  if (coords.length < 2) coords = line.geometry.coordinates || [];
+  const coords = line?.geometry?.coordinates || [];
   if (coords.length < 2) return [];
 
-  const radiusMeters = Math.round(ROUTE_BUFFER_KM * 1000) + 150;
-  const chunkSize = 60;
-  const clauses = [];
+  const pad = 0.008;
+  const maxSpan = 0.25;
+  const boxes = [];
 
-  for (let i = 0; i < coords.length - 1; i += (chunkSize - 1)) {
-    const slice = coords.slice(i, i + chunkSize);
-    if (slice.length < 2) break;
-    const pairStr = slice.map(([lon, lat]) => `${lat.toFixed(4)},${lon.toFixed(4)}`).join(',');
-    clauses.push(`nwr["amenity"="fuel"](around:${radiusMeters},${pairStr});`);
+  let cur = null;
+  for (const [lon, lat] of coords) {
+    if (!cur) {
+      cur = { south: lat, north: lat, west: lon, east: lon };
+      continue;
+    }
+    const nextSouth = Math.min(cur.south, lat);
+    const nextNorth = Math.max(cur.north, lat);
+    const nextWest = Math.min(cur.west, lon);
+    const nextEast = Math.max(cur.east, lon);
+
+    if (nextNorth - nextSouth > maxSpan || nextEast - nextWest > maxSpan) {
+      boxes.push(cur);
+      cur = { south: lat, north: lat, west: lon, east: lon };
+    } else {
+      cur.south = nextSouth;
+      cur.north = nextNorth;
+      cur.west = nextWest;
+      cur.east = nextEast;
+    }
+  }
+  if (cur) boxes.push(cur);
+
+  const clauses = [];
+  for (const b of boxes) {
+    const s = Math.max(b.south - pad, VIETNAM_BOUNDS_COORDS.south).toFixed(4);
+    const w = Math.max(b.west - pad, VIETNAM_BOUNDS_COORDS.west).toFixed(4);
+    const n = Math.min(b.north + pad, VIETNAM_BOUNDS_COORDS.north).toFixed(4);
+    const e = Math.min(b.east + pad, VIETNAM_BOUNDS_COORDS.east).toFixed(4);
+    if (Number(s) >= Number(n) || Number(w) >= Number(e)) continue;
+    clauses.push(`node["amenity"="fuel"](${s},${w},${n},${e});way["amenity"="fuel"](${s},${w},${n},${e});`);
   }
 
   const queries = [];
-  const clausesPerReq = 3;
-  for (let i = 0; i < clauses.length; i += clausesPerReq) {
-    const batch = clauses.slice(i, i + clausesPerReq).join('');
-    queries.push(`[out:json][timeout:25];(${batch});out center tags;`);
+  for (let i = 0; i < clauses.length; i += 4) {
+    const batch = clauses.slice(i, i + 4).join('');
+    queries.push(`[out:json][timeout:15];(${batch});out center tags;`);
   }
   return queries;
 }
