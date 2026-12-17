@@ -4,5 +4,9 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "javascript-obfuscator": "^5.12.1",
+    "terser": "^5.51.4"
   }
 }
