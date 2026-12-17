@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="./css/style.css?v=801" />
+  <link rel="stylesheet" href="./css/style.css?v=810" />
 </head>
 <body>
   <div id="map" aria-label="Bản đồ cây xăng"></div>
@@ -193,7 +193,7 @@
     </div>
 
     <div class="panel-foot">
-      <div>Bản đồ: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM</a> · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a><span id="snapshot-date"> · V8.0.1</span></div>
+      <div>Bản đồ: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM</a> · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a><span id="snapshot-date"> · V8.1</span></div>
       <div class="backup-links"><button id="btn-export-backup" type="button">⬇ Sao lưu</button> · <button id="btn-import-backup" type="button">⬆ Khôi phục</button><input id="backup-file-input" type="file" accept="application/json,.json" hidden /></div>
     </div>
   </aside>
@@ -241,6 +241,9 @@
     <span id="status-text">Đang khởi tạo bản đồ 3D...</span>
   </div>
 
+  <section id="road-counts" hidden aria-label="Dữ liệu giao thông">
+    <button id="road-scope" type="button"></button><div id="road-numbers"></div>
+  </section>
   <div class="map-controls">
     <button id="area-roads" class="map-control" type="button" aria-pressed="false" title="Biển báo, camera và đèn tín hiệu" aria-label="Biển báo, camera và đèn tín hiệu">🚦</button>
     <button id="btn-reset-north" class="map-control" type="button" hidden title="Đưa bản đồ về hướng Bắc" aria-label="Đưa bản đồ về hướng Bắc"><strong>N↑</strong></button>
@@ -260,6 +263,6 @@
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
-  <script type="module" src="./js/main.js?v=801"></script>
+  <script type="module" src="./js/main.js?v=810"></script>
 </body>
 </html>

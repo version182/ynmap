@@ -25,3 +25,9 @@ const raw=JSON.parse(readFileSync('road-vn.json')).elements;
 const categories=Object.groupBy(parseHazardElements(raw),h=>h.type);
 for(const k of ['speed_camera','traffic_camera','traffic_signals','sign','stop','maxspeed'])assert.ok(categories[k].length);
 console.log(Object.fromEntries(Object.entries(categories).map(([k,v])=>[k,v.length])));
+
+const {inView,describe}=await import('../js/nearby.js');
+const junction=inView(parseHazardElements(raw),[],{contains:([x,y])=>Math.hypot((x-108.217)*106800,(y-16.06076)*111200)<200});
+assert.ok(junction.some(h=>h.type==='traffic_signals'));
+assert.match(describe(junction),/điểm đèn/);
+console.log('Hoàng Diệu',describe(junction));

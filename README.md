@@ -1,4 +1,6 @@
-# YNMap V8.0.1
+# YNMap V8.1
+
+Khi xem tuyến, phóng to từ mức 16 để hiện các điểm trong khu vực. Bấm Trong khung hình để chuyển qua Chỉ dọc tuyến. Các con số là điểm dữ liệu, có thể gồm nhiều điểm ở cùng giao lộ. Biểu tượng đèn ba màu chỉ đánh dấu vị trí. Cảnh báo giọng nói vẫn lọc theo tuyến.
 
 Bản nâng cấp từ version182/ynmap tại commit 96c5260. Cài bằng npm ci, kiểm tra với npm test và chạy npm run build. Vercel dùng thư mục dist và các hàm trong api. Giữ cameras-hcm.json, CAMERA-NOTICES.md, road-vn.json và stations-vn.json ở thư mục gốc. Không cần tải dữ liệu ngoài khi build.
 
