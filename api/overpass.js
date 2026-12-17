@@ -4,8 +4,9 @@ import { getCache, setCache } from './_cache.js';
 import { isInVietnam, validateAndSnapBbox, MAX_AROUND_RADIUS_M } from './_geo.js';
 
 const OVERPASS_ENDPOINTS = [
-  'https://overpass-api.de/api/interpreter',
-  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://overpass.openstreetmap.fr/api/interpreter',
+  'https://lz4.overpass-api.de/api/interpreter',
+  'https://z.overpass-api.de/api/interpreter',
   'https://overpass.private.coffee/api/interpreter'
 ];
 const OVERPASS_TTL_SEC = 1800;
@@ -68,7 +69,7 @@ function normalizeAndValidateOverpassQuery(rawQuery) {
 }
 
 async function fetchFromMirror(endpoint, query, timeoutMs, controller) {
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const timer = setTimeout(() => controller.abort(new Error('Timeout')), timeoutMs);
   try {
     const res = await fetch(endpoint, {
       method: 'POST',
@@ -81,15 +82,15 @@ async function fetchFromMirror(endpoint, query, timeoutMs, controller) {
     });
 
     if (res.status === 429 || res.status >= 500) {
-      throw new Error(`Mirror ${endpoint} busy (HTTP ${res.status})`);
+      throw new Error(`Mirror busy (HTTP ${res.status})`);
     }
     if (!res.ok) {
-      throw new Error(`Mirror ${endpoint} error (HTTP ${res.status})`);
+      throw new Error(`Mirror error (HTTP ${res.status})`);
     }
 
     const json = await res.json();
     if (!Array.isArray(json.elements)) {
-      throw new Error(`Mirror ${endpoint} missing elements array`);
+      throw new Error('Mirror missing elements array');
     }
     return { elements: json.elements };
   } finally {
@@ -97,7 +98,7 @@ async function fetchFromMirror(endpoint, query, timeoutMs, controller) {
   }
 }
 
-async function queryMirrorsRace(query, timeoutMs = 11000) {
+async function queryMirrorsRace(query, timeoutMs = 18000) {
   const controllers = OVERPASS_ENDPOINTS.map(() => new AbortController());
   const tasks = OVERPASS_ENDPOINTS.map((endpoint, idx) =>
     fetchFromMirror(endpoint, query, timeoutMs, controllers[idx]).then(result => {
@@ -110,9 +111,8 @@ async function queryMirrorsRace(query, timeoutMs = 11000) {
 
   try {
     return await Promise.any(tasks);
-  } catch (aggErr) {
-    const firstMsg = aggErr?.errors?.[0]?.message || aggErr?.message || 'All mirrors failed';
-    throw new Error(firstMsg);
+  } catch {
+    throw new Error('Các máy chủ Overpass đều đang quá tải hoặc phản hồi chậm');
   }
 }
 
@@ -165,7 +165,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const payload = await queryMirrorsRace(normalized.query, 11000);
+    const payload = await queryMirrorsRace(normalized.query, 18000);
     await setCache(cacheKey, payload, OVERPASS_TTL_SEC);
     res.setHeader('X-Cache', 'MISS');
     res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=3600');
