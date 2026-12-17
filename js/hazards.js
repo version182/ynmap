@@ -1,4 +1,4 @@
-import {signInfo} from './road-types.js?v=840';
+import {signInfo} from './road-types.js?v=850';
 import { alongRoute } from './corridor.js';
 
 export const HAZARDS_PROXY_URL = '/api/hazards';
@@ -162,15 +162,20 @@ export function roadSnapshot() {
     const data=await r.json();
     if(!data.elements?.length)throw Error('Empty snapshot');
     const all=parseHazardElements(data.elements);
-    try{
-      const res=await fetch('/cameras-hcm.json');
-      if(res.ok){
-        const base=all.filter(h=>h.type==='traffic_camera');
-        for(const h of parseHazardElements((await res.json()).elements)){
-          if(!base.some(p=>Math.hypot(p.lat-h.lat,p.lon-h.lon)<.00008))all.push(h);
+    const baseCams=all.filter(h=>h.type==='traffic_camera');
+    for(const camFile of ['/cameras-hcm.json','/cameras-danang.json']){
+      try{
+        const res=await fetch(camFile);
+        if(res.ok){
+          for(const h of parseHazardElements((await res.json()).elements)){
+            if(!baseCams.some(p=>Math.hypot(p.lat-h.lat,p.lon-h.lon)<.00008)){
+              all.push(h);
+              baseCams.push(h);
+            }
+          }
         }
-      }
-    }catch{ /* Keep the national snapshot available. */ }
+      }catch{ /* Keep the national snapshot available. */ }
+    }
     return all;
   }).catch(()=>null);
   return snapshot;
