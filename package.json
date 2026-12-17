@@ -1,5 +1,9 @@
 {
   "name": "ban-do-cay-xang-vn",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node test.mjs && node test-snapshot.mjs"
+  }
 }
