@@ -44,7 +44,7 @@ const VIETNAM_BOUNDS = L.latLngBounds([
   [VIETNAM_BOUNDS_COORDS.north, VIETNAM_BOUNDS_COORDS.east]
 ]);
 
-// ===== KHỞI TẠO BẢN ĐỒ (NỀN OPENSTREETMAP MIỄN PHÍ) =====
+// ===== KHỞI TẠO BẢN ĐỒ =====
 const map = L.map('map', {
   zoomControl: false,
   preferCanvas: true,
@@ -74,6 +74,7 @@ let selectedStopStationId = null;
 let currentFilter = 'all';
 let currentRoute = null;
 let routeMode = false;
+let lastLoadError = null;
 
 const favoriteStationsMap = loadFavorites();
 let routeHistoryList = loadRouteHistory();
@@ -416,15 +417,23 @@ function updateCounts() {
 
   if (routeMode) {
     $('list-title').textContent = 'Cây xăng dọc lộ trình';
-    $('result-count').textContent = total
-      ? (shown === total ? `${total} trạm sát tuyến (≤ ${Math.round(ROUTE_BUFFER_KM * 1000)} m)` : `${shown}/${total} trạm phù hợp trên tuyến`)
-      : 'Không có trạm phù hợp trên tuyến';
+    if (lastLoadError && !total) {
+      $('result-count').textContent = 'Lỗi tải dữ liệu trên tuyến';
+    } else {
+      $('result-count').textContent = total
+        ? (shown === total ? `${total} trạm sát tuyến (≤ ${Math.round(ROUTE_BUFFER_KM * 1000)} m)` : `${shown}/${total} trạm phù hợp trên tuyến`)
+        : 'Không có trạm phù hợp trên tuyến';
+    }
   } else if (currentFilter === 'favorite') {
     $('list-title').textContent = 'Trạm xăng yêu thích';
     $('result-count').textContent = `${shown} trạm đã lưu`;
   } else {
     $('list-title').textContent = 'Danh sách cây xăng';
-    $('result-count').textContent = total === shown ? `${total} trạm được tìm thấy` : `${shown}/${total} trạm phù hợp`;
+    if (lastLoadError && !total) {
+      $('result-count').textContent = 'Lỗi tải dữ liệu';
+    } else {
+      $('result-count').textContent = total === shown ? `${total} trạm được tìm thấy` : `${shown}/${total} trạm phù hợp`;
+    }
   }
 }
 
@@ -487,14 +496,17 @@ function renderList() {
     state.className = 'state-box';
     const icon = document.createElement('div');
     icon.className = 'state-icon';
-    icon.textContent = currentFilter === 'favorite' ? '♡' : (currentFilter === 'all' ? '⌕' : '◌');
+    icon.textContent = lastLoadError ? '!' : (currentFilter === 'favorite' ? '♡' : (currentFilter === 'all' ? '⌕' : '◌'));
 
     const title = document.createElement('p');
     title.className = 'state-title';
     const text = document.createElement('p');
     text.className = 'state-text';
 
-    if (currentFilter === 'favorite') {
+    if (lastLoadError) {
+      title.textContent = 'Không tải được dữ liệu cây xăng';
+      text.textContent = `${lastLoadError}. Bấm nút tải lại (↻) ở góc trên để thử lại.`;
+    } else if (currentFilter === 'favorite') {
       title.textContent = 'Chưa có trạm xăng yêu thích';
       text.textContent = 'Bấm chọn một cây xăng rồi nhấn "♡ Lưu" để truy cập nhanh sau này.';
     } else if (routeMode) {
@@ -605,6 +617,8 @@ function closeDetail() {
 // ===== TẢI TRẠM THEO KHUNG BẢN ĐỒ =====
 async function loadGasStationsInBbox({ force = false } = {}) {
   if (routeMode && !force) return;
+  lastLoadError = null;
+
   if (!routeMode && currentFilter === 'favorite') {
     refreshFavoriteSourceStations();
     renderMarkers();
@@ -647,6 +661,7 @@ async function loadGasStationsInBbox({ force = false } = {}) {
     const elements = await queryOverpass(query, controller.signal);
     if (requestId !== bboxRequestId || controller.signal.aborted || routeMode || currentFilter === 'favorite') return;
 
+    lastLoadError = null;
     parseOverpassElements(elements);
     recordCachedArea(paddedBox);
     stations = getCachedStationsInBox(box);
@@ -657,10 +672,10 @@ async function loadGasStationsInBbox({ force = false } = {}) {
     if (!stations.length) showToast('Chưa tìm thấy cây xăng tại khu vực này.');
   } catch (error) {
     if (error.name === 'AbortError' || requestId !== bboxRequestId) return;
+    lastLoadError = error.message || 'Lỗi kết nối dữ liệu cây xăng';
     setMapStatus('Không tải được dữ liệu cây xăng', 'error');
-    $('result-count').textContent = 'Lỗi tải dữ liệu';
-    showToast(`${error.message || 'Không thể tải dữ liệu'}. Thử lại sau ít phút.`);
-    if (!stations.length) renderList();
+    showToast(`${lastLoadError}. Thử lại sau ít phút.`);
+    renderList();
   }
 }
 
@@ -719,6 +734,7 @@ function clearRoute({ keepSearchText = false } = {}) {
   routeMode = false;
   currentRoute = null;
   selectedStopStationId = null;
+  lastLoadError = null;
   clearDetourLayer();
   if (routeController) routeController.abort();
   routeController = null;
@@ -765,6 +781,7 @@ async function findGasAlongRoute(destination) {
   const requestId = ++routeRequestId;
 
   resetFilterToAll();
+  lastLoadError = null;
   routeMode = false;
   currentRoute = null;
   stations = [];
@@ -868,6 +885,7 @@ async function findGasAlongRoute(destination) {
       stations = [];
     }
 
+    lastLoadError = null;
     updateStationDistances();
 
     const nextStop = pickRecommendedNextStop(stations);
@@ -889,9 +907,14 @@ async function findGasAlongRoute(destination) {
     }
   } catch (error) {
     if (error.name === 'AbortError' || requestId !== routeRequestId) return;
-    if (!currentRoute) routeMode = false;
+    lastLoadError = error.message || 'Lỗi kết nối dữ liệu cây xăng';
+    if (!currentRoute) {
+      routeMode = false;
+    } else {
+      $('route-subtitle').textContent = `${currentRoute.distanceKm.toFixed(1)} km · lỗi tải trạm xăng (bấm ↻ để thử lại)`;
+    }
     setMapStatus('Không thể hoàn tất tìm cây xăng dọc tuyến', 'error');
-    showToast(error.message || 'Có lỗi khi tìm lộ trình.');
+    showToast(lastLoadError);
     renderMarkers();
   } finally {
     if (requestId === routeRequestId) setBusy($('btn-search'), false);
@@ -1009,6 +1032,7 @@ document.querySelectorAll('.chip').forEach(button => {
     currentFilter = button.dataset.filter;
     document.querySelectorAll('.chip').forEach(chip => chip.classList.toggle('active', chip === button));
     if (!routeMode && currentFilter === 'favorite') {
+      lastLoadError = null;
       refreshFavoriteSourceStations();
       renderMarkers();
       setMapStatus(`Đang xem ${stations.length} trạm xăng yêu thích`, 'ok');
