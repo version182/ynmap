@@ -1,28 +1,5 @@
-import { Ratelimit } from '@upstash/ratelimit';
-import { getRedisClient } from './_redis.js';
-
-const FALLBACK_RATE_STORE = new Map();
-const LIMITER_CACHE = new Map();
-const MAX_FALLBACK_IPS = 1000;
-
-function getUpstashLimiter(bucket, limit, windowSec) {
-  const redis = getRedisClient();
-  if (!redis) return null;
-
-  const cacheKey = `${bucket}:${limit}:${windowSec}`;
-  if (!LIMITER_CACHE.has(cacheKey)) {
-    LIMITER_CACHE.set(
-      cacheKey,
-      new Ratelimit({
-        redis,
-        limiter: Ratelimit.slidingWindow(limit, `${windowSec} s`),
-        prefix: `rl:${bucket}`,
-        analytics: false
-      })
-    );
-  }
-  return LIMITER_CACHE.get(cacheKey);
-}
+const RATE_STORE = new Map();
+const MAX_TRACKED_IPS = 1000;
 
 function parseAllowedOrigins() {
   const raw = process.env.ALLOWED_ORIGINS || '';
@@ -67,55 +44,29 @@ function getClientIp(req) {
   return req.headers['x-real-ip'] || req.socket?.remoteAddress || 'unknown';
 }
 
-function checkFallbackMemoryLimit(key, limit, windowMs) {
+function checkMemoryLimit(key, limit, windowMs) {
   const now = Date.now();
-  if (FALLBACK_RATE_STORE.size >= MAX_FALLBACK_IPS) {
-    for (const [k, list] of FALLBACK_RATE_STORE.entries()) {
+  if (RATE_STORE.size >= MAX_TRACKED_IPS) {
+    for (const [k, list] of RATE_STORE.entries()) {
       const valid = list.filter(ts => now - ts < windowMs);
-      if (valid.length === 0) FALLBACK_RATE_STORE.delete(k);
-      else FALLBACK_RATE_STORE.set(k, valid);
+      if (valid.length === 0) RATE_STORE.delete(k);
+      else RATE_STORE.set(k, valid);
     }
   }
 
-  const history = (FALLBACK_RATE_STORE.get(key) || []).filter(ts => now - ts < windowMs);
+  const history = (RATE_STORE.get(key) || []).filter(ts => now - ts < windowMs);
   if (history.length >= limit) {
     return { success: false, limit, remaining: 0, reset: history[0] + windowMs };
   }
 
   history.push(now);
-  FALLBACK_RATE_STORE.set(key, history);
+  RATE_STORE.set(key, history);
   return {
     success: true,
     limit,
     remaining: Math.max(0, limit - history.length),
     reset: now + windowMs
   };
-}
-
-async function checkRateLimit({ bucket, ip, limit, windowMs }) {
-  const windowSec = Math.max(1, Math.round(windowMs / 1000));
-  const limiter = getUpstashLimiter(bucket, limit, windowSec);
-
-  if (!limiter) {
-    return {
-      ...checkFallbackMemoryLimit(`${bucket}:${ip}`, limit, windowMs),
-      backend: 'memory'
-    };
-  }
-
-  try {
-    const result = await limiter.limit(ip);
-    return { ...result, backend: 'upstash' };
-  } catch (err) {
-    console.error(`[rate-limit] Upstash error (${bucket}):`, err?.message || err);
-    return {
-      success: true,
-      limit,
-      remaining: limit,
-      reset: Date.now() + windowMs,
-      backend: 'bypass'
-    };
-  }
 }
 
 export async function guardRequest(req, res, options = {}) {
@@ -157,16 +108,15 @@ export async function guardRequest(req, res, options = {}) {
   }
 
   const ip = getClientIp(req);
-  const { success, limit: maxLimit, remaining, reset, backend } = await checkRateLimit({
-    bucket,
-    ip,
+  const { success, limit: maxLimit, remaining, reset } = checkMemoryLimit(
+    `${bucket}:${ip}`,
     limit,
     windowMs
-  });
+  );
 
   res.setHeader('X-RateLimit-Limit', String(maxLimit));
   res.setHeader('X-RateLimit-Remaining', String(Math.max(0, remaining)));
-  res.setHeader('X-RateLimit-Backend', backend);
+  res.setHeader('X-RateLimit-Backend', 'memory');
 
   if (!success) {
     const retryAfterSec = Math.max(1, Math.ceil((reset - Date.now()) / 1000));
