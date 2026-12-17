@@ -1,4 +1,4 @@
-import {signInfo} from './road-types.js?v=800';
+import {signInfo} from './road-types.js?v=801';
 import { alongRoute } from './corridor.js';
 
 export const HAZARDS_PROXY_URL = '/api/hazards';

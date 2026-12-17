@@ -29,6 +29,18 @@ for n in nodes:
                      tags={k:t[k] for k in keep if k in t}))
 if len(rows) < max(14000,len(old['elements'])*.90):
     raise ValueError('Incomplete snapshot')
+def camera_count(items):
+    def matches(t):
+        return (t.get('highway') == 'speed_camera' or
+                t.get('enforcement') in ('traffic_signals','red_light_camera','maxspeed','average_speed') or
+                (t.get('surveillance:type') in ('camera','ALPR') and
+                 'traffic' in (t.get('surveillance:zone'),t.get('surveillance'))))
+    return sum(matches(item['tags']) for item in items)
+
+count = camera_count(rows)
+if count < max(1, camera_count(old['elements'])*.90):
+    raise ValueError('Camera count dropped unexpectedly')
+print(count, 'camera points in Vietnam OSM extract')
 if rows != old['elements']:
     data = dict(date=sys.argv[2],license=old['license'],elements=rows)
     tmp = target.with_suffix('.tmp')

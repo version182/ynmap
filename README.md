@@ -1,4 +1,4 @@
-# YNMap V8.0
+# YNMap V8.0.1
 
 Bản nâng cấp từ version182/ynmap tại commit 96c5260. Cài bằng npm ci, kiểm tra với npm test và chạy npm run build. Vercel dùng thư mục dist và các hàm trong api. Giữ cameras-hcm.json, CAMERA-NOTICES.md, road-vn.json và stations-vn.json ở thư mục gốc. Không cần tải dữ liệu ngoài khi build.
 
@@ -10,7 +10,7 @@ Dữ liệu road-vn.json trích từ [Geofabrik Việt Nam](https://download.geo
 
 Bản phát hành bổ sung 783 vị trí từ [danh mục TP.HCM](https://github.com/MeoPaoo/camera-giao-thong-data) ngày 10/12/2026 sau khi gộp cùng tọa độ. Xem CAMERA-NOTICES.md. Ứng dụng chỉ dùng tọa độ và tên điểm. Không suy đoán camera xử phạt từ camera giao thông. Số liệu đèn là điểm gắn nhãn, có thể có nhiều điểm ở một giao lộ. Giữ trên bản đồ hoặc nhấp chuột phải để chọn một trong 59 loại ghim cá nhân, kể cả các loại chưa có nguồn dữ liệu toàn quốc. Ghim cá nhân lưu trên thiết bị.
 
-Khi cập nhật GitHub cần đưa cả .github/workflows/stations.yml vào repo. Lịch hiện có chạy lúc 02 giờ Việt Nam để cập nhật cây xăng và camera TP.HCM. Vào Chủ nhật hoặc khi chạy thủ công, máy GitHub Actions còn tải PBF Geofabrik và trích xuất dữ liệu đường bằng scripts/roads.py với osmium. Vercel và trình duyệt không chạy Python. Khi tải lỗi, các bước cập nhật giao thông giữ dữ liệu cũ. Nếu chạy thủ công, bỏ chọn preview để lưu. Chỉ ghi vào nhánh mặc định nếu kiểm thử và build đạt.
+Khi cập nhật GitHub cần đưa cả .github/workflows/stations.yml vào repo. Lịch chạy mỗi ngày lúc 02 giờ Việt Nam. GitHub Actions cập nhật cây xăng toàn quốc và tải bản PBF Việt Nam từ Geofabrik để trích xuất camera, biển báo, đèn tín hiệu bằng scripts/roads.py với osmium. Danh mục TP.HCM bổ sung cho dữ liệu toàn quốc. Mỗi nguồn được xử lý độc lập. Nếu thiếu nguồn toàn quốc, workflow báo lỗi sau khi lưu các thay đổi hợp lệ của nguồn khác. Vercel và trình duyệt không chạy Python. Khi tải lỗi, các bước cập nhật giao thông giữ dữ liệu cũ. Nếu chạy thủ công, bỏ chọn preview để lưu. Chỉ ghi vào nhánh mặc định nếu kiểm thử và build đạt.
 
 Ứng dụng lọc điểm cách tuyến tối đa 22 m, riêng camera 40 m. Có thể nhầm đường song song, chiều ngược lại hoặc đường trên cao. Khoảng cách cảnh báo dựa trên vị trí GPS chiếu lên tuyến. Khi thiếu tệp, ứng dụng thử truy vấn Overpass dọc tuyến, có thể bỏ sót một số đoạn. Luôn theo biển thực tế.
 
