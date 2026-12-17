@@ -1,16 +1,22 @@
-# YNMap V7.7
+# YNMap V8.0
 
-Bản nâng cấp từ version182/ynmap tại commit 121e43d. Cài bằng npm ci, kiểm tra với npm test và chạy npm run build. Vercel dùng thư mục dist và các hàm trong api. Giữ road-vn.json và stations-vn.json ở thư mục gốc. Không cần tải dữ liệu ngoài khi build.
+Bản nâng cấp từ version182/ynmap tại commit 96c5260. Cài bằng npm ci, kiểm tra với npm test và chạy npm run build. Vercel dùng thư mục dist và các hàm trong api. Giữ cameras-hcm.json, CAMERA-NOTICES.md, road-vn.json và stations-vn.json ở thư mục gốc. Không cần tải dữ liệu ngoài khi build.
 
 ## Cảnh báo giao thông
 
 Bật 🚦 khi xem bản đồ ở mức zoom từ 14. Sau khi tìm đường, mở dòng thống kê camera và đèn để xem danh sách theo chiều đi. Chọn một dòng để xem vị trí. Nút ẩn điểm chỉ điều khiển dấu trên bản đồ. Cảnh báo giọng nói dùng cài đặt âm thanh dẫn đường.
 
-Dữ liệu road-vn.json trích từ [Geofabrik Việt Nam](https://download.geofabrik.de/asia/vietnam.html) ngày 16/12/2026, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. Tệp chứa các điểm có nhãn giao thông, không phải danh sách chính thức hay đầy đủ. 45 điểm camera tốc độ và 20 điểm camera giao thông không cho biết thiết bị có đang hoạt động hay không. Đèn chỉ có vị trí. Bản này chưa cập nhật tự động tệp giao thông. GitHub Actions hằng ngày vẫn dành cho cây xăng.
+Dữ liệu road-vn.json trích từ [Geofabrik Việt Nam](https://download.geofabrik.de/asia/vietnam.html) ngày 16/12/2026, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. Tệp chứa các điểm có nhãn giao thông, không phải danh sách chính thức hay đầy đủ. 45 điểm camera tốc độ và 20 điểm camera giao thông không cho biết thiết bị có đang hoạt động hay không. Đèn chỉ có vị trí.
+
+Bản phát hành bổ sung 783 vị trí từ [danh mục TP.HCM](https://github.com/MeoPaoo/camera-giao-thong-data) ngày 10/12/2026 sau khi gộp cùng tọa độ. Xem CAMERA-NOTICES.md. Ứng dụng chỉ dùng tọa độ và tên điểm. Không suy đoán camera xử phạt từ camera giao thông. Số liệu đèn là điểm gắn nhãn, có thể có nhiều điểm ở một giao lộ. Giữ trên bản đồ hoặc nhấp chuột phải để chọn một trong 59 loại ghim cá nhân, kể cả các loại chưa có nguồn dữ liệu toàn quốc. Ghim cá nhân lưu trên thiết bị.
+
+Khi cập nhật GitHub cần đưa cả .github/workflows/stations.yml vào repo. Lịch hiện có chạy lúc 02 giờ Việt Nam để cập nhật cây xăng và camera TP.HCM. Vào Chủ nhật hoặc khi chạy thủ công, máy GitHub Actions còn tải PBF Geofabrik và trích xuất dữ liệu đường bằng scripts/roads.py với osmium. Vercel và trình duyệt không chạy Python. Khi tải lỗi, các bước cập nhật giao thông giữ dữ liệu cũ. Nếu chạy thủ công, bỏ chọn preview để lưu. Chỉ ghi vào nhánh mặc định nếu kiểm thử và build đạt.
 
 Ứng dụng lọc điểm cách tuyến tối đa 22 m, riêng camera 40 m. Có thể nhầm đường song song, chiều ngược lại hoặc đường trên cao. Khoảng cách cảnh báo dựa trên vị trí GPS chiếu lên tuyến. Khi thiếu tệp, ứng dụng thử truy vấn Overpass dọc tuyến, có thể bỏ sót một số đoạn. Luôn theo biển thực tế.
 
 ## Chọn đường
+
+Chọn Xe máy hoặc Ô tô rồi tìm đích. Vuốt ngang các thẻ tuyến để so sánh. Chọn thẻ hoặc chạm đoạn đường màu khác tách khỏi tuyến xanh. Tuyến xanh có dấu chọn trên thẻ tương ứng. Hãy chọn trước khi bấm Bắt đầu. Khi thêm trạm dừng, ứng dụng tính đường riêng qua trạm. Bỏ trạm để so sánh lại. Nếu lệch đường, ứng dụng tính lại từ GPS theo tiêu chí hiện có, dùng Ngắn hợp lý cho lựa chọn thủ công.
 
 Ngắn hợp lý ưu tiên quãng đường trong các phương án do dịch vụ trả về. Mức thời gian cộng thêm tối đa bằng 25% thời gian tuyến nhanh nhất, với mức sàn 45 giây và trần 10 phút. Trong nhóm cách tuyến ngắn nhất còn lại tối đa 10% và không quá 350 m, ứng dụng ưu tiên ít quay đầu, ít rẽ liên tiếp và ít rẽ vào đường có tên hẻm, kiệt, ngõ, ngách. Đây là quy tắc xếp hạng, không xác nhận biển cấm hay độ rộng đường. Thời gian không phản ánh ùn tắc trực tiếp.
 ## Tra cứu
@@ -42,10 +48,10 @@ Dùng Node.js 22 trở lên. npm test kiểm tra mã và dữ liệu. npm run bu
 
 ## Hướng dẫn tìm đường
 
-Mặc định dùng Xe máy với Valhalla motor_scooter trên toàn Việt Nam. Đổi sang Ô tô để dùng OSRM. Đổi phương tiện sẽ bỏ điểm ghé và tính lại tuyến. Xe máy chỉ tính đường ghé khi chọn trạm. Máy chủ Valhalla công cộng có thể giới hạn yêu cầu. Khi triển khai quy mô lớn, đặt VALHALLA_URL thành địa chỉ gốc máy chủ riêng, không kèm /route.
+Mặc định dùng Xe máy với Valhalla motor_scooter trên toàn Việt Nam. Ô tô dùng Valhalla auto, dự phòng OSRM driving. Đổi phương tiện sẽ bỏ điểm ghé và tính lại tuyến. Xe máy chỉ tính đường ghé khi chọn trạm. Máy chủ Valhalla công cộng có thể giới hạn yêu cầu. Khi triển khai quy mô lớn, đặt VALHALLA_URL thành địa chỉ gốc máy chủ riêng, không kèm /route.
 
 Chọn Ngắn hợp lý hoặc Ít thời gian hơn để so sánh các phương án dịch vụ định tuyến trả về. Thời gian là ước tính. Nếu chỉ có một phương án, hai lựa chọn sẽ cho cùng kết quả. Danh sách và bản đồ hiển thị các trạm cách tuyến đang xem tối đa 500 m ở cả hai bên. Số trên bản đồ khớp với số trong danh sách theo chiều đi. Khi đổi đường hoặc ghé trạm, số thứ tự được tính lại. Các dấu ở gần nhau được tách ra và nối về vị trí thật. Chọn Tất cả và Toàn tuyến để xem lại các trạm. Chọn một trạm để xem chi tiết, bấm Ghé trạm để tính một tuyến qua điểm dừng. Bỏ điểm dừng khôi phục tuyến chính.
 
 Mở Hướng rẽ và làn đường, chọn một bước để phóng to giao lộ. Làn xếp từ trái qua phải, màu xanh là làn phù hợp khi dịch vụ cung cấp dữ liệu làn. Dấu ✓ là làn phù hợp chưa có ký hiệu hướng cụ thể. Mũi tên trắng trên tuyến thể hiện chiều di chuyển. Đây là bản xem trước lộ trình, không định vị xe ở làn cụ thể. Tuân theo biển báo và vạch kẻ thực tế.
 
-V7.7 thử thêm hai hướng cho mọi cặp điểm đi và đến khác nhau khi tính tuyến ô tô chính. Áp dụng trên toàn quốc, không giới hạn cự ly hay tỷ lệ đi vòng. Điểm định hình tuyến không phải điểm dừng. Nếu các yêu cầu bổ sung gặp lỗi hoặc không cải thiện kết quả, ứng dụng giữ tuyến ban đầu. Không bảo đảm tìm được đường ngắn nhất tuyệt đối. Thời gian là ước tính của OSRM. Khi chọn ghé trạm, tuyến qua điểm dừng vẫn dùng một yêu cầu riêng.
+Khi dịch vụ ô tô thiếu phương án, ứng dụng có thể thử hai điểm trung gian. Điểm này không phải điểm dừng. Không bảo đảm mọi hành trình đều có nhiều phương án hoặc luôn tìm được tuyến ngắn nhất tuyệt đối.

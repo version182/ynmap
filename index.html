@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="./css/style.css?v=770" />
+  <link rel="stylesheet" href="./css/style.css?v=800" />
 </head>
 <body>
   <div id="map" aria-label="Bản đồ cây xăng"></div>
@@ -131,11 +131,11 @@
         <div>
           <strong id="route-title">Đang xem cây xăng dọc lộ trình</strong>
           <span id="route-subtitle"></span>
-          <span id="road-summary"></span>
+          <span id="road-summary"></span><div id="trip-options" role="group" aria-label="Chọn tuyến đường"></div>
           <span id="route-weather" class="route-weather" hidden></span>
           <div class="trip-tools">
             <button type="button" id="btn-start-nav" class="nav-btn-start">▶ Bắt đầu</button><button type="button" id="btn-sim-nav" class="nav-btn-sim" title="Mô phỏng chạy thử 3D dọc tuyến">▷ Chạy thử</button>
-            <select id="route-choice" aria-label="Ưu tiên tuyến đường"><option value="short">Ngắn hợp lý</option><option value="fast">Ít thời gian hơn</option></select>
+            <select id="route-choice" aria-label="Ưu tiên tuyến đường"><option value="short">Ngắn hợp lý</option><option value="fast">Ít thời gian hơn</option><option value="manual" disabled>Tự chọn</option></select>
             <button type="button" id="fit-trip">Toàn tuyến</button><button type="button" id="btn-reverse-route" title="Đảo chiều lộ trình (khứ hồi)">⇄ Đảo chiều</button><button type="button" id="btn-toggle-hazards" class="hazard-toggle-btn active" title="Hiện hoặc ẩn biển báo, đèn giao thông">🚦 Biển báo</button><button type="button" id="btn-share-route" title="Chia sẻ link lộ trình">🔗 Chia sẻ</button>
           </div>
           <details id="road-info" hidden><summary id="road-head"></summary><div id="road-list"></div></details>
@@ -193,7 +193,7 @@
     </div>
 
     <div class="panel-foot">
-      <div>Bản đồ: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM</a> · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a><span id="snapshot-date"> · V7.7</span></div>
+      <div>Bản đồ: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM</a> · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a><span id="snapshot-date"> · V8.0</span></div>
       <div class="backup-links"><button id="btn-export-backup" type="button">⬇ Sao lưu</button> · <button id="btn-import-backup" type="button">⬆ Khôi phục</button><input id="backup-file-input" type="file" accept="application/json,.json" hidden /></div>
     </div>
   </aside>
@@ -260,6 +260,6 @@
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
-  <script type="module" src="./js/main.js?v=770"></script>
+  <script type="module" src="./js/main.js?v=800"></script>
 </body>
 </html>

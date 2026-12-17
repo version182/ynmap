@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node test.mjs && node test-snapshot.mjs && node tests/geofabrik.mjs && node tests/offline.mjs && node tests/corridor.mjs && node tests/trips.mjs && node tests/data.mjs && node tests/navigation.mjs && node tests/road.mjs"
+    "test": "node test.mjs && node test-snapshot.mjs && node tests/geofabrik.mjs && node tests/offline.mjs && node tests/corridor.mjs && node tests/trips.mjs && node tests/data.mjs && node tests/navigation.mjs && node tests/road.mjs && node tests/options.mjs"
   },
   "devDependencies": {
     "javascript-obfuscator": "^5.12.1",

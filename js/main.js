@@ -1,14 +1,16 @@
+import {catalog,pinSelector} from './road-types.js?v=800';
+import {uniqueRoutes,alternatives,renderChoices} from './routes.js?v=800';
 import { alongRoute, numbered } from './corridor.js';
-import { getSnapshot } from './stations.js?v=770';
-import { routePainter } from './guidance.js?v=770';
-import { NavigationController } from './navigation.js?v=770';
-import { parseDirectLocationInput } from './places.js?v=770';
+import { getSnapshot } from './stations.js?v=800';
+import { routePainter } from './guidance.js?v=800';
+import { NavigationController } from './navigation.js?v=800';
+import { parseDirectLocationInput } from './places.js?v=800';
 import {
   roadSnapshot, fetchRouteHazards,
   filterHazardsAlongRoute,
   buildShareRouteUrl,
   parseSharedRouteParams
-} from './hazards.js?v=770';
+} from './hazards.js?v=800';
 import {
   DEFAULT_CENTER,
   VIETNAM_BOUNDS_COORDS,
@@ -18,7 +20,7 @@ import {
   MAP_STYLE_LIGHT,
   MAP_STYLE_DARK,
   FUEL_ICON
-} from './config.js?v=770';
+} from './config.js?v=800';
 import {
   evaluateOpeningHours,
   evaluateArrivalStatus,
@@ -35,7 +37,7 @@ import {
   pickRecommendedNextStop,
   buildBboxQuery,
   buildRouteOverpassQueries
-} from './geo.js?v=770';
+} from './geo.js?v=800';
 import {
   parseOverpassElements,
   isAreaCached,
@@ -48,7 +50,7 @@ import {
   computeStationDetour,
   enrichTopStationsWithDetour,
   searchPlacesApi
-} from './api.js?v=770';
+} from './api.js?v=800';
 import {
   loadFavorites,
   saveFavorites,
@@ -66,7 +68,7 @@ import {
   deleteCustomHazard,
   exportUserBackup,
   importUserBackup
-} from './storage.js?v=770';
+} from './storage.js?v=800';
 
 const $ = (id) => document.getElementById(id);
 
@@ -220,17 +222,14 @@ let userMarker = null;
 let destinationMarker = null;
 let activeContextPopup = null;
 let currentRouteGeometry = null;
-const paintRoute = routePainter(map, {
-  onSelectAlternative: () => {
-    if (!routeMode || !currentRoute?.choices?.length) return;
-    const sel = $('route-choice');
-    if (!sel) return;
-    sel.value = sel.value === 'short' ? 'fast' : 'short';
-    triggerHaptic(12);
-    findGasAlongRoute(currentRoute.destination, currentRoute);
-    showToast(sel.value === 'fast' ? '⚡ Đã chuyển sang tuyến ít thời gian hơn' : '📏 Đã chuyển sang tuyến ngắn hợp lý');
-  }
-});
+function selectRoute(index){
+  const route=currentRoute;
+  if(!route?.choices[index]||getActiveStopStation()||document.body.classList.contains('nav-active'))return;
+  if(route.selected===route.choices[index])return fitTrip();
+  triggerHaptic(12);
+  findGasAlongRoute(route.destination,route,index);
+}
+const paintRoute = routePainter(map,{onSelectAlternative:selectRoute});
 let stationMarkers = [];
 let hazardMarkers = [];
 let routeHazards = [];
@@ -442,6 +441,8 @@ function fitTrip() {
   if (!currentRouteGeometry?.coordinates?.length) return;
   const bounds = new maplibregl.LngLatBounds();
   for (const coord of currentRouteGeometry.coordinates) bounds.extend(coord);
+  if(!getActiveStopStation())for(const alt of currentRoute?.choices||[])
+    for(const coord of alt.geometry.coordinates)bounds.extend(coord);
   const mobile = window.matchMedia('(max-width: 700px)').matches;
   const panelHeight = document.querySelector('.panel')?.offsetHeight || 130;
   map.fitBounds(bounds, {
@@ -479,7 +480,9 @@ function updateFuelRangeBanner() {
 function showTrip(stop) {
   const d = stop?.detour;
   loadRouteHazards(d?.geometry ? {type:'Feature',properties:{},geometry:d.geometry} : currentRoute.line);
-  currentRouteGeometry = paintRoute(d?.geometry || currentRoute.line.geometry, d?.steps || currentRoute.steps);
+  $('trip-options').hidden=!!d;
+  $('route-choice').disabled=!!d;
+  currentRouteGeometry = paintRoute(d?.geometry || currentRoute.line.geometry, d?.steps || currentRoute.steps,d?null:alternatives(currentRoute));
   $('remove-stop').hidden = !stop;
   $('road-summary').style.display = stop ? 'none' : '';
   $('route-subtitle').textContent = d
@@ -1208,7 +1211,7 @@ function createDestinationMarkerElement(title) {
   return wrap;
 }
 
-async function findGasAlongRoute(destination, previous = null) {
+async function findGasAlongRoute(destination, previous = null, chosen = -1) {
   // Tính độ dài tuyến luôn hoạt động kể cả khi Turf.js chưa tải hoặc thiếu hàm
 
   const origin = previous?.origin || getReferencePosition();
@@ -1218,6 +1221,7 @@ async function findGasAlongRoute(destination, previous = null) {
     showToast('Chưa có GPS: lộ trình tạm tính từ điểm tham chiếu hiện tại. Bật GPS để chính xác hơn.');
   }
 
+  $('route-choice').disabled=false;
   if (routeController) routeController.abort();
   if (bboxController) bboxController.abort();
   clearDetourLayer();
@@ -1249,18 +1253,16 @@ async function findGasAlongRoute(destination, previous = null) {
   setBusy($('btn-search'), true, 'Đang tìm...');
 
   try {
-    const choices = previous?.choices || await compareTrips(origin, [destination.lat, destination.lon], controller.signal, vehicle);
+    const choices = previous?.choices || uniqueRoutes(await compareTrips(origin, [destination.lat, destination.lon], controller.signal, vehicle));
     if (requestId !== routeRequestId || controller.signal.aborted) return;
     $('road-summary').style.display = '';
     const picker = $('route-choice');
+    picker.disabled=false;
     const short = chooseTrip(choices, true);
     const fast = chooseTrip(choices, false);
-    const mainLeg = picker.value === 'short' ? short : fast;
+    const mainLeg = choices[chosen] || (picker.value !== 'fast' ? short : fast);
     picker.options[0].textContent = 'Ngắn hợp lý · ' + short.distanceKm.toFixed(2) + ' km';
     picker.options[1].textContent = 'Nhanh · ' + Math.max(1, Math.round(fast.durationMin)) + ' phút';
-    const road = mainLeg.firstLeg?.summary?.split(',')[0];
-    $('road-summary').textContent = (vehicle === 'scooter' ? 'Xe máy' : 'Ô tô') + (short === fast ? ' · Một tuyến ưu tiên' : '') + (road ? ' · qua ' + road : '');
-
     const line = { type: 'Feature', properties: {}, geometry: mainLeg.geometry };
     const routeLengthKm = (typeof window.turf?.length === 'function') ? window.turf.length(line, { units: 'kilometers' }) : lineLengthKm(line);
     if (!Number.isFinite(routeLengthKm) || routeLengthKm <= 0) {
@@ -1277,8 +1279,9 @@ async function findGasAlongRoute(destination, previous = null) {
     routeHistoryList = addRouteHistory(routeHistoryList, destination, baseRoute);
     routeMode = true;
     currentRoute = { origin, line, destination, choices, ...baseRoute, steps: mainLeg.steps };
-    const altLeg = picker.value === 'short' ? (fast !== short ? fast : null) : (short !== fast ? short : null);
-    currentRouteGeometry = paintRoute(line.geometry, mainLeg.steps, altLeg?.geometry || null);
+    currentRoute.selected=mainLeg;
+    renderChoices(currentRoute,selectRoute);
+    currentRouteGeometry=paintRoute(line.geometry,mainLeg.steps,alternatives(currentRoute));
 
     destinationMarker = new maplibregl.Marker({ element: createDestinationMarkerElement(destination.name), anchor: 'bottom' })
       .setLngLat([destination.lon, destination.lat])
@@ -1644,13 +1647,19 @@ async function rerouteDuringNavigation(newOrigin) {
 
   if (stop) {
     const baseChoices = await compareTrips(newOrigin, [dest.lat, dest.lon], ctrl.signal, vehicle);
-    const preferShort = $('route-choice').value === 'short';
+    const preferShort = $('route-choice').value !== 'fast';
     const baseMain = chooseTrip(baseChoices, preferShort);
     const baseRoute = { vehicle, distanceKm: baseMain.distanceKm, durationMin: baseMain.durationMin };
     const detour = await computeStationDetour(stop, newOrigin, [dest.lat, dest.lon], baseRoute, ctrl.signal);
     if(target!==currentRoute||getActiveStopStation()!==stop)return;
     currentRoute.origin = newOrigin;
-    currentRoute.choices = baseChoices;
+    currentRoute.choices = uniqueRoutes(baseChoices);
+    Object.assign(currentRoute,{selected:baseMain,line:{type:'Feature',geometry:baseMain.geometry,properties:{}},
+      steps:baseMain.steps,distanceKm:baseMain.distanceKm,durationMin:baseMain.durationMin,
+      summary:baseMain.distanceKm.toFixed(2)+' km · '+Math.round(baseMain.durationMin)+' phút'});
+    currentRoute.mainStations=numbered(alongRoute(baseMain.geometry.coordinates,currentRoute.candidates||[],ROUTE_BUFFER_KM));
+    renderChoices(currentRoute,selectRoute);
+    $('trip-options').hidden=true;
     stop.detour = detour;
     loadRouteHazards({type:'Feature',geometry:detour.geometry,properties:{}});
     currentRouteGeometry = paintRoute(detour.geometry, detour.steps);
@@ -1658,8 +1667,8 @@ async function rerouteDuringNavigation(newOrigin) {
     return;
   }
 
-  const choices = await compareTrips(newOrigin, [dest.lat, dest.lon], ctrl.signal, vehicle);
-  const preferShort = $('route-choice').value === 'short';
+  const choices = uniqueRoutes(await compareTrips(newOrigin, [dest.lat, dest.lon], ctrl.signal, vehicle));
+  const preferShort = $('route-choice').value !== 'fast';
   const mainLeg = chooseTrip(choices, preferShort);
   const line = { type: 'Feature', properties: {}, geometry: mainLeg.geometry };
 
@@ -1672,7 +1681,11 @@ async function rerouteDuringNavigation(newOrigin) {
   currentRoute.durationMin = mainLeg.durationMin;
 
   loadRouteHazards(line);
-  currentRouteGeometry = paintRoute(line.geometry, mainLeg.steps);
+  currentRoute.selected=mainLeg;
+  renderChoices(currentRoute,selectRoute);
+  currentRouteGeometry = paintRoute(line.geometry, mainLeg.steps,alternatives(currentRoute));
+  currentRoute.summary=mainLeg.distanceKm.toFixed(2)+' km · '+Math.round(mainLeg.durationMin)+' phút';
+  $('route-subtitle').textContent=currentRoute.summary;
   if (currentRoute.candidates?.length) {
     const onRoute = numbered(alongRoute(line.geometry.coordinates, currentRoute.candidates, ROUTE_BUFFER_KM));
     currentRoute.mainStations = stations = onRoute;
@@ -1869,16 +1882,18 @@ function openMapContextPopup(lngLat) {
   const camBtn = document.createElement('button');
   camBtn.type = 'button';
   camBtn.className = 'map-pick-popup-btn warn';
-  camBtn.textContent = '📷 Ghim camera / cảnh báo';
+  const pinType=pinSelector();
+  camBtn.textContent='Ghim cảnh báo cá nhân';
   camBtn.onclick = () => {
     activeContextPopup?.remove();
-    customHazards = addCustomHazard({ lat: lngLat.lat, lon: lngLat.lng });
+    customHazards = addCustomHazard({...catalog[Number(pinType.value)],lat:lngLat.lat,lon:lngLat.lng});
     if (routeMode && currentRoute?.line) {
       routeHazards = filterHazardsAlongRoute([...customHazards, ...routeHazards.filter((h) => !h.custom)], getActiveTripForNav()?.line, window.turf);
       renderHazardMarkers();
     }
     triggerHaptic(14);
-    showToast('Đã ghim điểm camera tốc độ cá nhân lên bản đồ!');
+    if(!routeMode){areaVisible=true;refreshAreaRoads()}
+    showToast('Đã ghim '+catalog[Number(pinType.value)].label);
   };
   const shareLocBtn = document.createElement('button');
   shareLocBtn.type = 'button';
@@ -1895,7 +1910,7 @@ function openMapContextPopup(lngLat) {
       showToast(`Đã sao chép vị trí (${coordStr})!`);
     } catch { /* ignore */ }
   };
-  wrap.append(coordsText, btn, camBtn, shareLocBtn);
+  wrap.append(coordsText, btn, pinType, camBtn, shareLocBtn);
   activeContextPopup = new maplibregl.Popup({ closeButton: true, maxWidth: '220px' })
     .setLngLat(lngLat)
     .setDOMContent(wrap)
@@ -1917,7 +1932,7 @@ async function refreshAreaRoads(){
   $('area-roads').setAttribute('aria-pressed','true');
   if(map.getZoom()<14){showToast('Phóng to từ mức 14 để xem điểm giao thông');return}
   const bounds=map.getBounds();
-  drawRoadPins(data.filter(h=>bounds.contains([h.lon,h.lat])));
+  drawRoadPins([...customHazards,...data].filter(h=>bounds.contains([h.lon,h.lat])));
 }
 $('area-roads').onclick=()=>{
   if(routeMode){$('btn-toggle-hazards').click();return}
@@ -1965,7 +1980,7 @@ function drawRoadPins(points){
 
     const el = document.createElement('div');
     el.className = 'hazard-pin';
-    const allowedHazardTypes = new Set(['speed_camera', 'level_crossing', 'traffic_signals', 'bump', 'maxspeed', 'stop', 'yield', 'sign', 'traffic_camera']);
+    const allowedHazardTypes = new Set(['speed_camera', 'level_crossing', 'traffic_signals', 'bump', 'maxspeed', 'stop', 'yield', 'sign', 'traffic_camera', 'ban','warning','mandatory','info']);
     const safeType = allowedHazardTypes.has(h.type) ? h.type : 'speed_camera';
     const badge = document.createElement('div');
     badge.className = `hazard-badge ${safeType}${h.custom ? ' custom' : ''}`;
@@ -1977,7 +1992,7 @@ function drawRoadPins(points){
       if (h.custom && window.confirm(`Xóa cảnh báo cá nhân "${h.label}"?`)) {
         customHazards = deleteCustomHazard(h.id);
         routeHazards = routeHazards.filter((x) => x.id !== h.id);
-        renderHazardMarkers();
+        if(routeMode)renderHazardMarkers();else refreshAreaRoads();
         showToast('Đã xóa điểm cảnh báo cá nhân.');
         return;
       }
@@ -2003,7 +2018,7 @@ async function loadRouteHazards(lineFeature) {
     if (ctrl.signal.aborted || !routeMode) return;
     routeHazards = filterHazardsAlongRoute([...customHazards, ...raw], lineFeature, window.turf);
     renderHazardMarkers();
-    $('road-state').textContent=routeHazards.length?'Dữ liệu OSM tham khảo · Không có trạng thái đèn trực tiếp':'Chưa có điểm được ghi nhận dọc tuyến';
+    $('road-state').textContent=routeHazards.length?'OSM và danh mục camera TP.HCM · Không có trạng thái đèn trực tiếp':'Chưa có điểm được ghi nhận dọc tuyến';
   } catch {
     if(!ctrl.signal.aborted)$('road-state').textContent='Không tải được cảnh báo OSM. Chỉ hiện điểm cá nhân.';
   }

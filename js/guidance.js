@@ -102,9 +102,7 @@ export function routePainter(map, { onSelectAlternative } = {}) {
     if (!map.isStyleLoaded()) return;
     ensureChevronImage(map);
 
-    const altData = altGeo
-      ? { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: altGeo }] }
-      : { type: 'FeatureCollection', features: [] };
+    const altData = {type:'FeatureCollection',features:altGeo||[]};
     const mainData = currentGeo
       ? { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: currentGeo }] }
       : { type: 'FeatureCollection', features: [] };
@@ -118,7 +116,7 @@ export function routePainter(map, { onSelectAlternative } = {}) {
         type: 'line',
         source: ALT_SOURCE_ID,
         layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': '#64748b', 'line-width': 6, 'line-opacity': 0.62, 'line-dasharray': [2, 2] }
+        paint: { 'line-color': ['get','color'], 'line-width': 5, 'line-opacity': 0.87 }
       });
       map.addLayer({
         id: 'ynmap-alt-hit',
@@ -132,7 +130,8 @@ export function routePainter(map, { onSelectAlternative } = {}) {
         map.on('click', 'ynmap-alt-hit', (e) => {
           if (!altGeo) return;
           e.originalEvent?.stopPropagation?.();
-          onSelectAlternative();
+          if(map.queryRenderedFeatures(e.point,{layers:['ynmap-route-fill']}).length)return;
+          onSelectAlternative(e.features?.[0]?.properties.index);
         });
         map.on('mouseenter', 'ynmap-alt-hit', () => { if (altGeo) map.getCanvas().style.cursor = 'pointer'; });
         map.on('mouseleave', 'ynmap-alt-hit', () => { map.getCanvas().style.cursor = ''; });
@@ -181,7 +180,8 @@ export function routePainter(map, { onSelectAlternative } = {}) {
   return (geometry, steps = [], alternativeGeometry = null) => {
     currentGeo = geometry || null;
     altGeo = alternativeGeometry || null;
-    applyToMap();
+    if(map.isStyleLoaded())applyToMap();
+    else map.once('idle',applyToMap);
     guidance(map, steps);
     return currentGeo;
   };

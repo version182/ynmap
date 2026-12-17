@@ -158,7 +158,7 @@ export function addCustomHazard(hazard) {
     label: hazard.label || 'Camera tốc độ (bạn ghim)',
     speech: hazard.speech || 'Phía trước có điểm camera tốc độ bạn đã ghim.',
     alertMeters: Number(hazard.alertMeters) || 320,
-    speedLimit: Number.isFinite(Number(hazard.speedLimit)) ? Number(hazard.speedLimit) : null,
+    speedLimit: hazard.speedLimit!=null&&Number.isFinite(Number(hazard.speedLimit)) ? Number(hazard.speedLimit) : null,
     lat: Number(hazard.lat),
     lon: Number(hazard.lon),
     custom: true
@@ -187,7 +187,7 @@ export function exportUserBackup() {
 }
 
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
-const ALLOWED_HAZARD_TYPES = new Set(['speed_camera', 'level_crossing', 'traffic_signals', 'bump', 'maxspeed']);
+const ALLOWED_HAZARD_TYPES = new Set(['speed_camera', 'level_crossing', 'traffic_signals', 'bump', 'maxspeed','traffic_camera','ban','warning','mandatory','info','yield','stop','sign']);
 
 export function sanitizeBackupPayload(payload) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
@@ -244,7 +244,7 @@ export function sanitizeBackupPayload(payload) {
         label: String(h.label || 'Camera tốc độ (bạn ghim)').slice(0, 120),
         speech: String(h.speech || 'Phía trước có điểm cảnh báo bạn đã ghim.').slice(0, 180),
         alertMeters: Math.max(50, Math.min(1000, Number(h.alertMeters) || 320)),
-        speedLimit: Number.isFinite(Number(h.speedLimit)) ? Math.max(10, Math.min(140, Number(h.speedLimit))) : null,
+        speedLimit: h.speedLimit!=null && Number.isFinite(Number(h.speedLimit)) ? Math.max(10, Math.min(140, Number(h.speedLimit))) : null,
         lat: Number(h.lat),
         lon: Number(h.lon),
         custom: true

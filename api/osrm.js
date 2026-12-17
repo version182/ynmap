@@ -58,9 +58,10 @@ export default async function handler(req, res) {
   const steps = req.query?.steps === "true";
   const alternatives = req.query?.alternatives === 'true' && normalizedCoords.split(';').length === 2;
   const shape = req.query?.shape === 'true' && normalizedCoords.split(';').length === 3;
+  const auto=vehicle==='car'&&alternatives&&req.query?.engine==='valhalla';
   const hash = crypto
     .createHash('sha256')
-    .update(`${vehicle}|${normalizedCoords}|${overview}|${geometries}|${alternatives}|${steps}|${shape}`)
+    .update(`${auto}|${vehicle}|${normalizedCoords}|${overview}|${geometries}|${alternatives}|${steps}|${shape}`)
     .digest('hex');
   const cacheKey = `cache:osrm:v3:${hash}`;
 
@@ -76,7 +77,7 @@ export default async function handler(req, res) {
 
   try {
     let targetUrl = `${OSRM_BASE}/${normalizedCoords}?overview=${overview}&geometries=${geometries}&steps=${steps}&alternatives=${alternatives}${shape?'&continue_straight=true&waypoints=0;2':''}`;
-    if (vehicle === 'scooter') {
+    if (auto || vehicle === 'scooter') {
       const locations = normalizedCoords.split(';').map(pair => {
         const [lon, lat] = pair.split(',').map(Number);
         return {lat, lon};
@@ -85,6 +86,10 @@ export default async function handler(req, res) {
         locations, costing:'motor_scooter', format:'osrm', shape_format:'geojson',
         costing_options:{motor_scooter:{top_speed:50,use_primary:0.5}}
       };
+      if(auto){
+        request.costing='auto';
+        delete request.costing_options;
+      }
       if (alternatives) request.alternates = 2;
       const base = process.env.VALHALLA_URL || 'https://valhalla1.openstreetmap.de';
       targetUrl = base.replace(/\/$/,'') + '/route?json=' + encodeURIComponent(JSON.stringify(request));

@@ -1,4 +1,4 @@
-import {localStations,rememberRegion,cachedRegion} from './stations.js?v=770';
+import {localStations,rememberRegion,cachedRegion} from './stations.js?v=800';
 import {
   OVERPASS_PROXY_URL,
   OSRM_PROXY_URL,
@@ -148,11 +148,11 @@ export async function queryOverpass(query, parentSignal) {
   return rememberRegion(query,await queryOverpassDirect(query,parentSignal));
 }
 
-export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { vehicle = "car", includeGeometry = false, preferShorter = false, via = null, shape = false, alternatives = preferShorter } = {}) {
+export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { vehicle = "car", engine="default", includeGeometry = false, preferShorter = false, via = null, shape = false, alternatives = preferShorter } = {}) {
   const overview = includeGeometry ? 'full' : 'false';
   const geometries = includeGeometry ? 'geojson' : 'polyline';
   const coords = [fromLatLon,via,toLatLon].filter(Boolean).map(([lat,lon])=>lon+','+lat).join(';');
-  const url = `${OSRM_PROXY_URL}?vehicle=${vehicle}&coords=${encodeURIComponent(coords)}&overview=${overview}&geometries=${geometries}&alternatives=${alternatives}&steps=${includeGeometry}&shape=${shape}`;
+  const url = `${OSRM_PROXY_URL}?engine=${engine}&vehicle=${vehicle}&coords=${encodeURIComponent(coords)}&overview=${overview}&geometries=${geometries}&alternatives=${alternatives}&steps=${includeGeometry}&shape=${shape}`;
 
   const res = await fetchWithTimeout(url, { headers: { Accept: 'application/json' } }, shape ? 3500 : 15000, signal);
   if (!res.ok) throw new Error(`Dịch vụ chỉ đường ${vehicle==="scooter"?"xe máy":"ô tô"} gặp lỗi (HTTP ${res.status})`);
@@ -196,7 +196,20 @@ export function chooseTrip(choices,short){
 }
 
 export async function compareTrips(from,to,signal,vehicle="car"){
-  const initial=await fetchOsrmLeg(from,to,signal,{vehicle,includeGeometry:true,alternatives:true});
+  const opts={vehicle,includeGeometry:true,alternatives:true};
+  if(vehicle==='car'){
+    try{
+      const auto=await fetchOsrmLeg(from,to,signal,{...opts,engine:'valhalla'});
+      if(auto.choices.length>1)return auto.choices;
+      // Preserve a valid single route if the other provider is unavailable.
+      opts.fallback=auto.choices;
+    }catch(e){if(signal?.aborted)throw e}
+  }
+  let initial;
+  try{initial=await fetchOsrmLeg(from,to,signal,opts)}
+  catch(e){if(opts.fallback&&!signal?.aborted)return opts.fallback;throw e}
+  if(opts.fallback && initial.choices[0].distanceKm!==opts.fallback[0].distanceKm)
+    initial.choices.push(...opts.fallback);
   const choices=initial.choices;
   if(vehicle==="scooter")return choices;
   const lat=(from[0]+to[0])/2,lon=(from[1]+to[1])/2;
@@ -227,7 +240,7 @@ export async function compareTrips(from,to,signal,vehicle="car"){
     if(result.status!=='fulfilled')continue;
     const r=result.value.choices[0];
     if(r.steps.some(s=>s.maneuver?.modifier==='uturn'))continue;
-    if(r.distanceKm<shortest.distanceKm || r.durationMin<initial.durationMin)choices.push(r);
+    if(r.distanceKm<=shortest.distanceKm*1.35 && r.durationMin<=initial.durationMin*1.5)choices.push(r);
   }
   return choices;
 }

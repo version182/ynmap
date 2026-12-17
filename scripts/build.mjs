@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url);
 const output = process.env.YNMAP_TEST_DIR || 'dist';
 mkdirSync(output, { recursive: true });
 
-for (const path of ['road-vn.json', 'index.html', 'js', 'css', 'manifest.webmanifest', 'sw.js', 'icons']) {
+for (const path of ['cameras-hcm.json', 'CAMERA-NOTICES.md', 'road-vn.json', 'index.html', 'js', 'css', 'manifest.webmanifest', 'sw.js', 'icons']) {
   if (existsSync(path)) cpSync(path, `${output}/${path}`, { recursive: true });
 }
 
@@ -32,7 +32,7 @@ if (snapshot) {
   writeFileSync(`${output}/stations-vn.json`, payload);
   const version = createHash('sha256').update(payload).digest('hex').slice(0, 16);
   writeFileSync(stationsFile, readFileSync(stationsFile, 'utf8').replace("const version = 'dev';", `const version = '${version}';`));
-  console.log('YNMAP V7.7 ·', snapshot.stations.length, 'trạm', version);
+  console.log('YNMAP V8.0 ·', snapshot.stations.length, 'trạm', version);
 } else if (process.env.YNMAP_TEST_DIR) {
   writeFileSync(stationsFile, readFileSync(stationsFile, 'utf8').replace("const version = 'dev';", "const version = '';"));
 } else {

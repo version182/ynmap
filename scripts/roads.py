@@ -1,0 +1,37 @@
+"""Offline extraction for GitHub Actions only. Never run on Vercel."""
+from pathlib import Path
+import json
+import sys
+import osmium
+
+target = Path('road-vn.json')
+old = json.loads(target.read_text(encoding='utf-8'))
+keys = ('traffic_sign','traffic_sign:forward','traffic_sign:backward','highway',
+        'enforcement','surveillance:zone','surveillance','railway','traffic_calming',
+        'maxspeed','crossing','crossing:signals','railway:crossing:light')
+keep = keys + ('direction','traffic_sign:direction','surveillance:type','man_made')
+nodes = osmium.FileProcessor(sys.argv[1], osmium.osm.NODE).with_filter(osmium.filter.KeyFilter(*keys))
+rows = []
+for n in nodes:
+    t = n.tags
+    if not (t.get('highway') in ('speed_camera','traffic_signals','stop','give_way')
+            or t.get('railway') == 'level_crossing'
+            or t.get('traffic_calming') in ('hump','bump','table')
+            or any(k in t for k in keys[:3])
+            or t.get('enforcement') in ('traffic_signals','red_light_camera','maxspeed','average_speed')
+            or (t.get('surveillance:type') in ('camera','ALPR') and
+                'traffic' in (t.get('surveillance:zone'),t.get('surveillance')))
+            or ('maxspeed' in t and 'highway' in t)
+            or t.get('crossing') == 'traffic_signals' or t.get('crossing:signals') == 'yes'
+            or t.get('railway:crossing:light') == 'yes'):
+        continue
+    rows.append(dict(type='node',id=n.id,lat=n.location.lat,lon=n.location.lon,
+                     tags={k:t[k] for k in keep if k in t}))
+if len(rows) < max(14000,len(old['elements'])*.90):
+    raise ValueError('Incomplete snapshot')
+if rows != old['elements']:
+    data = dict(date=sys.argv[2],license=old['license'],elements=rows)
+    tmp = target.with_suffix('.tmp')
+    tmp.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
+    tmp.replace(target)
+print(len(rows),'road points')

@@ -1127,3 +1127,14 @@ body.dark-theme .ux-tip-bar { background: #0c4a6e; border-color: #0369a1; color:
 #area-roads[aria-pressed=true]{background:#ffdc86;border-color:#d99416}
 body.nav-active #area-roads{display:none}
 .map-control[hidden]{display:none}
+#trip-options:not([hidden]){display:flex;gap:7px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding:6px 0}
+#trip-options button{scroll-snap-align:start;flex:0 0 148px;min-width:0;padding:7px 8px;background:white;border:1px solid #c9d4e3;border-top:4px solid var(--path);border-radius:10px;text-align:left;cursor:pointer;color:#142843}
+#trip-options button[aria-pressed=true]{border-color:#1765ef;background:#eaf3ff;box-shadow:inset 0 0 0 1px #1765ef}
+#trip-options b{color:var(--path);font-size:11px}
+#trip-options strong{font-size:13px;margin:3px 0}
+#trip-options small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#465972;font-size:11px}
+@media(max-width:700px){.panel:has(.route-banner.show) .panel-head{overflow:auto;max-height:52dvh;overscroll-behavior:contain}}
+.hazard-badge.ban{border:3px solid #dc2626;color:#dc2626;background:white;font-size:20px}
+.hazard-badge.warning{clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:0;background:#ffd43b;color:#161c2c;padding-top:6px;font-weight:900;font-size:17px}
+.hazard-badge.mandatory,.hazard-badge.info{background:#1351bb;font-weight:800;font-size:17px}
+.hazard-badge.info{border-radius:4px}

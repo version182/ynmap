@@ -1,3 +1,4 @@
+import {signInfo} from './road-types.js?v=800';
 import { alongRoute } from './corridor.js';
 
 export const HAZARDS_PROXY_URL = '/api/hazards';
@@ -33,15 +34,20 @@ export function parseHazardElements(elements) {
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
     const t = el.tags || {};
 
-    const sign=String(t.traffic_sign||'').trim();
+    const sign=String(t.traffic_sign||t['traffic_sign:forward']||t['traffic_sign:backward']||'').trim();
     const add=(type,icon,label,alertMeters)=>list.push({id:type+'-'+el.id,type,icon,label,
       speech:'Phía trước có '+label+'.',alertMeters,lat,lon,speedLimit:null});
-    if(['traffic_signals','red_light_camera'].includes(t.enforcement))
+    const named=signInfo(sign);
+    if(t.enforcement==='average_speed')add('traffic_camera','📷','Camera tốc độ trung bình',300);
+    else if(t.enforcement==='red_light_camera')add('traffic_camera','📷','Camera vượt đèn đỏ',250);
+    else if(t.enforcement==='traffic_signals')
       add('traffic_camera','📷','Camera tại đèn tín hiệu',250);
     else if(['camera','ALPR'].includes(t['surveillance:type']) && (t['surveillance:zone']==='traffic'||t.surveillance==='traffic') && t.highway!=='speed_camera' && t.enforcement!=='maxspeed')
-      add('traffic_camera','📷','Camera giao thông',230);
+      add('traffic_camera','📷',t['surveillance:type']==='ALPR'?'Camera nhận diện biển số':'Camera giao thông',230);
+    if(t.name&&list.at(-1)?.id==='traffic_camera-'+el.id)list.at(-1).label+=' · '+t.name;
     if(t.man_made==='surveillance')continue;
-    if(t.highway==='stop'||/^(stop|VN:R\.122)$/i.test(sign))add('stop','🛑','Biển dừng lại',130);
+    if(named)list.push({...named,id:'sign-'+el.id,lat,lon});
+    else if(t.highway==='stop'||/^(stop|VN:R\.122)$/i.test(sign))add('stop','🛑','Biển dừng lại',130);
     else if(t.highway==='give_way'||/^give_way$/i.test(sign))add('yield','▽','Biển nhường đường',120);
     else if(sign&&!parseMaxSpeedValue(sign)&&!t.maxspeed)
       add('sign','⚠',({
@@ -81,12 +87,13 @@ export function parseHazardElements(elements) {
       continue;
     }
 
-    if (t.highway === 'traffic_signals') {
+    const crossing=t.crossing==='traffic_signals'||t['crossing:signals']==='yes';
+    if (t.highway === 'traffic_signals'||crossing) {
       list.push({
         id: `sig-${el.id}`,
         type: 'traffic_signals',
         icon: '🚦',
-        label: 'Đèn giao thông',
+        label: crossing?'Đèn tín hiệu tại lối qua đường':'Đèn giao thông',
         speech: 'Phía trước có đèn giao thông.',
         alertMeters: 160,
         speedLimit: null,
@@ -135,7 +142,7 @@ export function filterHazardsAlongRoute(hazards,routeFeature){
   const last=new Map();
   return alongRoute(coords,hazards,.04).filter(h=>{
     if(h.routeOffsetKm>(h.type.includes('camera') ? .04 : .022))return false;
-    const key=h.type+'|'+h.label;
+    const key=h.type==='traffic_signals'||h.type==='traffic_camera'?h.type:h.type+'|'+h.label;
     if(!h.custom&&h.routeProgressKm-(last.get(key)??-1)<.045)return false;
     last.set(key,h.routeProgressKm);
     return true;
@@ -148,7 +155,17 @@ export function roadSnapshot() {
     if(!r.ok)throw Error('No snapshot');
     const data=await r.json();
     if(!data.elements?.length)throw Error('Empty snapshot');
-    return parseHazardElements(data.elements);
+    const all=parseHazardElements(data.elements);
+    try{
+      const res=await fetch('/cameras-hcm.json');
+      if(res.ok){
+        const base=all.filter(h=>h.type==='traffic_camera');
+        for(const h of parseHazardElements((await res.json()).elements)){
+          if(!base.some(p=>Math.hypot(p.lat-h.lat,p.lon-h.lon)<.00008))all.push(h);
+        }
+      }
+    }catch{ /* Keep the national snapshot available. */ }
+    return all;
   }).catch(()=>null);
   return snapshot;
 }
