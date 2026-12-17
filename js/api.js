@@ -8,8 +8,9 @@ import {
 import { normalizeStation, evaluateOpeningHours } from './geo.js';
 
 const DIRECT_OVERPASS_MIRRORS = [
-  'https://overpass-api.de/api/interpreter',
-  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://overpass.openstreetmap.fr/api/interpreter',
+  'https://lz4.overpass-api.de/api/interpreter',
+  'https://z.overpass-api.de/api/interpreter',
   'https://overpass.private.coffee/api/interpreter'
 ];
 
@@ -20,8 +21,8 @@ const placeSearchCache = new Map();
 export async function fetchWithTimeout(url, options = {}, timeoutMs = 15000, parentSignal = null) {
   if (parentSignal?.aborted) throw new DOMException('Request aborted', 'AbortError');
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-  const onParentAbort = () => controller.abort();
+  const timeoutId = setTimeout(() => controller.abort(new Error('Quá thời gian chờ máy chủ')), timeoutMs);
+  const onParentAbort = () => controller.abort(parentSignal.reason || new DOMException('Request aborted', 'AbortError'));
   parentSignal?.addEventListener('abort', onParentAbort, { once: true });
   try {
     return await fetch(url, { ...options, signal: controller.signal });
@@ -87,7 +88,7 @@ async function queryOverpassDirect(query, parentSignal) {
 
   const tasks = DIRECT_OVERPASS_MIRRORS.map(async (endpoint, idx) => {
     const ctrl = controllers[idx];
-    const timer = setTimeout(() => ctrl.abort(), 14000);
+    const timer = setTimeout(() => ctrl.abort(new Error('Timeout')), 20000);
     try {
       const res = await fetch(endpoint, {
         method: 'POST',
@@ -107,9 +108,9 @@ async function queryOverpassDirect(query, parentSignal) {
 
   try {
     return await Promise.any(tasks);
-  } catch (aggErr) {
+  } catch {
     if (parentSignal?.aborted) throw new DOMException('Request aborted', 'AbortError');
-    throw new Error(aggErr?.errors?.[0]?.message || 'Máy chủ Overpass đang quá tải');
+    throw new Error('Máy chủ dữ liệu Overpass đang quá tải, vui lòng thử lại sau vài giây');
   } finally {
     parentSignal?.removeEventListener('abort', onParentAbort);
   }
@@ -125,7 +126,7 @@ export async function queryOverpass(query, parentSignal) {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ query })
       },
-      15000,
+      20000,
       parentSignal
     );
 
