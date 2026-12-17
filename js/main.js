@@ -1,5 +1,5 @@
 import {alongRoute,numbered} from './corridor.js';
-import {getSnapshot} from './stations.js?v=45';
+import {getSnapshot} from './stations.js?v=46';
 import {routePainter} from './guidance.js';
 import {
   DEFAULT_CENTER,
@@ -31,7 +31,7 @@ import {
   chooseTrip, compareTrips, computeStationDetour,
   enrichTopStationsWithDetour,
   searchPlacesApi
-} from './api.js?v=45';
+} from './api.js?v=46';
 import {
   loadFavorites,
   saveFavorites,
@@ -291,6 +291,11 @@ function showTrip(stop){
   setMapStatus(stations.length+' trạm dọc tuyến','ok');
   fitTrip();
 }
+let routeTarget = null;
+$('vehicle').onchange=()=>{
+  if(routeTarget)findGasAlongRoute(routeTarget.destination,{origin:routeTarget.origin});
+  else $('detail-card').classList.remove('show');
+};
 $('fit-trip').onclick=fitTrip;
 $('route-choice').onchange=()=>{if(currentRoute)findGasAlongRoute(currentRoute.destination,currentRoute)};
 $('remove-stop').onclick=()=>toggleStopStation(getActiveStopStation());
@@ -310,10 +315,10 @@ function buildGoogleMapsNavUrl(station) {
     const waypointsParam = stopStation
       ? `&waypoints=${encodeURIComponent(`${stopStation.lat},${stopStation.lon}`)}`
       : '';
-    return `https://www.google.com/maps/dir/?api=1${originParam}&destination=${encodeURIComponent(`${dest.lat},${dest.lon}`)}${waypointsParam}&travelmode=driving`;
+    return `https://www.google.com/maps/dir/?api=1${originParam}&destination=${encodeURIComponent(`${dest.lat},${dest.lon}`)}${waypointsParam}&travelmode=${$('vehicle').value==='scooter'?'two-wheeler':'driving'}`;
   }
 
-  return `https://www.google.com/maps/dir/?api=1${originParam}&destination=${encodeURIComponent(`${station.lat},${station.lon}`)}&travelmode=driving`;
+  return `https://www.google.com/maps/dir/?api=1${originParam}&destination=${encodeURIComponent(`${station.lat},${station.lon}`)}&travelmode=${$('vehicle').value==='scooter'?'two-wheeler':'driving'}`;
 }
 
 function syncStopButtonUI(station) {
@@ -746,6 +751,7 @@ function requestUserLocation({ recenter = true, silent = false } = {}) {
 
 // ===== TÌM ĐƯỜNG & CÀO TRẠM DỌC TUYẾN =====
 function clearRoute({ keepSearchText = false } = {}) {
+  routeTarget=null;
   routeRequestId++;
   setBusy($('btn-search'),false);
   routeMode = false;
@@ -787,6 +793,8 @@ async function findGasAlongRoute(destination,previous=null) {
   }
 
   const origin = previous?.origin || getReferencePosition();
+  const vehicle = $('vehicle').value;
+  routeTarget = {origin,destination};
   if (!userPos) {
     showToast('Chưa có GPS: lộ trình tạm tính từ điểm tham chiếu hiện tại. Bật GPS để chính xác hơn.');
   }
@@ -819,7 +827,7 @@ async function findGasAlongRoute(destination,previous=null) {
   setBusy($('btn-search'), true, 'Đang tìm...');
 
   try {
-    const choices=previous?.choices || await compareTrips(origin,[destination.lat,destination.lon],controller.signal);
+    const choices=previous?.choices || await compareTrips(origin,[destination.lat,destination.lon],controller.signal,vehicle);
     if (requestId !== routeRequestId || controller.signal.aborted) return;
     $('road-summary').style.display='';
     const picker=$('route-choice');
@@ -828,7 +836,7 @@ async function findGasAlongRoute(destination,previous=null) {
     picker.options[0].textContent='Ít km · '+short.distanceKm.toFixed(2)+' km';
     picker.options[1].textContent='Nhanh · '+Math.max(1,Math.round(fast.durationMin))+' phút';
     const road=mainLeg.firstLeg?.summary?.split(',')[0];
-    $('road-summary').textContent=(short===fast?'Cùng tuyến cho hai lựa chọn':'Ô tô')+(road?' · qua '+road:'');
+    $('road-summary').textContent=(vehicle==='scooter'?'Xe máy':'Ô tô')+(short===fast?' · Một tuyến ưu tiên':'')+(road?' · qua '+road:'');
         const line = { type: 'Feature', properties: {}, geometry: mainLeg.geometry };
     const routeLengthKm = window.turf.length(line, { units: 'kilometers' });
     if (!Number.isFinite(routeLengthKm) || routeLengthKm <= 0) {
@@ -836,6 +844,7 @@ async function findGasAlongRoute(destination,previous=null) {
     }
 
     const baseRoute = {
+      vehicle,
       distanceKm: mainLeg.distanceKm,
       durationMin: mainLeg.durationMin,
       routeLengthKm
@@ -887,7 +896,7 @@ async function findGasAlongRoute(destination,previous=null) {
       currentRoute.summary=$('route-subtitle').textContent;
       renderMarkers();
       setMapStatus(`Tìm thấy ${onRoute.length} cây xăng dọc tuyến`, 'ok');
-      enrichTopStationsWithDetour(onRoute,origin,destination,baseRoute,controller.signal).then(ranked=>{
+      if(vehicle==='car') enrichTopStationsWithDetour(onRoute,origin,destination,baseRoute,controller.signal).then(ranked=>{
         if(requestId!==routeRequestId||controller.signal.aborted||stations!==onRoute)return;
         const best=pickRecommendedNextStop(ranked);
         if(best&&best.detour)setMapStatus(onRoute.length+' trạm · Gợi ý số '+best.routeNumber+' · '+best.name,'ok');

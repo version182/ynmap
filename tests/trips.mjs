@@ -28,3 +28,21 @@ for(const [a,b,meters] of [
   assert.equal((await compareTrips(a,b)).length,1);
 }
 console.log('Short, city, intercity, nationwide, fallback OK');
+
+const {computeStationDetour}=await import('../js/api.js');
+const from=[16.05945,108.21384],to=[16.0775,108.2132];
+const requests=[];
+globalThis.fetch=async url=>{
+  const params=new URL(url,'http://localhost').searchParams;
+  requests.push(params.get('vehicle'));
+  const points=params.get('coords').split(';').map(p=>p.split(',').map(Number));
+  return Response.json({code:'Ok',routes:[{distance:2600,duration:450,
+    geometry:{type:'LineString',coordinates:points},legs:[{distance:2000,duration:300,steps:[]}]}]});
+};
+const [main]=await compareTrips(from,to,undefined,'scooter');
+const via=await computeStationDetour({lat:16.0739234,lon:108.214361},from,to,{...main,vehicle:'scooter'});
+assert.equal(via.geometry.coordinates.length,3);
+assert.deepEqual(requests,['scooter','scooter']);
+globalThis.fetch=async()=>new Response('',{status:502});
+await assert.rejects(compareTrips(from,to,undefined,'scooter'),/xe máy/);
+console.log('Scooter and stop OK');

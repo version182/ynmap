@@ -1,4 +1,4 @@
-import {localStations,rememberRegion,cachedRegion} from './stations.js?v=45';
+import {localStations,rememberRegion,cachedRegion} from './stations.js?v=46';
 import {
   OVERPASS_PROXY_URL,
   OSRM_PROXY_URL,
@@ -148,16 +148,16 @@ export async function queryOverpass(query, parentSignal) {
   return rememberRegion(query,await queryOverpassDirect(query,parentSignal));
 }
 
-export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { includeGeometry = false, preferShorter = false, via = null, shape = false, alternatives = preferShorter } = {}) {
+export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { vehicle = "car", includeGeometry = false, preferShorter = false, via = null, shape = false, alternatives = preferShorter } = {}) {
   const overview = includeGeometry ? 'full' : 'false';
   const geometries = includeGeometry ? 'geojson' : 'polyline';
   const coords = [fromLatLon,via,toLatLon].filter(Boolean).map(([lat,lon])=>lon+','+lat).join(';');
-  const url = `${OSRM_PROXY_URL}?coords=${encodeURIComponent(coords)}&overview=${overview}&geometries=${geometries}&alternatives=${alternatives}&steps=${includeGeometry}&shape=${shape}`;
+  const url = `${OSRM_PROXY_URL}?vehicle=${vehicle}&coords=${encodeURIComponent(coords)}&overview=${overview}&geometries=${geometries}&alternatives=${alternatives}&steps=${includeGeometry}&shape=${shape}`;
 
   const res = await fetchWithTimeout(url, { headers: { Accept: 'application/json' } }, shape ? 3500 : 15000, signal);
-  if (!res.ok) throw new Error(`Proxy OSRM lỗi (HTTP ${res.status})`);
+  if (!res.ok) throw new Error(`Dịch vụ chỉ đường ${vehicle==="scooter"?"xe máy":"ô tô"} gặp lỗi (HTTP ${res.status})`);
   const data = await res.json();
-  if (data.code !== 'Ok' || !data.routes?.length) throw new Error('Không tìm được tuyến đường bằng ô tô.');
+  if (data.code !== 'Ok' || !data.routes?.length) throw new Error('Không tìm được tuyến đường.');
 
   const choices=data.routes.filter(r=>Number.isFinite(r.distance)&&Number.isFinite(r.duration)
     && (!includeGeometry || r.geometry?.coordinates?.length>=2)
@@ -166,7 +166,7 @@ export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { includeGeomet
       steps:(route.legs||[]).flatMap(l=>l.steps||[]),firstLeg:route.legs?.[0],
       geometry:includeGeometry?route.geometry:null
     }));
-  if(!choices.length)throw Error('Không có tuyến ô tô hợp lệ.');
+  if(!choices.length)throw Error('Không có tuyến đường hợp lệ.');
   return {...chooseTrip(choices,preferShorter),choices};
 }
 
@@ -175,9 +175,10 @@ export function chooseTrip(choices,short){
   return choices.reduce((a,b)=>b[key]<a[key] || (a[key]===b[key] && b[other]<a[other]) ? b : a);
 }
 
-export async function compareTrips(from,to,signal){
-  const initial=await fetchOsrmLeg(from,to,signal,{includeGeometry:true,alternatives:true});
+export async function compareTrips(from,to,signal,vehicle="car"){
+  const initial=await fetchOsrmLeg(from,to,signal,{vehicle,includeGeometry:true,alternatives:true});
   const choices=initial.choices;
+  if(vehicle==="scooter")return choices;
   const lat=(from[0]+to[0])/2,lon=(from[1]+to[1])/2;
   const cos=Math.cos(lat*Math.PI/180);
   const dx=(to[1]-from[1])*cos,dy=to[0]-from[0],len=Math.hypot(dx,dy);
@@ -213,7 +214,7 @@ export async function compareTrips(from,to,signal){
 
 export async function computeStationDetour(station, originLatLon, destLatLon, baseRoute, signal) {
   const stationLatLon = [station.lat, station.lon];
-  const trip=await fetchOsrmLeg(originLatLon,destLatLon,signal,{includeGeometry:true,via:stationLatLon});
+  const trip=await fetchOsrmLeg(originLatLon,destLatLon,signal,{vehicle:baseRoute.vehicle,includeGeometry:true,via:stationLatLon});
   if(!trip.firstLeg || !trip.geometry?.coordinates?.length) throw Error('Thiếu dữ liệu đường ghé trạm');
   return {
     viaDistanceKm:trip.distanceKm,viaDurationMin:trip.durationMin,
@@ -221,7 +222,7 @@ export async function computeStationDetour(station, originLatLon, destLatLon, ba
     extraDistanceKm:trip.distanceKm-baseRoute.distanceKm,
     extraDurationMin:trip.durationMin-baseRoute.durationMin,
     geometry:trip.geometry,steps:trip.steps,
-    source: 'osrm'
+    source: baseRoute.vehicle==='scooter'?'valhalla':'osrm'
   };
 }
 

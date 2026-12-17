@@ -42,6 +42,8 @@ export default async function handler(req, res) {
     return;
   }
 
+  const vehicle = req.query?.vehicle ?? 'car';
+  if (!['car','scooter'].includes(vehicle)) return res.status(400).json({error:'Invalid vehicle'});
   let normalizedCoords;
   try {
     normalizedCoords = parseAndValidateVietnamCoords(req.query?.coords);
@@ -58,7 +60,7 @@ export default async function handler(req, res) {
   const shape = req.query?.shape === 'true' && normalizedCoords.split(';').length === 3;
   const hash = crypto
     .createHash('sha256')
-    .update(`${normalizedCoords}|${overview}|${geometries}|${alternatives}|${steps}|${shape}`)
+    .update(`${vehicle}|${normalizedCoords}|${overview}|${geometries}|${alternatives}|${steps}|${shape}`)
     .digest('hex');
   const cacheKey = `cache:osrm:v2:${hash}`;
 
@@ -73,11 +75,24 @@ export default async function handler(req, res) {
   const timer = setTimeout(() => controller.abort(), 10000);
 
   try {
-    const targetUrl = `${OSRM_BASE}/${normalizedCoords}?overview=${overview}&geometries=${geometries}&steps=${steps}&alternatives=${alternatives}${shape?'&continue_straight=true&waypoints=0;2':''}`;
+    let targetUrl = `${OSRM_BASE}/${normalizedCoords}?overview=${overview}&geometries=${geometries}&steps=${steps}&alternatives=${alternatives}${shape?'&continue_straight=true&waypoints=0;2':''}`;
+    if (vehicle === 'scooter') {
+      const locations = normalizedCoords.split(';').map(pair => {
+        const [lon, lat] = pair.split(',').map(Number);
+        return {lat, lon};
+      });
+      const request = {
+        locations, costing:'motor_scooter', format:'osrm', shape_format:'geojson',
+        costing_options:{motor_scooter:{top_speed:50,use_primary:0.5}}
+      };
+      if (alternatives) request.alternates = 1;
+      const base = process.env.VALHALLA_URL || 'https://valhalla1.openstreetmap.de';
+      targetUrl = base.replace(/\/$/,'') + '/route?json=' + encodeURIComponent(JSON.stringify(request));
+    }
     const upstream = await fetch(targetUrl, {
       headers: {
         Accept: 'application/json',
-        'User-Agent': 'VietnamFuelMapProxy/1.0'
+        'User-Agent': 'YNMap/4.6 (+https://ynmap.vercel.app)'
       },
       signal: controller.signal
     });
@@ -85,12 +100,12 @@ export default async function handler(req, res) {
     if (upstream.status === 429 || upstream.status >= 500) {
       res.setHeader('Cache-Control', 'no-store');
       return res.status(upstream.status === 429 ? 429 : 502).json({
-        error: `OSRM upstream busy (HTTP ${upstream.status})`
+        error: `Routing upstream busy (HTTP ${upstream.status})`
       });
     }
     if (!upstream.ok) {
       res.setHeader('Cache-Control', 'no-store');
-      return res.status(502).json({ error: `OSRM upstream error (HTTP ${upstream.status})` });
+      return res.status(502).json({ error: `Routing upstream error (HTTP ${upstream.status})` });
     }
 
     const data = await upstream.json();
@@ -105,7 +120,7 @@ export default async function handler(req, res) {
   } catch (err) {
     res.setHeader('Cache-Control', 'no-store');
     return res.status(504).json({
-      error: 'OSRM request failed or timed out',
+      error: 'Routing request failed or timed out',
       detail: err?.message || 'Unknown error'
     });
   } finally {

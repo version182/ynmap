@@ -288,3 +288,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .route-pin .gas-marker.closed{background:#ac2736}
 .route-pin .gas-marker.next-stop,.route-pin .gas-marker.selected{background:#103eaa;outline:2px solid #ff9a35}
 .station-symbol{font-weight:800}
+.vehicle-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.vehicle-row .search-label{margin-bottom:0}
+#vehicle{font-family:inherit;font-size:12px;font-weight:600;color:#1749ab;background:#eff6ff;border:1px solid #cbdefb;border-radius:9px;padding:5px 8px;cursor:pointer}
+.search-anchor{position:relative}.search-anchor .suggest-box{top:calc(100% + 4px);left:0;right:0}
