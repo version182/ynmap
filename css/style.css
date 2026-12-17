@@ -460,3 +460,13 @@ body.nav-active .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
   .state-icon { width: 32px; height: 32px; margin-bottom: 6px; border-radius: 10px; }
   .route-banner { margin-top: 7px; padding: 8px 9px; }
 }
+
+/* ===== SỬA LỖI CẮT KHUNG GỢI Ý TÌM KIẾM (V4.9) ===== */
+.panel:has(#suggest-box.show) { overflow: visible !important; }
+.suggest-box { z-index: 950; max-height: min(46vh, 300px); }
+
+@media (max-width: 700px) {
+  .panel.mobile-collapsed { overflow: visible; }
+  .panel.mobile-collapsed .panel-head { border-radius: 16px 16px 0 0; }
+  .panel.mobile-collapsed .panel-toggle { border-radius: 0 0 16px 16px; }
+}

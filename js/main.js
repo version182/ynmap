@@ -1,6 +1,6 @@
 import {alongRoute,numbered} from './corridor.js';
-import {getSnapshot} from './stations.js?v=48';
-import {NavigationController} from './navigation.js?v=48';
+import {getSnapshot} from './stations.js?v=49';
+import {NavigationController} from './navigation.js?v=49';
 import {routePainter} from './guidance.js';
 import {
   DEFAULT_CENTER,
@@ -32,7 +32,7 @@ import {
   chooseTrip, compareTrips, computeStationDetour,
   enrichTopStationsWithDetour,
   searchPlacesApi
-} from './api.js?v=48';
+} from './api.js?v=49';
 import {
   loadFavorites,
   saveFavorites,
