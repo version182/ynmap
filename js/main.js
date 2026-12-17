@@ -30,7 +30,7 @@ import {
   fetchOsrmLeg,
   enrichTopStationsWithDetour,
   searchPlacesApi
-} from './api.js?v=32';
+} from './api.js?v=4';
 import {
   loadFavorites,
   saveFavorites,

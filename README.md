@@ -1,17 +1,22 @@
-# YNMap V3.2
+# YNMap V4
 
-Vercel chạy node scripts/build.mjs, xuất dist và không tải dữ liệu khi build. Đưa toàn bộ mã nguồn vào thư mục gốc của dự án. Giữ thư mục api và vercel.json. Không đưa thư mục tests/fixture.zip vào làm dữ liệu thật.
+Giải nén và đưa nội dung vào thư mục gốc dự án GitHub. Giữ stations-vn.json cùng cấp với vercel.json và package.json. Vercel chạy node scripts/build.mjs, xuất dist và dùng thư mục api cho các hàm máy chủ. Không cần tải dữ liệu trước khi triển khai. Kiểm tra log YNMAP V4 và cuối bảng bản đồ.
 
-## Dùng dữ liệu toàn quốc
+## Tra cứu
 
-Trên Windows có Node.js 22 trở lên, giải nén rồi chạy update-data.cmd. Trên hệ điều hành khác chạy npm run update-data. Chờ thông báo đã lưu số trạm. Nếu Overpass không phản hồi, chương trình sẽ thử Geofabrik, có thể tải hàng trăm MB. Nếu không lấy được dữ liệu, bản đã lưu trước đó được giữ lại.
+Lần đầu mở trang, trình duyệt đọc stations-vn.json của chính website và lưu vào IndexedDB. Khi nội dung tệp thay đổi, bản build mới dùng mã phiên bản mới. Nếu IndexedDB bị khóa, dữ liệu vẫn dùng được trong bộ nhớ phiên. Nếu cả tệp và bộ nhớ đều không khả dụng, ứng dụng thử dịch vụ trực tuyến. Nền bản đồ, tìm địa điểm và chỉ đường vẫn cần kết nối mạng.
 
-Đưa stations-vn.json vừa tạo lên cùng cấp với package.json trước khi triển khai. Sau khi build, log có YNMAP V3.2 và số trạm. Muốn cập nhật thì chạy lại bước tạo dữ liệu và triển khai tệp mới. Trạm từ Geofabrik có thể thiếu giờ mở cửa.
+Phóng to từ mức 12 để hiển thị trạm theo vùng. Khi tìm đường, hệ thống lọc các trạm cách tuyến tối đa 500 m theo khoảng cách hình học. Khoảng cách đi đường thực tế có thể lớn hơn.
 
-## Không có tệp toàn quốc
+## Dữ liệu
 
-Log hiện YNMAP V3.2 · API theo vùng. Trang gọi Overpass khi tra cứu. Khi dịch vụ lỗi, trang có thể dùng những vùng đã tải trong 7 ngày trên trình duyệt này nếu bao phủ đầy đủ vùng cần tìm. Chưa có dữ liệu lưu thì vẫn cần dịch vụ phản hồi. Tìm địa điểm, chỉ đường và nền bản đồ cần kết nối mạng.
+© OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright
+Cơ sở dữ liệu đã xử lý được cung cấp theo ODbL 1.0 https://opendatacommons.org/licenses/odbl/1-0/
+Nguồn Geofabrik https://download.geofabrik.de/asia/vietnam/vietnam-261216.osm.pbf
+MD5 của tệp nguồn aaf74f5d08effd2d339c665270e5a56d
 
-Kiểm thử bằng npm test. Dữ liệu thử chỉ nằm trong thư mục tạm khi chạy kiểm thử.
-Dữ liệu © OpenStreetMap contributors, ODbL 1.0 https://www.openstreetmap.org/copyright
-Nguồn dự phòng https://download.geofabrik.de/asia/vietnam/
+Bản ngày 16/12/2026 có 5.037 bản ghi. Đã chọn amenity=fuel, lấy điểm đại diện trong vùng trạm, loại access=private và gộp các điểm nằm trong vùng trạm. Dữ liệu cộng đồng có thể trùng hoặc thiếu. 2.791 bản ghi có tên, 88 có opening_hours. Bộ lọc theo giờ chỉ dùng được khi có thông tin giờ phù hợp. Không có giờ không đồng nghĩa với đóng cửa.
+
+## Bảo trì tùy chọn
+
+Dùng Node.js 22 trở lên. npm test chạy các thử nghiệm với dữ liệu mô phỏng trong thư mục tạm. npm run build dùng dữ liệu thật đi kèm. Khi muốn thay bộ dữ liệu, sao lưu tệp hiện có rồi chạy npm run update-data hoặc update-data.cmd trên Windows. Kiểm tra bản mới trước khi đưa lên GitHub vì nguồn dự phòng có thể thiếu thông tin và có cách gộp trạm khác. Trang không tự động thay đổi bộ dữ liệu khi chưa triển khai bản mới.

@@ -1,4 +1,5 @@
 import {cpSync,mkdirSync,readFileSync,writeFileSync,existsSync,rmSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 const output=process.env.YNMAP_TEST_DIR || 'dist';
 mkdirSync(output,{recursive:true});
 for(const path of ['index.html','js','css']) cpSync(path,output+'/'+path,{recursive:true});
@@ -16,9 +17,11 @@ if(existsSync(source)){
 if(snapshot){
   const payload=JSON.stringify(snapshot);
   writeFileSync(output+'/stations-vn.json',payload);
-  writeFileSync(file,readFileSync(file,'utf8').replace('const embedded = null;',()=> 'const embedded = '+payload+';'));
-  console.log('YNMAP V3.2 ·',snapshot.stations.length,'trạm');
+  const version=createHash('sha256').update(payload).digest('hex').slice(0,16);
+  writeFileSync(file,readFileSync(file,'utf8').replace("const version = 'dev';","const version = '"+version+"';"));
+  console.log('YNMAP V4 ·',snapshot.stations.length,'trạm',version);
+}else if(process.env.YNMAP_TEST_DIR){
+  writeFileSync(file,readFileSync(file,'utf8').replace("const version = 'dev';","const version = '';"));
 }else{
-  writeFileSync(file,readFileSync(file,'utf8').replace('const embedded = null;', 'const embedded = false;'));
-  console.log('YNMAP V3.2 · API theo vùng');
+  throw Error('Thiếu stations-vn.json trong thư mục gốc');
 }

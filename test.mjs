@@ -13,7 +13,7 @@ const box=buildBboxQuery({south:16.04,west:108.18,north:16.08,east:108.24}).quer
 const [route]=buildRouteOverpassQueries({geometry:{coordinates:[[108.21,16.05],[108.22,16.08]]}});
 const post=query=>request(overpass,{method:'POST',body:{query}});
 globalThis.fetch=async(url,opts)=>{
- if(url==='/stations-vn.json') return new Response(null,{status:404});
+ if(url.startsWith('/stations-vn.json')) return new Response(null,{status:404});
  if(url==='/api/overpass')return post(JSON.parse(opts.body).query);
  if(url.startsWith('/api/osrm'))return request(osrm,{method:'GET',query:Object.fromEntries(new URL(url,'http://localhost').searchParams)});
  if(url.includes('router.project-osrm.org')){
@@ -33,7 +33,7 @@ assert.equal((await post(box.replaceAll('16.0340','-50'))).status,400);
 const leg=await fetchOsrmLeg([16.05,108.21],[16.08,108.22],null,{includeGeometry:true,preferShorter:true});
 assert.equal(leg.distanceKm,2.9);
 let calls=0;
-globalThis.fetch=async url=>{if(url==='/stations-vn.json')return new Response(null,{status:404});calls++;return Response.json({error:'invalid'},{status:400})};
+globalThis.fetch=async url=>{if(url.startsWith('/stations-vn.json'))return new Response(null,{status:404});calls++;return Response.json({error:'invalid'},{status:400})};
 await assert.rejects(queryOverpass(route),{status:400});
 assert.equal(calls,1);
 globalThis.fetch=async url=>url==='/api/overpass'

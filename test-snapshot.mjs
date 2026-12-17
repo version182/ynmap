@@ -12,12 +12,11 @@ await import('./scripts/update.mjs');
     renameSync(output+'/stations-vn.json',output+'/input.json');
     globalThis.fetch=()=>{throw Error('Build attempted network')};
     await import('./scripts/build.mjs?dir='+output);
-rmSync(output+'/stations-vn.json');
 const {queryOverpass,parseOverpassElements}=await import(output+'/js/api.js');
 let requests=[];
 globalThis.fetch=async url=>{
  requests.push(url);
- if(url==='/stations-vn.json') return new Response(readFileSync(output+'/stations-vn.json'));
+ if(url.startsWith('/stations-vn.json')) return new Response(readFileSync(output+'/stations-vn.json'));
  throw Error('Overpass unavailable');
 };
 for(const [lon,lat] of cities){
@@ -25,5 +24,5 @@ for(const [lon,lat] of cities){
  const box=buildBboxQuery({south:lat-.01,north:lat+.01,west:lon-.01,east:lon+.01}).query;
  for(const q of [box,route]) assert.equal(parseOverpassElements(await queryOverpass(q)).length,30);
 }
-assert.deepEqual(requests,[]);
+assert.equal(requests.length,1);
 console.log('Snapshot OK');

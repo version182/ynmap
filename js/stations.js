@@ -1,26 +1,60 @@
-const embedded = null;
+const version = 'dev';
 let pending;
-async function getSnapshot(){
-  if(embedded===false) return null;
-  if(embedded) return embedded;
-  if(!pending) pending=fetch('/stations-vn.json',{signal:AbortSignal.timeout(12000)})
-    .then(async res=>{
-      if(!res.ok) return null;
-      const data=await res.json();
-      return data.stations?.length && Array.isArray(data.stations) ? data : null;
-    }).catch(()=>null);
-  const data=await pending;
-  if(!data) pending=undefined;
-  return data;
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open('ynmap-vn',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('stations');
+    req.onerror=()=>reject(req.error);
+    req.onblocked=()=>reject(Error('Blocked'));
+    req.onsuccess=()=>resolve(req.result);
+  });
 }
+async function cache(value){
+  const db=await openDB();
+  try{
+    return await new Promise((resolve,reject)=>{
+      const tx=db.transaction('stations',value?'readwrite':'readonly');
+      const store=tx.objectStore('stations');
+      const req=value?store.put(value,'vn'):store.get('vn');
+      tx.oncomplete=()=>resolve(req.result);
+      tx.onabort=()=>reject(tx.error);
+    });
+  }finally{db.close()}
+}
+function valid(data){
+  return Array.isArray(data?.stations)&&data.stations.length>0&&data.stations.every(s=>Number.isFinite(s.lat)&&Number.isFinite(s.lon));
+}
+async function load(){
+  if(!version) return null;
+  const old=await cache().catch(()=>null);
+  if(version!=='dev' && old?.version===version && valid(old.data)) return old.data;
+  try{
+    const res=await fetch('/stations-vn.json?v='+version,{signal:AbortSignal.timeout(20000)});
+    if(!res.ok) throw Error(String(res.status));
+    const data=await res.json();
+    if(!valid(data)) throw Error('Invalid snapshot');
+    await cache({version,data}).catch(()=>{});
+    return data;
+  }catch{
+    return valid(old?.data)?old.data:null;
+  }
+}
+export function getSnapshot(){
+  if(!pending) pending=load().then(data=>{
+    const label=globalThis.document?.getElementById('snapshot-date');
+    if(data && label) label.textContent=' · V4 · '+data.stations.length.toLocaleString('vi-VN')+' trạm · '+new Date(data.date).toLocaleDateString('vi-VN');
+    if(!data) pending=undefined;
+    return data;
+  });
+  return pending;
+}
+if(typeof document!=='undefined') void getSnapshot();
 export async function localStations(query,signal){
   const boxes=Array.from(query.matchAll(/node\["amenity"="fuel"\]\(([^)]+)\)/g),m=>m[1].split(',').map(Number));
   if(!boxes.length || boxes.some(b=>b.length!==4||!b.every(Number.isFinite))) return null;
   const snapshot=await getSnapshot();
   signal?.throwIfAborted();
   if(!snapshot) return null;
-  const label=globalThis.document?.getElementById('snapshot-date');
-  if(label) label.textContent=' · V3.2 · '+snapshot.stations.length+' trạm toàn quốc · '+new Date(snapshot.date).toLocaleDateString('vi-VN');
   return snapshot.stations.filter(({lat,lon})=>boxes.some(([s,w,n,e])=>lat>=s&&lat<=n&&lon>=w&&lon<=e));
 }
 
@@ -63,6 +97,6 @@ export function cachedRegion(query){
     }
   }
   const label=globalThis.document?.getElementById('snapshot-date');
-  if(label) label.textContent=' · V3.2 · Dữ liệu đã lưu '+new Date(oldest).toLocaleDateString('vi-VN');
+  if(label) label.textContent=' · V4 · Dữ liệu đã lưu '+new Date(oldest).toLocaleDateString('vi-VN');
   return [...found.values()];
 }

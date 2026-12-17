@@ -25,6 +25,6 @@ for(const missing of [false,true]){
     assert.equal(calls.includes(root),missing);
     const result=JSON.parse(readFileSync(output+'/stations-vn.json'));
     assert.equal(result.stations.length,120);
-    assert.ok(readFileSync(output+'/js/stations.js','utf8').includes(JSON.stringify(result)));
+    assert.ok(readFileSync(output+'/js/stations.js','utf8').match(/const version = '[a-f0-9]{16}'/));
   } finally {rmSync(output,{recursive:true,force:true})}
 }

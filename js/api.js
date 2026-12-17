@@ -1,4 +1,4 @@
-import {localStations,rememberRegion,cachedRegion} from './stations.js?v=32';
+import {localStations,rememberRegion,cachedRegion} from './stations.js?v=4';
 import {
   OVERPASS_PROXY_URL,
   OSRM_PROXY_URL,
