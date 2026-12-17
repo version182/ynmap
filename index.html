@@ -68,4 +68,56 @@
       </select>
     </div>
 
-    <div id="station
+    <div id="station-list" class="list-scroll" aria-live="polite">
+      <div class="state-box">
+        <div class="state-icon">⌕</div>
+        <p class="state-title">Đang tìm cây xăng quanh bạn</p>
+        <p class="state-text">Cho phép truy cập vị trí để xem các trạm gần nhất.</p>
+      </div>
+    </div>
+
+    <div class="panel-foot">
+      Dữ liệu bản đồ: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>. Giờ mở cửa phụ thuộc thông tin do cộng đồng đóng góp.
+    </div>
+  </aside>
+
+  <section id="detail-card" class="detail-card" aria-label="Thông tin cây xăng" aria-live="polite">
+    <div class="detail-top">
+      <div style="min-width:0">
+        <span id="detail-status" class="status-pill status-unknown">Chưa rõ trạng thái</span>
+        <h2 id="detail-name" class="detail-name">Cây xăng</h2>
+        <p id="detail-address" class="detail-address"></p>
+        <p id="detail-brand" class="detail-brand"></p>
+      </div>
+      <button id="btn-close-detail" class="icon-btn" type="button" aria-label="Đóng thông tin">✕</button>
+    </div>
+    <p id="detail-hours" class="detail-hours"></p>
+    <p id="detail-distance" class="detail-distance"></p>
+    <div class="detail-actions">
+      <button id="btn-zoom-station" class="detail-action secondary" type="button">◎ Vị trí</button>
+      <button id="btn-toggle-stop" class="detail-action stop-btn" type="button" style="display:none">+ Ghé trạm</button>
+      <button id="btn-toggle-fav" class="detail-action fav-btn" type="button">♡ Lưu</button>
+      <a id="btn-nav-gmaps" class="detail-action primary" href="#" target="_blank" rel="noopener noreferrer">↗ Dẫn đường</a>
+    </div>
+  </section>
+
+  <div id="map-status" class="map-status" role="status">
+    <span id="status-dot" class="status-dot"></span>
+    <span id="status-text">Đang khởi tạo bản đồ...</span>
+  </div>
+
+  <div class="map-controls">
+    <button id="btn-recenter" class="map-control" type="button" title="Vị trí của tôi" aria-label="Vị trí của tôi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+    </button>
+    <button id="btn-zoom-in" class="map-control" type="button" title="Phóng to" aria-label="Phóng to"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button id="btn-zoom-out" class="map-control" type="button" title="Thu nhỏ" aria-label="Thu nhỏ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
