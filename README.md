@@ -1,4 +1,17 @@
-# YNMap V8.3
+# YNMap V9.0
+
+## Tra cứu biển báo
+
+Nhấn ⛔ trên bản đồ để tra cứu bằng mã hoặc tên không dấu, lọc nhóm và xem hình lớn. Để ghim, nhấn giữ hoặc nhấp chuột phải tại vị trí đã xác minh rồi chọn “Tra cứu và ghim biển báo”. Biển cá nhân lưu trên trình duyệt. Với P.127, chọn trị số thực tế. Các con số trên hình mẫu không phải dữ liệu của tuyến.
+
+Danh mục trong js/sign-data.js có 392 mục gồm 64 biển cấm và hết cấm, 83 cảnh báo, 72 hiệu lệnh, 93 chỉ dẫn thông thường, 48 chỉ dẫn trên cao tốc, 32 biển phụ. Đây là cách đếm của ứng dụng. Tách hậu tố có mẫu riêng, kể cả DP.127a–c, R.415a–b, I.428a–c, IE.453c và bổ sung I.437 theo phụ lục. Không tính riêng từng trị số, tên địa phương, tổ hợp biến đổi hoặc cách viết khác của cùng mã. Dùng R.412i–p cho nhóm kết thúc làn, nhận cả R.413i–p khi nhập. Một số mẫu chung một hình. Mã thay cho hình trên bản đồ khi hình ghép hoặc chứa thông số minh họa.
+
+Nguồn mã, hình và bản vẽ kỹ thuật trong icons/signs là [QCVN 41:2024/BGTVT](https://cdn.thuvienphapluat.vn/uploads/DOC2HTM/TC_921296.htm) kèm Thông tư 51/2024/TT-BGTVT. Tên tệp giữ số hình của bản HTML. Tên biển trong ứng dụng có thể được viết gọn. Tra cứu theo nhóm tại các điều 22, 28, 32, 36, 41 và phần cao tốc, đối chiếu phụ lục B–F, M, P.
+
+Dữ liệu vị trí độc lập với danh mục. Ứng dụng chỉ đánh dấu khi có tọa độ trong dữ liệu hoặc do người dùng ghim. Chưa xác định đầy đủ hướng, giờ, làn, đối tượng áp dụng và phạm vi hiệu lực. Không tự áp dụng tất cả biển gần tuyến làm điều kiện cấm đi. Luôn theo biển thực địa.
+
+
+Nhấn giữ hoặc nhấp chuột phải tại vị trí đã xác minh. Chọn từng biển hoặc “Ghim cả 3 biển” để lưu giới hạn 60 km/h, cấm dừng và đỗ xe, cấm sử dụng còi trên thiết bị. Chạm từng biển cá nhân để xóa. Dữ liệu OSM có thể thiếu biển hoặc khác chiều đi.
 
 V8.3 gom điểm đèn trong bán kính 52 m quanh tâm vòng xuyến thành một biểu tượng. Khi dịch vụ định tuyến trả số lối ra, nhãn ghi số lối của tuyến đang chọn. Chạm biểu tượng để xem chi tiết. Tâm vòng xuyến được ước tính từ hình học đường OSM, không phải tọa độ biển báo thực tế. Khi thiếu ảnh vệ tinh, ứng dụng thử ảnh mức thu phóng thấp hơn, sau đó thử bản đồ đường phố. Chi tiết ảnh có thể giảm khi phóng to.
 

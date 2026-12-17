@@ -1,4 +1,4 @@
-import {signInfo} from './road-types.js?v=850';
+import {signInfo} from './road-types.js?v=900';
 import { alongRoute } from './corridor.js';
 
 export const HAZARDS_PROXY_URL = '/api/hazards';
@@ -41,7 +41,9 @@ export function parseHazardElements(elements) {
       add('roundabout','↺','Vòng xuyến',0);
       continue;
     }
-    const named=signInfo(sign);
+    const parts=sign.replace(/([RS]\.[EGH]),(\d)/gi,'$1~$2').split(/[;,]/).map(x=>x.replace('~',',')).map(x=>x.trim().replace(/^(?:VN:)?P\.?(127|128|130)(?=\[|$)/i,'VN:P.$1'));
+    const named=[...new Set(parts.map(signInfo).filter(item=>item && !(item.code==='P.127' && parseMaxSpeedValue(t.maxspeed))))];
+    const signedLimit=parts.map(parseMaxSpeedValue).find(Boolean);
     if(t.enforcement==='average_speed')add('traffic_camera','📷','Camera tốc độ trung bình',300);
     else if(t.enforcement==='red_light_camera')add('traffic_camera','📷','Camera vượt đèn đỏ',250);
     else if(t.enforcement==='traffic_signals')
@@ -50,10 +52,10 @@ export function parseHazardElements(elements) {
       add('traffic_camera','📷',t['surveillance:type']==='ALPR'?'Camera nhận diện biển số':'Camera giao thông',230);
     if(t.name&&list.at(-1)?.id==='traffic_camera-'+el.id)list.at(-1).label+=' · '+t.name;
     if(t.man_made==='surveillance')continue;
-    if(named)list.push({...named,id:'sign-'+el.id,lat,lon});
+    if(named.length)named.forEach(item=>list.push({...item,id:'sign-'+el.type+'-'+el.id+'-'+item.label,lat,lon}));
     else if(t.highway==='stop'||/^(stop|VN:R\.122)$/i.test(sign))add('stop','🛑','Biển dừng lại',130);
     else if(t.highway==='give_way'||/^give_way$/i.test(sign))add('yield','▽','Biển nhường đường',120);
-    else if(sign&&sign.toLowerCase()!=='yes'&&!parseMaxSpeedValue(sign)&&!t.maxspeed)
+    else if(sign&&sign.toLowerCase()!=='yes'&&!signedLimit&&!t.maxspeed)
       add('sign','⚠',({
         city_limit:'Ranh giới khu dân cư',hazard:'Biển cảnh báo nguy hiểm',
         maxspeed:'Biển tốc độ chưa rõ trị số','VN:102':'Biển cấm đi ngược chiều','VN:P.102':'Biển cấm đi ngược chiều',
@@ -122,7 +124,7 @@ export function parseHazardElements(elements) {
       continue;
     }
 
-    const limit = parseMaxSpeedValue(t.maxspeed || t.traffic_sign);
+    const limit = parseMaxSpeedValue(t.maxspeed) || signedLimit;
     if (limit) {
       list.push({
         id: `spd-${el.type}-${el.id}`,
@@ -206,7 +208,7 @@ export async function fetchRouteHazards(lineCoords, signal) {
   const merged = saved.slice();
   for (const h of live) {
     if (seen.has(h.id)) continue;
-    if (h.type === 'maxspeed' || h.type === 'speed_camera' || h.type === 'traffic_camera' || h.type === 'stop' || h.type === 'yield' || h.type === 'sign') {
+    if (h.code || h.type === 'ban' || h.type === 'maxspeed' || h.type === 'speed_camera' || h.type === 'traffic_camera' || h.type === 'stop' || h.type === 'yield' || h.type === 'sign') {
       seen.add(h.id);
       merged.push(h);
     }

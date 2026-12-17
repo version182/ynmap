@@ -1,18 +1,19 @@
-import {installImagery} from './imagery.js?v=850';
-import {inView,describe,ringTurns,groupSignals} from './nearby.js?v=850';
-import {catalog,pinSelector} from './road-types.js?v=850';
-import {driveTime,uniqueRoutes,alternatives,renderChoices} from './routes.js?v=850';
+import {openSignBook} from './sign-book.js?v=900';
+import {installImagery} from './imagery.js?v=900';
+import {inView,describe,ringTurns,groupSignals} from './nearby.js?v=900';
+import {catalog,pinSelector,signSvg} from './road-types.js?v=900';
+import {driveTime,uniqueRoutes,alternatives,renderChoices} from './routes.js?v=900';
 import { alongRoute, numbered } from './corridor.js';
-import { getSnapshot } from './stations.js?v=850';
-import { routePainter } from './guidance.js?v=850';
-import { NavigationController } from './navigation.js?v=850';
-import { parseDirectLocationInput } from './places.js?v=850';
+import { getSnapshot } from './stations.js?v=900';
+import { routePainter } from './guidance.js?v=900';
+import { NavigationController } from './navigation.js?v=900';
+import { parseDirectLocationInput } from './places.js?v=900';
 import {
   roadSnapshot, fetchRouteHazards,
   filterHazardsAlongRoute,
   buildShareRouteUrl,
   parseSharedRouteParams
-} from './hazards.js?v=850';
+} from './hazards.js?v=900';
 import {
   DEFAULT_CENTER,
   VIETNAM_BOUNDS_COORDS,
@@ -22,7 +23,7 @@ import {
   MAP_STYLE_LIGHT,
   MAP_STYLE_DARK,
   FUEL_ICON
-} from './config.js?v=850';
+} from './config.js?v=900';
 import {
   evaluateOpeningHours,
   evaluateArrivalStatus,
@@ -39,7 +40,7 @@ import {
   pickRecommendedNextStop,
   buildBboxQuery,
   buildRouteOverpassQueries
-} from './geo.js?v=850';
+} from './geo.js?v=900';
 import {
   parseOverpassElements,
   isAreaCached,
@@ -52,7 +53,7 @@ import {
   computeStationDetour,
   enrichTopStationsWithDetour,
   searchPlacesApi
-} from './api.js?v=850';
+} from './api.js?v=900';
 import {
   loadFavorites,
   saveFavorites,
@@ -70,7 +71,7 @@ import {
   deleteCustomHazard,
   exportUserBackup,
   importUserBackup
-} from './storage.js?v=850';
+} from './storage.js?v=900';
 
 const $ = (id) => document.getElementById(id);
 
@@ -1906,17 +1907,33 @@ function openMapContextPopup(lngLat) {
   camBtn.type = 'button';
   camBtn.className = 'map-pick-popup-btn warn';
   const pinType=pinSelector();
+  const browse=document.createElement('button');
+  browse.type='button';
+  browse.className='map-pick-popup-btn';
+  browse.textContent='Tra cứu và ghim biển báo';
+  browse.onclick=()=>openSignBook(item=>pinItems([item]));
   camBtn.textContent='Ghim cảnh báo cá nhân';
-  camBtn.onclick = () => {
+  const trio=[catalog.find(h=>h.speedLimit===60),...['Cấm dừng và đỗ xe','Cấm sử dụng còi'].map(label=>catalog.find(h=>h.label===label))];
+  const quick=document.createElement('button');
+  quick.type='button';
+  quick.className='map-pick-popup-btn';
+  quick.title=trio.map(h=>h.label).join(' · ');
+  quick.innerHTML=trio.map(signSvg).join('')+' Ghim cả 3 biển';
+  quick.onclick=()=>pinItems(trio);
+  camBtn.onclick=()=>pinItems([catalog[Number(pinType.value)]]);
+  function pinItems(items){
     activeContextPopup?.remove();
-    customHazards = addCustomHazard({...catalog[Number(pinType.value)],lat:lngLat.lat,lon:lngLat.lng});
+    for(const item of items){
+      if(customHazards.some(h=>h.label===item.label && h.lat===lngLat.lat && h.lon===lngLat.lng))continue;
+      customHazards=addCustomHazard({...item,id:'custom-'+crypto.randomUUID(),lat:lngLat.lat,lon:lngLat.lng});
+    }
     if (routeMode && currentRoute?.line) {
       routeHazards = filterHazardsAlongRoute([...customHazards, ...routeHazards.filter((h) => !h.custom)], getActiveTripForNav()?.line, window.turf);
       renderHazardMarkers();
     }
     triggerHaptic(14);
     if(!routeMode){areaVisible=true;refreshAreaRoads()}
-    showToast('Đã ghim '+catalog[Number(pinType.value)].label);
+    showToast('Đã ghim '+items.map(h=>h.label).join(' · '));
   };
   const shareLocBtn = document.createElement('button');
   shareLocBtn.type = 'button';
@@ -1933,7 +1950,7 @@ function openMapContextPopup(lngLat) {
       showToast(`Đã sao chép vị trí (${coordStr})!`);
     } catch { /* ignore */ }
   };
-  wrap.append(coordsText, btn, pinType, camBtn, shareLocBtn);
+  wrap.append(coordsText, btn, pinType, camBtn, browse, quick, shareLocBtn);
   activeContextPopup = new maplibregl.Popup({ closeButton: true, maxWidth: '220px' })
     .setLngLat(lngLat)
     .setDOMContent(wrap)
@@ -1988,6 +2005,7 @@ async function refreshAreaRoads(){
   if(map.getZoom()<14){showToast('Phóng to từ mức 14 để xem điểm giao thông');return}
   displayPoints();
 }
+$('sign-book').onclick=()=>openSignBook();
 $('area-roads').onclick=()=>{
   if(routeMode){$('btn-toggle-hazards').click();return}
   areaVisible=!areaVisible;
@@ -2017,7 +2035,9 @@ function renderHazardMarkers() {
   for(const h of routeHazards){
     const row=document.createElement('button');
     row.type='button';
-    row.textContent=h.icon+'  '+h.label+' · km '+h.routeProgressKm.toFixed(2);
+    const svg=signSvg(h);
+    if(svg)row.innerHTML=svg;
+    row.append((svg?'':h.icon)+'  '+h.label+' · km '+h.routeProgressKm.toFixed(2));
     row.onclick=()=>{
       if(!showHazards)$('btn-toggle-hazards').click();
       map.easeTo({center:[h.lon,h.lat],zoom:17,duration:420,padding:innerWidth<700?{top:Math.round(innerHeight*.4),left:0}:{left:380,top:0},retainPadding:false});
@@ -2028,6 +2048,7 @@ function renderHazardMarkers() {
   displayPoints();
 }
 function drawRoadPins(points){
+  const posts=new Map();
   for (const h of groupSignals(points, map.getZoom())) {
     const el = document.createElement('div');
     el.className = 'hazard-pin';
@@ -2044,7 +2065,9 @@ function drawRoadPins(points){
         dot.style.background=color;badge.append(dot);
       }
     }
-    el.append(badge);
+    const svg=signSvg(h);
+    if(svg)el.innerHTML=svg;
+    else el.append(badge);
     if(safeType==='roundabout'){
       el.classList.add('ring-pin');
       badge.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="white"><defs></defs>'+[0,120,240].map(a=>'<g transform="rotate('+a+' 12 12)"><path d="M20 12A8 8 0 0 0 14 4.25" fill="none" stroke="white" stroke-width="2.4"/><path d="M10 4 16 1 15 8Z"/></g>').join('')+'</svg>';
@@ -2073,7 +2096,16 @@ function drawRoadPins(points){
       }
       showToast(h.icon+" "+el.title);
     });
-    const m = new maplibregl.Marker({ element: el, anchor: 'center' })
+    const key=h.lat+','+h.lon;
+    if(posts.has(key)){
+      posts.get(key).append(el);
+      continue;
+    }
+    const post=document.createElement('div');
+    post.className='road-post';
+    post.append(el);
+    posts.set(key,post);
+    const m = new maplibregl.Marker({ element: post, anchor: 'center' })
       .setLngLat([h.lon, h.lat])
       .addTo(map);
     hazardMarkers.push(m);

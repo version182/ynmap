@@ -885,14 +885,16 @@ export class NavigationController {
     }
 
     if (nearestHazard) {
+      const site=hazards.filter(h=>h===nearestHazard || (Number.isFinite(h.lat) && h.lat===nearestHazard.lat && h.lon===nearestHazard.lon && ahead(h)>=10 && ahead(h)<=h.alertMeters));
       if (strip) {
         strip.hidden = false;
         strip.className = 'nav-alert-strip' + (nearestHazard.type === 'speed_camera' || nearestHazard.type === 'level_crossing' ? ' danger' : '');
-        strip.textContent = `${nearestHazard.icon} ${nearestHazard.label} · còn ${formatNavDistance(nearestDist)}`;
+        strip.textContent = `${nearestHazard.icon} ${site.map(h=>h.label).join(' · ')} · còn ${formatNavDistance(nearestDist)}`;
       }
-      if (!this.spokenHazards.has(nearestHazard.id)) {
-        this.spokenHazards.add(nearestHazard.id);
-        this.voice.speak(nearestHazard.speech);
+      const fresh=site.filter(h=>!this.spokenHazards.has(h.id));
+      if (fresh.length) {
+        fresh.forEach(h=>this.spokenHazards.add(h.id));
+        this.voice.speak(fresh.map(h=>h.speech).join(' '));
       }
     } else if (strip) {
       strip.hidden = true;

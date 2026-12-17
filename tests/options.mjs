@@ -29,3 +29,26 @@ for(const vehicle of ['car','scooter']){
  assert.equal(body.alternates,2);
 }
 console.log('Vehicle profiles, route selection, traffic snapshot OK');
+
+import {parseHazardElements} from '../js/hazards.js';
+import {signSvg} from '../js/road-types.js';
+for(const traffic_sign of ['VN:P.127[60];VN:P.130;VN:P.128','VN:P.127[60],P.130,P.128,P.128']){
+  const triple=parseHazardElements([{lat:16,lon:108,type:'node',id:1,tags:{traffic_sign}}]);
+  assert.equal(new Set(triple.map(h=>h.id)).size,3);
+  assert.equal(triple.length,3);
+  assert.equal(triple.find(h=>h.type==='maxspeed').speedLimit,60);
+  assert.ok(triple.every(h=>signSvg(h).includes('<svg')));
+  assert.equal(new Set(triple.map(signSvg)).size,3);
+}
+assert.equal(signSvg({type:'maxspeed',speedLimit:'<script>'}),'');
+import {book} from '../js/road-types.js';
+assert.equal(new Set(book.map(h=>h.code)).size,392);
+for(const h of book){
+  assert.ok(readFileSync('icons/signs/'+h.file).length>500,h.code);
+  assert.equal(signInfo('VN:'+h.code),h);
+  const pins=parseHazardElements([{type:'node',id:20,lat:16,lon:108,tags:{traffic_sign:'VN:'+h.code}}]);
+  assert.equal(pins.length,1,h.code);
+  assert.equal(pins[0].code,h.code);
+  assert.ok(signSvg(pins[0]));
+}
+console.log('392 signs OK');
