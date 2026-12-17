@@ -386,3 +386,77 @@ body.nav-active .detail-card,
 body.nav-active .map-status { display: none !important; }
 body.nav-active .map-controls { bottom: calc(96px + env(safe-area-inset-bottom)); }
 body.nav-active .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+/* ===== TỐI ƯU DIỆN TÍCH TRÊN ĐIỆN THOẠI (V4.8) ===== */
+.panel-toggle {
+  display: none;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: #f8fafc;
+  color: #344054;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.panel-toggle:hover { background: #eff6ff; color: var(--blue); }
+
+@media (max-width: 700px) {
+  .panel {
+    top: max(6px, env(safe-area-inset-top));
+    left: 8px;
+    right: 8px;
+    max-height: min(56vh, 460px);
+    border-radius: 16px;
+  }
+  .panel-head { padding: 9px 11px 8px; border-bottom: 0; }
+  .brand-row { margin-bottom: 7px; gap: 8px; }
+  .brand { gap: 8px; }
+  .brand-mark { width: 30px; height: 30px; flex-basis: 30px; border-radius: 9px; }
+  .brand-mark svg { width: 16px; height: 16px; }
+  .brand-title { font-size: 13px; line-height: 1.2; }
+  .brand-subtitle { display: none; }
+  .install-btn { height: 28px; padding: 0 9px; border-radius: 8px; font-size: 10px; }
+  .icon-btn { width: 30px; height: 30px; flex-basis: 30px; border-radius: 9px; }
+  .icon-btn svg { width: 15px; height: 15px; }
+
+  .vehicle-row { margin-bottom: 5px; }
+  .vehicle-row .search-label { font-size: 10px; }
+  #vehicle { font-size: 11px; padding: 3px 7px; border-radius: 8px; }
+
+  .search-wrap { height: 38px; padding: 0 5px 0 10px; border-radius: 12px; gap: 6px; }
+  .search-icon { width: 15px; height: 15px; }
+  #search-input { font-size: 12px; }
+  .search-action { height: 28px; padding: 0 10px; border-radius: 8px; font-size: 11px; }
+
+  .panel-toggle { display: flex; }
+
+  /* Trạng thái thu gọn mặc định trên điện thoại: chỉ chiếm ~110px trên cùng */
+  .panel.mobile-collapsed { max-height: none; }
+  .panel.mobile-collapsed .filter-section,
+  .panel.mobile-collapsed .list-head,
+  .panel.mobile-collapsed .list-scroll { display: none !important; }
+
+  /* Khi mở rộng: bộ lọc cuộn ngang 1 dòng gọn gàng thay vì 2 dòng */
+  .filter-section { padding: 8px 11px; }
+  .section-caption { display: none; }
+  .filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+  .filters::-webkit-scrollbar { display: none; }
+  .chip { min-height: 27px; padding: 0 10px; font-size: 10px; flex: 0 0 auto; }
+
+  .list-head { padding: 8px 12px 6px; }
+  .state-box { padding: 14px 12px; }
+  .state-icon { width: 32px; height: 32px; margin-bottom: 6px; border-radius: 10px; }
+  .route-banner { margin-top: 7px; padding: 8px 9px; }
+}

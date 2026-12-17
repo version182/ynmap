@@ -1,6 +1,6 @@
 import {alongRoute,numbered} from './corridor.js';
-import {getSnapshot} from './stations.js?v=47';
-import {NavigationController} from './navigation.js?v=47';
+import {getSnapshot} from './stations.js?v=48';
+import {NavigationController} from './navigation.js?v=48';
 import {routePainter} from './guidance.js';
 import {
   DEFAULT_CENTER,
@@ -32,7 +32,7 @@ import {
   chooseTrip, compareTrips, computeStationDetour,
   enrichTopStationsWithDetour,
   searchPlacesApi
-} from './api.js?v=47';
+} from './api.js?v=48';
 import {
   loadFavorites,
   saveFavorites,
@@ -268,7 +268,7 @@ function fitTrip(){
   for(const s of stations) bounds.extend([s.lat,s.lon]);
   map.fitBounds(bounds,{
     animate:false,
-    paddingTopLeft:mobile?[36,Math.round(window.innerHeight*.55)+18]:[450,75],
+    paddingTopLeft:mobile?[24,(document.querySelector('.panel')?.offsetHeight||120)+16]:[450,75],
     paddingBottomRight:mobile?[62,65]:[95,75],maxZoom:16
   });
 }
@@ -420,6 +420,7 @@ function updateCounts() {
       $('result-count').textContent = total === shown ? `${total} trạm được tìm thấy` : `${shown}/${total} trạm phù hợp`;
     }
   }
+  syncMobilePanelToggle();
 }
 
 function createStationRow(station) {
@@ -1229,6 +1230,46 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });
 }
+
+// ===== THU GỌN / MỞ RỘNG BẢNG TRÊN ĐIỆN THOẠI =====
+const mobileQuery = window.matchMedia('(max-width: 700px)');
+let mobilePanelExpanded = false;
+
+function syncMobilePanelToggle() {
+  const panel = document.querySelector('.panel');
+  const btn = $('btn-panel-toggle');
+  const label = $('panel-toggle-label');
+  const arrow = $('panel-toggle-arrow');
+  if (!panel || !btn) return;
+
+  const isMobile = mobileQuery.matches;
+  panel.classList.toggle('mobile-collapsed', isMobile && !mobilePanelExpanded);
+  btn.setAttribute('aria-expanded', String(mobilePanelExpanded));
+  if (arrow) arrow.textContent = mobilePanelExpanded ? '▴' : '▾';
+  if (label) {
+    const count = visibleStations.length;
+    if (mobilePanelExpanded) {
+      label.textContent = count ? `Thu gọn danh sách (${count} trạm)` : 'Thu gọn';
+    } else {
+      label.textContent = count ? `Xem ${count} trạm & bộ lọc` : 'Mở bộ lọc & danh sách';
+    }
+  }
+}
+
+$('btn-panel-toggle')?.addEventListener('click', () => {
+  mobilePanelExpanded = !mobilePanelExpanded;
+  syncMobilePanelToggle();
+});
+
+map.on('click', () => {
+  if (mobileQuery.matches && mobilePanelExpanded) {
+    mobilePanelExpanded = false;
+    syncMobilePanelToggle();
+  }
+});
+
+mobileQuery.addEventListener?.('change', syncMobilePanelToggle);
+syncMobilePanelToggle();
 
 // ===== KHỞI ĐỘNG =====
 function initialize() {
