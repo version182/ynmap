@@ -7,7 +7,7 @@
   <meta name="description" content="Bản đồ tìm kiếm cây xăng gần bạn và dọc lộ trình tại Việt Nam." />
   <title>Bản đồ Cây Xăng</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/style.css?v=42" />
 </head>
 <body>
   <div id="map" aria-label="Bản đồ cây xăng"></div>
@@ -40,7 +40,11 @@
 
       <div id="route-banner" class="route-banner">
         <div aria-hidden="true">↗</div>
-        <div><strong id="route-title">Đang xem cây xăng dọc lộ trình</strong><span id="route-subtitle"></span></div>
+        <div><strong id="route-title">Đang xem cây xăng dọc lộ trình</strong><span id="route-subtitle"></span>
+          <div class="trip-tools"><select id="route-choice" aria-label="Ưu tiên tuyến ô tô"><option value="short">Ít km hơn</option><option value="fast">Ít thời gian hơn</option></select><button type="button" id="fit-trip">Toàn tuyến</button></div>
+          <button id="remove-stop" type="button" hidden>Bỏ điểm dừng</button>
+          <details id="directions" hidden><summary>Hướng rẽ và làn đường</summary><div id="turn-list"></div></details>
+        </div>
         <button id="btn-clear-route" class="route-clear" type="button" aria-label="Xóa lộ trình">✕</button>
       </div>
     </div>
@@ -77,7 +81,7 @@
     </div>
 
     <div class="panel-foot">
-      Dữ liệu bản đồ: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://download.geofabrik.de/asia/vietnam/" target="_blank" rel="noopener">Geofabrik</a><span id="snapshot-date"> · V4</span>. Giờ mở cửa phụ thuộc thông tin do cộng đồng đóng góp.
+      Dữ liệu bản đồ: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://download.geofabrik.de/asia/vietnam/" target="_blank" rel="noopener">Geofabrik</a><span id="snapshot-date"> · V4.2</span>. Giờ mở cửa phụ thuộc thông tin do cộng đồng đóng góp.
     </div>
   </aside>
 
@@ -118,6 +122,6 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
-  <script type="module" src="./js/main.js?v=4"></script>
+  <script type="module" src="./js/main.js?v=42"></script>
 </body>
 </html>

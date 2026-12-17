@@ -269,3 +269,22 @@ button { -webkit-tap-highlight-color: transparent; }
   .chip { padding: 0 9px; font-size: 9px; }
   .sort-select { max-width: 100px; }
 }
+.route-banner>div:nth-child(2){flex:1;min-width:0}
+.trip-tools{display:flex;gap:5px;margin:7px 0;flex-wrap:wrap}
+.trip-tools>* ,#remove-stop{font:inherit;font-weight:650;color:#1647a3;background:white;border:1px solid #c1d6fc;border-radius:7px;padding:5px;cursor:pointer}
+#remove-stop{color:#ae3809;margin-bottom:5px}
+#directions summary{cursor:pointer;font-weight:700;padding:3px 0}
+#turn-list{max-height:18vh;overflow:auto;overscroll-behavior:contain}
+#turn-list button{display:block;width:100%;font:inherit;text-align:left;border:0;border-top:1px solid #d7e4ff;background:transparent;padding:8px 3px;color:#123368;cursor:pointer}
+#turn-list button:hover{background:white}
+.lane-strip{display:flex;gap:3px;align-items:center;margin-top:4px;flex-wrap:wrap}
+.lane-strip b{background:#dbe3ef;color:#536277;padding:3px 6px;font-size:15px;border-radius:4px}
+.lane-strip b.usable{background:#1356d4;color:white}
+.road-arrow{pointer-events:none}
+.road-arrow svg{display:block;filter:drop-shadow(0 1px 1px #103eaa)}
+@media(max-width:700px){.panel:has(#directions[open]){overflow-y:auto}.panel:has(#directions[open]) .filter-section{display:none}}
+.route-pin .gas-marker{width:100%;height:100%;font:800 12px/1 system-ui;border-radius:10px;box-shadow:0 1px 5px #12234c66;background:#006c63;border:2px solid white}
+.route-pin .gas-marker.petrol{background:#c45005}
+.route-pin .gas-marker.closed{background:#ac2736}
+.route-pin .gas-marker.next-stop,.route-pin .gas-marker.selected{background:#103eaa;outline:2px solid #ff9a35}
+.station-symbol{font-weight:800}

@@ -19,7 +19,7 @@ if(snapshot){
   writeFileSync(output+'/stations-vn.json',payload);
   const version=createHash('sha256').update(payload).digest('hex').slice(0,16);
   writeFileSync(file,readFileSync(file,'utf8').replace("const version = 'dev';","const version = '"+version+"';"));
-  console.log('YNMAP V4 ·',snapshot.stations.length,'trạm',version);
+  console.log('YNMAP V4.2 ·',snapshot.stations.length,'trạm',version);
 }else if(process.env.YNMAP_TEST_DIR){
   writeFileSync(file,readFileSync(file,'utf8').replace("const version = 'dev';","const version = '';"));
 }else{

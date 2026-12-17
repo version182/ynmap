@@ -182,8 +182,8 @@ export function detectSideOfRoute(line, progressKm, routeLengthKm, station, offs
 }
 
 export function sideLabel(side) {
-  if (side === 'right') return 'bên phải (thuận chiều)';
-  if (side === 'left') return 'bên trái (ngược chiều)';
+  if (side === 'right') return 'bên phải';
+  if (side === 'left') return 'bên trái';
   return 'sát mặt đường';
 }
 

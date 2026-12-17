@@ -1,4 +1,4 @@
-import {localStations,rememberRegion,cachedRegion} from './stations.js?v=4';
+import {localStations,rememberRegion,cachedRegion} from './stations.js?v=42';
 import {
   OVERPASS_PROXY_URL,
   OSRM_PROXY_URL,
@@ -148,11 +148,11 @@ export async function queryOverpass(query, parentSignal) {
   return rememberRegion(query,await queryOverpassDirect(query,parentSignal));
 }
 
-export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { includeGeometry = false, preferShorter = false } = {}) {
+export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { includeGeometry = false, preferShorter = false, via = null, alternatives = preferShorter } = {}) {
   const overview = includeGeometry ? 'full' : 'false';
   const geometries = includeGeometry ? 'geojson' : 'polyline';
-  const coords = `${fromLatLon[1]},${fromLatLon[0]};${toLatLon[1]},${toLatLon[0]}`;
-  const url = `${OSRM_PROXY_URL}?coords=${encodeURIComponent(coords)}&overview=${overview}&geometries=${geometries}&alternatives=${preferShorter}`;
+  const coords = [fromLatLon,via,toLatLon].filter(Boolean).map(([lat,lon])=>lon+','+lat).join(';');
+  const url = `${OSRM_PROXY_URL}?coords=${encodeURIComponent(coords)}&overview=${overview}&geometries=${geometries}&alternatives=${alternatives}&steps=${includeGeometry}`;
 
   const res = await fetchWithTimeout(url, { headers: { Accept: 'application/json' } }, 15000, signal);
   if (!res.ok) throw new Error(`Proxy OSRM lỗi (HTTP ${res.status})`);
@@ -161,31 +161,26 @@ export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { includeGeomet
 
   const route = preferShorter
     ? data.routes.reduce((best, item) => item.distance < best.distance && (!includeGeometry || item.geometry?.coordinates?.length >= 2) ? item : best)
-    : data.routes[0];
+    : data.routes.reduce((a,b)=>b.duration<a.duration?b:a);
   return {
     distanceKm: route.distance / 1000,
     durationMin: route.duration / 60,
+    steps: (route.legs||[]).flatMap(l=>l.steps||[]),
+    firstLeg: route.legs?.[0],
     geometry: includeGeometry ? route.geometry : null
   };
 }
 
 export async function computeStationDetour(station, originLatLon, destLatLon, baseRoute, signal) {
   const stationLatLon = [station.lat, station.lon];
-  const [leg1, leg2] = await Promise.all([
-    fetchOsrmLeg(originLatLon, stationLatLon, signal, { includeGeometry: true }),
-    fetchOsrmLeg(stationLatLon, destLatLon, signal, { includeGeometry: true })
-  ]);
-  const viaDistanceKm = leg1.distanceKm + leg2.distanceKm;
-  const viaDurationMin = leg1.durationMin + leg2.durationMin;
+  const trip=await fetchOsrmLeg(originLatLon,destLatLon,signal,{includeGeometry:true,via:stationLatLon});
+  if(!trip.firstLeg || !trip.geometry?.coordinates?.length) throw Error('Thiếu dữ liệu đường ghé trạm');
   return {
-    viaDistanceKm,
-    viaDurationMin,
-    legToStationKm: leg1.distanceKm,
-    legToStationMin: leg1.durationMin,
-    extraDistanceKm: viaDistanceKm - baseRoute.distanceKm,
-    extraDurationMin: viaDurationMin - baseRoute.durationMin,
-    leg1Geometry: leg1.geometry,
-    leg2Geometry: leg2.geometry,
+    viaDistanceKm:trip.distanceKm,viaDurationMin:trip.durationMin,
+    legToStationKm:trip.firstLeg.distance/1000,legToStationMin:trip.firstLeg.duration/60,
+    extraDistanceKm:trip.distanceKm-baseRoute.distanceKm,
+    extraDurationMin:trip.durationMin-baseRoute.durationMin,
+    geometry:trip.geometry,steps:trip.steps,
     source: 'osrm'
   };
 }

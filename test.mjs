@@ -18,7 +18,7 @@ globalThis.fetch=async(url,opts)=>{
  if(url.startsWith('/api/osrm'))return request(osrm,{method:'GET',query:Object.fromEntries(new URL(url,'http://localhost').searchParams)});
  if(url.includes('router.project-osrm.org')){
  assert.match(url,/alternatives=true/);
- return Response.json({code:'Ok',routes:[3300,2900].map(distance=>({distance,duration:600,geometry:{type:'LineString',coordinates:[[108.21,16.05],[108.22,16.08]]}}))});
+ return Response.json({code:'Ok',routes:[3300,2900].map(distance=>({distance,duration:distance===3300?400:600,geometry:{type:'LineString',coordinates:[[108.21,16.05],[108.22,16.08]]}}))});
  }
  assert.match(new URL(url).searchParams.get('data'),/out body center;/);
  return Response.json({elements:[{type:'node',id:1,lat:16.05,lon:108.21},{type:'way',id:2,center:{lat:16.07,lon:108.22}}]});
@@ -41,3 +41,6 @@ globalThis.fetch=async url=>url==='/api/overpass'
  : Response.json({elements:[{id:7}]});
 assert.equal((await queryOverpass(route))[0].id,7);
 console.log('OK');
+globalThis.fetch=async()=>Response.json({code:"Ok",routes:[{distance:2900,duration:600},{distance:3300,duration:400}]});
+const fast=await fetchOsrmLeg([16.05,108.21],[16.08,108.22],null,{includeGeometry:true,alternatives:true});
+assert.equal(fast.distanceKm,3.3);

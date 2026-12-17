@@ -53,10 +53,11 @@ export default async function handler(req, res) {
   const overview = req.query?.overview === 'full' ? 'full' : 'false';
   const geometries = req.query?.geometries === 'geojson' ? 'geojson' : 'polyline';
 
+  const steps = req.query?.steps === "true";
   const alternatives = req.query?.alternatives === 'true' && normalizedCoords.split(';').length === 2;
   const hash = crypto
     .createHash('sha256')
-    .update(`${normalizedCoords}|${overview}|${geometries}|${alternatives}`)
+    .update(`${normalizedCoords}|${overview}|${geometries}|${alternatives}|${steps}`)
     .digest('hex');
   const cacheKey = `cache:osrm:v2:${hash}`;
 
@@ -71,7 +72,7 @@ export default async function handler(req, res) {
   const timer = setTimeout(() => controller.abort(), 10000);
 
   try {
-    const targetUrl = `${OSRM_BASE}/${normalizedCoords}?overview=${overview}&geometries=${geometries}&steps=false&alternatives=${alternatives}`;
+    const targetUrl = `${OSRM_BASE}/${normalizedCoords}?overview=${overview}&geometries=${geometries}&steps=${steps}&alternatives=${alternatives}`;
     const upstream = await fetch(targetUrl, {
       headers: {
         Accept: 'application/json',

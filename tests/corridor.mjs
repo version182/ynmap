@@ -1,0 +1,14 @@
+import {alongRoute,numbered} from '../js/corridor.js';
+import assert from 'node:assert/strict';
+const list=Array.from({length:18},(_,id)=>({id,lon:108+id*.01,lat:16+(id%2?.004:-.004)})).reverse();
+list.push({id:19,lon:108.01,lat:16.005});
+const main=[[108,16],[108.2,16]];
+const get=coords=>numbered(alongRoute(coords,list,.5));
+const all=get(main);
+assert.equal(all.length,18);
+assert.deepEqual(all.map(s=>s.routeNumber),Array.from({length:18},(_,i)=>i+1));
+assert.equal(all[0].id,0);
+assert.equal(get([...main].reverse())[0].id,17);
+assert.ok(get([main[0],[108.01,16.005],main[1]]).some(s=>s.id===19));
+assert.deepEqual(get(main),all);
+assert.equal(get([...main,...main]).length,18);
