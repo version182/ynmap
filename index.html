@@ -3,14 +3,54 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#f8fafc" />
-  <meta name="description" content="Bản đồ tìm kiếm cây xăng gần bạn và dọc lộ trình tại Việt Nam." />
-  <title>Bản đồ Cây Xăng</title>
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="YNMap" />
+  <meta name="description" content="Bản đồ tìm kiếm cây xăng gần bạn, dẫn đường GPS và giọng nói tiếng Việt tại Việt Nam." />
+  <title>Bản đồ Cây Xăng · YNMap</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="./css/style.css?v=46" />
+  <link rel="stylesheet" href="./css/style.css?v=47" />
 </head>
 <body>
   <div id="map" aria-label="Bản đồ cây xăng"></div>
+
+  <!-- Thanh điều hướng phía trên -->
+  <header id="nav-top" class="nav-top" aria-label="Hướng dẫn rẽ tiếp theo" aria-live="polite">
+    <div class="nav-top-main">
+      <div id="nav-turn-icon" class="nav-turn-icon" aria-hidden="true">↑</div>
+      <div class="nav-turn-copy">
+        <div class="nav-turn-head">
+          <strong id="nav-turn-dist">--</strong>
+          <span id="nav-reroute-pill" class="nav-reroute-pill" hidden></span>
+        </div>
+        <div id="nav-turn-title" class="nav-turn-title">Đang định vị tuyến đường...</div>
+        <div id="nav-turn-road" class="nav-turn-road"></div>
+      </div>
+      <div class="nav-top-actions">
+        <button id="btn-nav-mute" class="nav-ctrl-btn" type="button" title="Tắt giọng nói" aria-label="Bật hoặc tắt giọng nói">🔊</button>
+        <button id="btn-nav-compass" class="nav-ctrl-btn" type="button" title="Đang xoay theo hướng xe" aria-label="Chuyển chế độ xoay bản đồ">🧭</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Thanh điều hướng phía dưới -->
+  <footer id="nav-bottom" class="nav-bottom" aria-label="Thông số di chuyển">
+    <div class="nav-speed" aria-label="Tốc độ hiện tại">
+      <strong id="nav-speed-val">0</strong>
+      <span>km/h</span>
+    </div>
+    <div class="nav-metrics">
+      <strong id="nav-rem-dist">--</strong>
+      <span id="nav-rem-eta">Đang tính ETA...</span>
+    </div>
+    <button id="btn-nav-recenter" class="nav-recenter-btn" type="button" hidden>◎ Về xe</button>
+    <button id="btn-stop-nav" class="nav-btn-stop" type="button">Kết thúc</button>
+  </footer>
 
   <aside class="panel" aria-label="Bảng tìm kiếm cây xăng">
     <div class="panel-head">
@@ -24,9 +64,12 @@
             <p class="brand-subtitle">Phạm vi toàn quốc Việt Nam · Tìm trạm dọc đường</p>
           </div>
         </div>
-        <button id="btn-refresh" class="icon-btn" type="button" title="Tải lại dữ liệu" aria-label="Tải lại dữ liệu">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.8-2L20 12M4 12l2.6 5a7 7 0 0 0 11.8-2"/></svg>
-        </button>
+        <div class="brand-actions">
+          <button id="btn-install-pwa" class="install-btn" type="button" hidden title="Cài ứng dụng lên điện thoại">Cài app</button>
+          <button id="btn-refresh" class="icon-btn" type="button" title="Tải lại dữ liệu" aria-label="Tải lại dữ liệu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.8-2L20 12M4 12l2.6 5a7 7 0 0 0 11.8-2"/></svg>
+          </button>
+        </div>
       </div>
 
       <div class="vehicle-row"><label class="search-label" for="search-input">TÌM ĐIỂM ĐẾN</label><select id="vehicle" aria-label="Phương tiện"><option value="scooter" selected>Xe máy</option><option value="car">Ô tô</option></select></div>
@@ -43,7 +86,7 @@
       <div id="route-banner" class="route-banner">
         <div aria-hidden="true">↗</div>
         <div><strong id="route-title">Đang xem cây xăng dọc lộ trình</strong><span id="route-subtitle"></span>
-          <span id="road-summary"></span><div class="trip-tools"><select id="route-choice" aria-label="Ưu tiên tuyến đường"><option value="short">Ít km hơn</option><option value="fast">Ít thời gian hơn</option></select><button type="button" id="fit-trip">Toàn tuyến</button></div>
+          <span id="road-summary"></span><div class="trip-tools"><button type="button" id="btn-start-nav" class="nav-btn-start">▶ Bắt đầu</button><select id="route-choice" aria-label="Ưu tiên tuyến đường"><option value="short">Ít km hơn</option><option value="fast">Ít thời gian hơn</option></select><button type="button" id="fit-trip">Toàn tuyến</button></div>
           <button id="remove-stop" type="button" hidden>Bỏ điểm dừng</button>
           <details id="directions" hidden><summary>Hướng rẽ và làn đường</summary><div id="turn-list"></div></details>
         </div>
@@ -85,7 +128,7 @@
     </div>
 
     <div class="panel-foot">
-      Dữ liệu bản đồ: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://download.geofabrik.de/asia/vietnam/" target="_blank" rel="noopener">Geofabrik</a><span id="snapshot-date"> · V4.6</span>. Xem nguồn và giờ bán trong chi tiết trạm.
+      Dữ liệu bản đồ: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://download.geofabrik.de/asia/vietnam/" target="_blank" rel="noopener">Geofabrik</a><span id="snapshot-date"> · V4.7</span>. Xem nguồn và giờ bán trong chi tiết trạm.
     </div>
   </aside>
 
@@ -126,7 +169,8 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate-src.js"></script>
   <script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
-  <script type="module" src="./js/main.js?v=46"></script>
+  <script type="module" src="./js/main.js?v=47"></script>
 </body>
 </html>

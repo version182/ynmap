@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node test.mjs && node test-snapshot.mjs && node tests/geofabrik.mjs && node tests/offline.mjs && node tests/corridor.mjs && node tests/trips.mjs && node tests/data.mjs",
+    "test": "node test.mjs && node test-snapshot.mjs && node tests/geofabrik.mjs && node tests/offline.mjs && node tests/corridor.mjs && node tests/trips.mjs && node tests/data.mjs && node tests/navigation.mjs",
     "update-data": "node scripts/update.mjs"
   }
 }

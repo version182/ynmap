@@ -1,5 +1,6 @@
 import {alongRoute,numbered} from './corridor.js';
-import {getSnapshot} from './stations.js?v=46';
+import {getSnapshot} from './stations.js?v=47';
+import {NavigationController} from './navigation.js?v=47';
 import {routePainter} from './guidance.js';
 import {
   DEFAULT_CENTER,
@@ -31,7 +32,7 @@ import {
   chooseTrip, compareTrips, computeStationDetour,
   enrichTopStationsWithDetour,
   searchPlacesApi
-} from './api.js?v=46';
+} from './api.js?v=47';
 import {
   loadFavorites,
   saveFavorites,
@@ -49,6 +50,9 @@ const VIETNAM_BOUNDS = L.latLngBounds([
 const map = L.map('map', {
   zoomControl: false,
   preferCanvas: true,
+  rotate: true,
+  touchRotate: false,
+  rotateControl: false,
   minZoom: 5,
   maxZoom: 19,
   maxBounds: VIETNAM_BOUNDS,
@@ -751,6 +755,7 @@ function requestUserLocation({ recenter = true, silent = false } = {}) {
 
 // ===== TÌM ĐƯỜNG & CÀO TRẠM DỌC TUYẾN =====
 function clearRoute({ keepSearchText = false } = {}) {
+  navController?.stop({ silent: true });
   routeTarget=null;
   routeRequestId++;
   setBusy($('btn-search'),false);
@@ -1109,6 +1114,121 @@ map.on('moveend', () => {
   scheduleBboxLoad();
 });
 map.on('zoomend', () => {if(routeMode)renderMarkers();else scheduleBboxLoad(250)});
+
+// ===== ĐIỀU HƯỚNG TURN-BY-TURN & TỰ TÌM LẠI ĐƯỜNG =====
+function getActiveTripForNav() {
+  if (!routeMode || !currentRoute) return null;
+  const stop = getActiveStopStation();
+  const d = stop?.detour;
+  if (d?.geometry?.coordinates?.length) {
+    return {
+      line: { type: 'Feature', properties: {}, geometry: d.geometry },
+      steps: d.steps || currentRoute.steps || [],
+      distanceKm: d.viaDistanceKm ?? currentRoute.distanceKm,
+      durationMin: d.viaDurationMin ?? currentRoute.durationMin,
+      destinationName: currentRoute.destination?.name || ''
+    };
+  }
+  return {
+    line: currentRoute.line,
+    steps: currentRoute.steps || [],
+    distanceKm: currentRoute.distanceKm,
+    durationMin: currentRoute.durationMin,
+    destinationName: currentRoute.destination?.name || ''
+  };
+}
+
+async function rerouteDuringNavigation(newOrigin) {
+  if (!routeMode || !currentRoute?.destination) return;
+  const vehicle = $('vehicle').value;
+  const dest = currentRoute.destination;
+  const stop = getActiveStopStation();
+  const ctrl = new AbortController();
+
+  if (stop) {
+    const baseChoices = await compareTrips(newOrigin, [dest.lat, dest.lon], ctrl.signal, vehicle);
+    const preferShort = $('route-choice').value === 'short';
+    const baseMain = chooseTrip(baseChoices, preferShort);
+    const baseRoute = { vehicle, distanceKm: baseMain.distanceKm, durationMin: baseMain.durationMin };
+    const detour = await computeStationDetour(stop, newOrigin, [dest.lat, dest.lon], baseRoute, ctrl.signal);
+    currentRoute.origin = newOrigin;
+    currentRoute.choices = baseChoices;
+    stop.detour = detour;
+    if (routeLayer) map.removeLayer(routeLayer);
+    routeLayer = paintRoute(detour.geometry, detour.steps);
+    navController.notifyRouteUpdated();
+    return;
+  }
+
+  const choices = await compareTrips(newOrigin, [dest.lat, dest.lon], ctrl.signal, vehicle);
+  const preferShort = $('route-choice').value === 'short';
+  const mainLeg = chooseTrip(choices, preferShort);
+  const line = { type: 'Feature', properties: {}, geometry: mainLeg.geometry };
+
+  currentRoute.origin = newOrigin;
+  currentRoute.choices = choices;
+  currentRoute.line = line;
+  currentRoute.steps = mainLeg.steps;
+  currentRoute.distanceKm = mainLeg.distanceKm;
+  currentRoute.durationMin = mainLeg.durationMin;
+
+  if (routeLayer) map.removeLayer(routeLayer);
+  routeLayer = paintRoute(line.geometry, mainLeg.steps);
+  if (currentRoute.candidates?.length) {
+    const onRoute = numbered(alongRoute(line.geometry.coordinates, currentRoute.candidates, ROUTE_BUFFER_KM));
+    currentRoute.mainStations = stations = onRoute;
+    renderMarkers();
+  }
+  navController.notifyRouteUpdated();
+}
+
+const navController = new NavigationController({
+  map,
+  getActiveTrip: getActiveTripForNav,
+  onReroute: rerouteDuringNavigation,
+  onUserPosition: (lat, lon) => {
+    userPos = [lat, lon];
+    if (userMarker) userMarker.setLatLng(userPos);
+  },
+  onToast: showToast,
+  onStop: () => {
+    if (routeMode) fitTrip();
+  }
+});
+
+$('btn-start-nav')?.addEventListener('click', () => {
+  navController.start();
+});
+
+// ===== PWA SERVICE WORKER & CÀI ĐẶT ỨNG DỤNG =====
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  const installBtn = $('btn-install-pwa');
+  if (installBtn) installBtn.hidden = false;
+});
+$('btn-install-pwa')?.addEventListener('click', async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  try {
+    const choice = await deferredInstallPrompt.userChoice;
+    if (choice?.outcome === 'accepted') showToast('Đang cài đặt YNMap lên màn hình chính.');
+  } finally {
+    deferredInstallPrompt = null;
+    $('btn-install-pwa').hidden = true;
+  }
+});
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  if ($('btn-install-pwa')) $('btn-install-pwa').hidden = true;
+  showToast('Đã cài đặt YNMap thành ứng dụng!');
+});
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
 
 // ===== KHỞI ĐỘNG =====
 function initialize() {

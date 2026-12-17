@@ -2,7 +2,9 @@ import {cpSync,mkdirSync,readFileSync,writeFileSync,existsSync,rmSync} from 'nod
 import {createHash} from 'node:crypto';
 const output=process.env.YNMAP_TEST_DIR || 'dist';
 mkdirSync(output,{recursive:true});
-for(const path of ['index.html','js','css']) cpSync(path,output+'/'+path,{recursive:true});
+for(const path of ['index.html','js','css','manifest.webmanifest','sw.js','icons']){
+  if(existsSync(path)) cpSync(path,output+'/'+path,{recursive:true});
+}
 const file=output+'/js/stations.js';
 const source=process.env.YNMAP_TEST_DIR ? output+'/input.json' : 'stations-vn.json';
 rmSync(output+'/stations-vn.json',{force:true});
@@ -19,7 +21,7 @@ if(snapshot){
   writeFileSync(output+'/stations-vn.json',payload);
   const version=createHash('sha256').update(payload).digest('hex').slice(0,16);
   writeFileSync(file,readFileSync(file,'utf8').replace("const version = 'dev';","const version = '"+version+"';"));
-  console.log('YNMAP V4.6 ·',snapshot.stations.length,'trạm',version);
+  console.log('YNMAP V4.7 ·',snapshot.stations.length,'trạm',version);
 }else if(process.env.YNMAP_TEST_DIR){
   writeFileSync(file,readFileSync(file,'utf8').replace("const version = 'dev';","const version = '';"));
 }else{
