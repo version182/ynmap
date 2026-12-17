@@ -34,7 +34,8 @@ export function ringTurns(steps,features){
   }
   return turns;
 }
-export function groupSignals(points){
+export function groupSignals(points, zoom = 0){
+  const keepExactLights = Number.isFinite(zoom) && zoom >= 16.5;
   const rings=points.filter(p=>p.type==='roundabout').sort((a,b)=>Number(b.id.startsWith('turn-'))-Number(a.id.startsWith('turn-')));
   const kept=[];
   for(const p of rings){
@@ -44,7 +45,7 @@ export function groupSignals(points){
   const rest=[];
   for(const p of points){
     if(p.type==='roundabout')continue;
-    if(p.type==='traffic_signals'&&!p.custom){
+    if(!keepExactLights&&p.type==='traffic_signals'&&!p.custom){
       const near=kept.find(k=>gap(k,p)<52);
       if(near){near.signals++;continue}
     }

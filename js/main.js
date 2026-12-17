@@ -1,18 +1,18 @@
-import {installImagery} from './imagery.js?v=830';
-import {inView,describe,ringTurns,groupSignals} from './nearby.js?v=830';
-import {catalog,pinSelector} from './road-types.js?v=830';
-import {driveTime,uniqueRoutes,alternatives,renderChoices} from './routes.js?v=830';
+import {installImagery} from './imagery.js?v=840';
+import {inView,describe,ringTurns,groupSignals} from './nearby.js?v=840';
+import {catalog,pinSelector} from './road-types.js?v=840';
+import {driveTime,uniqueRoutes,alternatives,renderChoices} from './routes.js?v=840';
 import { alongRoute, numbered } from './corridor.js';
-import { getSnapshot } from './stations.js?v=830';
-import { routePainter } from './guidance.js?v=830';
-import { NavigationController } from './navigation.js?v=830';
-import { parseDirectLocationInput } from './places.js?v=830';
+import { getSnapshot } from './stations.js?v=840';
+import { routePainter } from './guidance.js?v=840';
+import { NavigationController } from './navigation.js?v=840';
+import { parseDirectLocationInput } from './places.js?v=840';
 import {
   roadSnapshot, fetchRouteHazards,
   filterHazardsAlongRoute,
   buildShareRouteUrl,
   parseSharedRouteParams
-} from './hazards.js?v=830';
+} from './hazards.js?v=840';
 import {
   DEFAULT_CENTER,
   VIETNAM_BOUNDS_COORDS,
@@ -22,7 +22,7 @@ import {
   MAP_STYLE_LIGHT,
   MAP_STYLE_DARK,
   FUEL_ICON
-} from './config.js?v=830';
+} from './config.js?v=840';
 import {
   evaluateOpeningHours,
   evaluateArrivalStatus,
@@ -39,7 +39,7 @@ import {
   pickRecommendedNextStop,
   buildBboxQuery,
   buildRouteOverpassQueries
-} from './geo.js?v=830';
+} from './geo.js?v=840';
 import {
   parseOverpassElements,
   isAreaCached,
@@ -52,7 +52,7 @@ import {
   computeStationDetour,
   enrichTopStationsWithDetour,
   searchPlacesApi
-} from './api.js?v=830';
+} from './api.js?v=840';
 import {
   loadFavorites,
   saveFavorites,
@@ -70,7 +70,7 @@ import {
   deleteCustomHazard,
   exportUserBackup,
   importUserBackup
-} from './storage.js?v=830';
+} from './storage.js?v=840';
 
 const $ = (id) => document.getElementById(id);
 
@@ -2028,7 +2028,7 @@ function renderHazardMarkers() {
   displayPoints();
 }
 function drawRoadPins(points){
-  for (const h of groupSignals(points)) {
+  for (const h of groupSignals(points, map.getZoom())) {
     const el = document.createElement('div');
     el.className = 'hazard-pin';
     if(map.getZoom()>=17)el.classList.add('road-close');
