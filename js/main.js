@@ -25,6 +25,7 @@ import {
   estimateStationEtaMin,
   pickBestStationInRange,
   distanceKm,
+  lineLengthKm,
   distanceLabel,
   formatSignedDistance,
   formatSignedDuration,
@@ -800,7 +801,7 @@ async function previewStationRoute(station) {
   const ctrl = detourController = new AbortController();
 
   if (routeMode && currentRoute?.line && currentRoute?.destination) {
-    if (window.turf) {
+    if (typeof window.turf?.point === 'function' && typeof window.turf?.nearestPointOnLine === 'function') {
       try {
         const pt = window.turf.point([station.lon, station.lat]);
         const nearest = window.turf.nearestPointOnLine(currentRoute.line, pt);
@@ -1207,10 +1208,7 @@ function createDestinationMarkerElement(title) {
 }
 
 async function findGasAlongRoute(destination, previous = null) {
-  if (!window.turf) {
-    showToast('Thư viện bản đồ chưa tải xong. Hãy tải lại trang.');
-    return;
-  }
+  // Tính độ dài tuyến luôn hoạt động kể cả khi Turf.js chưa tải hoặc thiếu hàm
 
   const origin = previous?.origin || getReferencePosition();
   const vehicle = $('vehicle').value;
@@ -1260,7 +1258,7 @@ async function findGasAlongRoute(destination, previous = null) {
     $('road-summary').textContent = (vehicle === 'scooter' ? 'Xe máy' : 'Ô tô') + (short === fast ? ' · Một tuyến ưu tiên' : '') + (road ? ' · qua ' + road : '');
 
     const line = { type: 'Feature', properties: {}, geometry: mainLeg.geometry };
-    const routeLengthKm = window.turf.length(line, { units: 'kilometers' });
+    const routeLengthKm = (typeof window.turf?.length === 'function') ? window.turf.length(line, { units: 'kilometers' }) : lineLengthKm(line);
     if (!Number.isFinite(routeLengthKm) || routeLengthKm <= 0) {
       throw new Error('Tuyến đường không có dữ liệu tọa độ hợp lệ.');
     }

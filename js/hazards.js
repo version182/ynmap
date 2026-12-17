@@ -113,7 +113,8 @@ export function parseHazardElements(elements) {
 }
 
 export function filterHazardsAlongRoute(hazards, routeFeature, turfLib) {
-  if (!Array.isArray(hazards) || !hazards.length || !routeFeature?.geometry?.coordinates?.length || !turfLib) {
+  const hasTurf = typeof turfLib?.point === 'function' && typeof turfLib?.nearestPointOnLine === 'function' && typeof turfLib?.lineSlice === 'function' && typeof turfLib?.length === 'function';
+  if (!Array.isArray(hazards) || !hazards.length || !routeFeature?.geometry?.coordinates?.length || !hasTurf) {
     return [];
   }
   const startCoord = routeFeature.geometry.coordinates[0];

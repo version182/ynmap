@@ -139,9 +139,55 @@ export function normalizeStation(element) {
   };
 }
 
+export function haversineKm(a, b) {
+  if (!a || !b) return null;
+  const lat1 = Number(a[0]), lon1 = Number(a[1]);
+  const lat2 = Number(b[0]), lon2 = Number(b[1]);
+  if (![lat1, lon1, lat2, lon2].every(Number.isFinite)) return null;
+  const R = 6371.0088;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const p1 = (lat1 * Math.PI) / 180;
+  const p2 = (lat2 * Math.PI) / 180;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+export function lineLengthKm(lineOrGeo) {
+  const coords = lineOrGeo?.geometry?.coordinates || lineOrGeo?.coordinates;
+  if (!Array.isArray(coords) || coords.length < 2) return 0;
+  let total = 0;
+  for (let i = 1; i < coords.length; i++) {
+    const a = coords[i - 1], b = coords[i];
+    const seg = haversineKm([a[1], a[0]], [b[1], b[0]]);
+    if (Number.isFinite(seg)) total += seg;
+  }
+  return total;
+}
+
+export function pointAlongLine(lineOrGeo, targetKm) {
+  const coords = lineOrGeo?.geometry?.coordinates || lineOrGeo?.coordinates;
+  if (!Array.isArray(coords) || !coords.length) return null;
+  if (coords.length === 1 || targetKm <= 0) return coords[0];
+  let acc = 0;
+  for (let i = 1; i < coords.length; i++) {
+    const a = coords[i - 1], b = coords[i];
+    const seg = haversineKm([a[1], a[0]], [b[1], b[0]]) || 0;
+    if (acc + seg >= targetKm && seg > 0) {
+      const t = (targetKm - acc) / seg;
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    }
+    acc += seg;
+  }
+  return coords[coords.length - 1];
+}
+
 export function distanceKm(a, b) {
-  if (!a || !b || !window.turf) return null;
-  return window.turf.distance(window.turf.point([a[1], a[0]]), window.turf.point([b[1], b[0]]), { units: 'kilometers' });
+  if (!a || !b) return null;
+  if (typeof window !== 'undefined' && typeof window.turf?.distance === 'function' && typeof window.turf?.point === 'function') {
+    return window.turf.distance(window.turf.point([a[1], a[0]]), window.turf.point([b[1], b[0]]), { units: 'kilometers' });
+  }
+  return haversineKm(a, b);
 }
 
 export function distanceLabel(km) {
@@ -171,8 +217,14 @@ export function formatSignedDuration(minutes) {
 export function detectSideOfRoute(line, progressKm, routeLengthKm, station, offsetKm) {
   if (offsetKm < 0.025) return 'on-road';
   const delta = Math.min(0.03, Math.max(0.005, routeLengthKm / 10));
-  const p1 = window.turf.along(line, Math.max(0, progressKm - delta), { units: 'kilometers' }).geometry.coordinates;
-  const p2 = window.turf.along(line, Math.min(routeLengthKm, progressKm + delta), { units: 'kilometers' }).geometry.coordinates;
+  const hasAlong = typeof window !== 'undefined' && typeof window.turf?.along === 'function';
+  const p1 = hasAlong
+    ? window.turf.along(line, Math.max(0, progressKm - delta), { units: 'kilometers' }).geometry.coordinates
+    : pointAlongLine(line, Math.max(0, progressKm - delta));
+  const p2 = hasAlong
+    ? window.turf.along(line, Math.min(routeLengthKm, progressKm + delta), { units: 'kilometers' }).geometry.coordinates
+    : pointAlongLine(line, Math.min(routeLengthKm, progressKm + delta));
+  if (!p1 || !p2) return 'on-road';
   const cosLat = Math.cos((station.lat * Math.PI) / 180);
   const dx = (p2[0] - p1[0]) * cosLat;
   const dy = p2[1] - p1[1];

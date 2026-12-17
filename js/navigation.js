@@ -1,4 +1,4 @@
-import { distanceKm } from './geo.js';
+import { distanceKm, lineLengthKm, pointAlongLine } from './geo.js';
 import { buildLaneStripElement } from './guidance.js';
 
 const MANEUVER_LABELS = {
@@ -119,7 +119,8 @@ export function formatEtaClock(remainingMinutes, now = new Date()) {
 }
 
 export function computeRouteProgress(latLon, routeFeature, totalDistanceKm, totalDurationMin, turfLib) {
-  if (!routeFeature?.geometry?.coordinates?.length || !turfLib) {
+  const hasTurf = typeof turfLib?.point === 'function' && typeof turfLib?.nearestPointOnLine === 'function';
+  if (!routeFeature?.geometry?.coordinates?.length || !hasTurf) {
     return {
       offRouteMeters: 0,
       remainingMeters: (totalDistanceKm || 0) * 1000,
@@ -137,7 +138,7 @@ export function computeRouteProgress(latLon, routeFeature, totalDistanceKm, tota
   let remainingKm = totalDistanceKm || 0;
   try {
     const sliced = turfLib.lineSlice(nearest, endPt, routeFeature);
-    const len = turfLib.length(sliced, { units: 'kilometers' });
+    const len = typeof turfLib.length === 'function' ? turfLib.length(sliced, { units: 'kilometers' }) : lineLengthKm(sliced);
     if (Number.isFinite(len)) remainingKm = len;
   } catch {
     remainingKm = distanceKm(latLon, [coords[coords.length - 1][1], coords[coords.length - 1][0]]);
@@ -471,7 +472,7 @@ export class NavigationController {
 
   startSimulation() {
     const trip = this.getActiveTrip?.();
-    if (!trip?.line?.geometry?.coordinates?.length || !window.turf) {
+    if (!trip?.line?.geometry?.coordinates?.length) {
       this.onToast?.('Hãy tìm một tuyến đường trước khi chạy thử.');
       return false;
     }
@@ -499,7 +500,7 @@ export class NavigationController {
     this.simSpeedMult = 1;
     const simBtn = this._el('btn-sim-speed');
     if (simBtn) { simBtn.hidden = false; simBtn.textContent = '1x'; }
-    const totalKm = Math.max(0.05, window.turf.length(trip.line, { units: 'kilometers' }));
+    const totalKm = Math.max(0.05, typeof window.turf?.length === 'function' ? window.turf.length(trip.line, { units: 'kilometers' }) : lineLengthKm(trip.line));
     const simSpeedKmh = totalKm > 20 ? 90 : 50;
     const baseStepKm = (simSpeedKmh / 3600) * 0.45 * 2.2;
     let traveledKm = 0;
@@ -513,9 +514,9 @@ export class NavigationController {
     this.simTimer = setInterval(() => {
       if (!this.active || !this.simulating) return;
       traveledKm = Math.min(totalKm, traveledKm + baseStepKm * this.simSpeedMult);
-      const pt = window.turf.along(trip.line, traveledKm, { units: 'kilometers' });
+      const pt = typeof window.turf?.along === 'function' ? window.turf.along(trip.line, traveledKm, { units: 'kilometers' }) : { geometry: { coordinates: pointAlongLine(trip.line, traveledKm) } };
       const [lon, lat] = pt.geometry.coordinates;
-      const aheadPt = window.turf.along(trip.line, Math.min(totalKm, traveledKm + 0.04), { units: 'kilometers' });
+      const aheadPt = typeof window.turf?.along === 'function' ? window.turf.along(trip.line, Math.min(totalKm, traveledKm + 0.04), { units: 'kilometers' }) : { geometry: { coordinates: pointAlongLine(trip.line, Math.min(totalKm, traveledKm + 0.04)) } };
       const [aLon, aLat] = aheadPt.geometry.coordinates;
       const heading = computeBearing([lat, lon], [aLat, aLon]);
 
