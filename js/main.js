@@ -1,5 +1,5 @@
 import {alongRoute,numbered} from './corridor.js';
-import {getSnapshot} from './stations.js?v=42';
+import {getSnapshot} from './stations.js?v=45';
 import {routePainter} from './guidance.js';
 import {
   DEFAULT_CENTER,
@@ -28,10 +28,10 @@ import {
   recordCachedArea,
   getCachedStationsInBox,
   queryOverpass,
-  fetchOsrmLeg, computeStationDetour,
+  chooseTrip, compareTrips, computeStationDetour,
   enrichTopStationsWithDetour,
   searchPlacesApi
-} from './api.js?v=42';
+} from './api.js?v=45';
 import {
   loadFavorites,
   saveFavorites,
@@ -273,6 +273,7 @@ function showTrip(stop){
   if(routeLayer) map.removeLayer(routeLayer);
   routeLayer=paintRoute(d?.geometry||currentRoute.line.geometry,d?.steps||currentRoute.steps);
   $('remove-stop').hidden=!stop;
+  $('road-summary').style.display=stop?'none':'';
   $('route-subtitle').textContent=d
     ? d.viaDistanceKm.toFixed(1)+' km · '+Math.max(1,Math.round(d.viaDurationMin))+' phút · qua '+stop.name
     : currentRoute.summary;
@@ -291,7 +292,7 @@ function showTrip(stop){
   fitTrip();
 }
 $('fit-trip').onclick=fitTrip;
-$('route-choice').onchange=()=>{if(currentRoute)findGasAlongRoute(currentRoute.destination)};
+$('route-choice').onchange=()=>{if(currentRoute)findGasAlongRoute(currentRoute.destination,currentRoute)};
 $('remove-stop').onclick=()=>toggleStopStation(getActiveStopStation());
 
 function getActiveStopStation() {
@@ -364,6 +365,8 @@ function stationMatchesFilter(station) {
   if (currentFilter === 'open') return station.openingHours.state === 'open';
   if (currentFilter === 'closed') return station.openingHours.state === 'closed';
   if (currentFilter === '247') return station.openingHours.is247;
+  if (currentFilter === 'pvoil') return /pv[ .-]*oil/i.test([station.brand,station.operator,station.name].join(' '));
+  if (currentFilter === 'saigon') return /s[aà]i\s*g[oò]n\s*petro/i.test([station.brand,station.operator,station.name].join(' '));
   if (currentFilter === 'petrolimex') return /petrolimex/i.test(`${station.brand} ${station.operator} ${station.name}`);
   if (currentFilter === 'favorite') return isFavoriteStation(station.id);
   return true;
@@ -571,6 +574,23 @@ function selectStation(station) {
   $('detail-name').textContent = station.name;
   $('detail-address').textContent = station.address;
   $('detail-brand').textContent = station.brand ? `Thương hiệu/đơn vị: ${station.brand}` : 'Chưa có thông tin thương hiệu';
+  const sources={
+    osm:['OpenStreetMap','https://www.openstreetmap.org/copyright'],
+    plx:['Petrolimex','https://www.petrolimex.com.vn/stations.html'],
+    pv:['Bizmap · PVOIL','https://bizmap.live/thuong-hieu/pvoil'],
+    sg:['Saigon Petro','https://saigonpetro.com.vn/dai-ly-xang-dau']
+  };
+  const sourceBox=$('detail-source');
+  sourceBox.replaceChildren('Nguồn · ');
+  for(const key of (station.tags?.source_key||'osm').split('+')){
+    if(!Object.hasOwn(sources,key))continue;
+    const link=document.createElement('a');
+    [link.textContent,link.href]=sources[key];
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    if(sourceBox.childElementCount)sourceBox.append(' + ');
+    sourceBox.append(link);
+  }
   $('detail-hours').textContent = `Giờ hoạt động: ${station.openingHours.text}`;
 
   if (routeMode && Number.isFinite(station.routeProgressKm)) {
@@ -760,13 +780,13 @@ function getDestinationIcon() {
   });
 }
 
-async function findGasAlongRoute(destination) {
+async function findGasAlongRoute(destination,previous=null) {
   if (!window.turf) {
     showToast('Thư viện bản đồ chưa tải xong. Hãy tải lại trang.');
     return;
   }
 
-  const origin = getReferencePosition();
+  const origin = previous?.origin || getReferencePosition();
   if (!userPos) {
     showToast('Chưa có GPS: lộ trình tạm tính từ điểm tham chiếu hiện tại. Bật GPS để chính xác hơn.');
   }
@@ -799,10 +819,17 @@ async function findGasAlongRoute(destination) {
   setBusy($('btn-search'), true, 'Đang tìm...');
 
   try {
-    const mainLeg = await fetchOsrmLeg(origin, [destination.lat, destination.lon], controller.signal, { includeGeometry: true, alternatives:true, preferShorter: $('route-choice').value==='short' });
+    const choices=previous?.choices || await compareTrips(origin,[destination.lat,destination.lon],controller.signal);
     if (requestId !== routeRequestId || controller.signal.aborted) return;
-
-    const line = { type: 'Feature', properties: {}, geometry: mainLeg.geometry };
+    $('road-summary').style.display='';
+    const picker=$('route-choice');
+    const short=chooseTrip(choices,true),fast=chooseTrip(choices,false);
+    const mainLeg=picker.value==='short'?short:fast;
+    picker.options[0].textContent='Ít km · '+short.distanceKm.toFixed(2)+' km';
+    picker.options[1].textContent='Nhanh · '+Math.max(1,Math.round(fast.durationMin))+' phút';
+    const road=mainLeg.firstLeg?.summary?.split(',')[0];
+    $('road-summary').textContent=(short===fast?'Cùng tuyến cho hai lựa chọn':'Ô tô')+(road?' · qua '+road:'');
+        const line = { type: 'Feature', properties: {}, geometry: mainLeg.geometry };
     const routeLengthKm = window.turf.length(line, { units: 'kilometers' });
     if (!Number.isFinite(routeLengthKm) || routeLengthKm <= 0) {
       throw new Error('Tuyến đường không có dữ liệu tọa độ hợp lệ.');
@@ -816,7 +843,7 @@ async function findGasAlongRoute(destination) {
 
     routeHistoryList = addRouteHistory(routeHistoryList, destination, baseRoute);
     routeMode = true;
-    currentRoute = { origin, line, destination, ...baseRoute };
+    currentRoute = { origin, line, destination, choices, ...baseRoute };
 
     currentRoute.steps=mainLeg.steps;
     routeLayer=paintRoute(line.geometry,mainLeg.steps);
@@ -828,7 +855,9 @@ async function findGasAlongRoute(destination) {
     }).addTo(map);
 
     fitTrip();
-    const distText = `${baseRoute.distanceKm.toFixed(1)} km · khoảng ${Math.max(1, Math.round(baseRoute.durationMin))} phút`;
+    const seconds=Math.max(1,Math.round(baseRoute.durationMin*60));
+    const eta=seconds<600 ? (Math.floor(seconds/60)+" phút "+seconds%60+" giây") : Math.round(seconds/60)+" phút";
+    const distText = baseRoute.distanceKm.toFixed(2)+" km · khoảng "+eta;
     $('route-title').textContent = `Đường đến ${destination.name}`;
     $('route-subtitle').textContent = `${distText} · đang quét trạm xăng dọc tuyến...`;
     $('route-banner').classList.add('show');

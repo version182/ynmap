@@ -7,7 +7,7 @@
   <meta name="description" content="Bản đồ tìm kiếm cây xăng gần bạn và dọc lộ trình tại Việt Nam." />
   <title>Bản đồ Cây Xăng</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="./css/style.css?v=42" />
+  <link rel="stylesheet" href="./css/style.css?v=45" />
 </head>
 <body>
   <div id="map" aria-label="Bản đồ cây xăng"></div>
@@ -41,7 +41,7 @@
       <div id="route-banner" class="route-banner">
         <div aria-hidden="true">↗</div>
         <div><strong id="route-title">Đang xem cây xăng dọc lộ trình</strong><span id="route-subtitle"></span>
-          <div class="trip-tools"><select id="route-choice" aria-label="Ưu tiên tuyến ô tô"><option value="short">Ít km hơn</option><option value="fast">Ít thời gian hơn</option></select><button type="button" id="fit-trip">Toàn tuyến</button></div>
+          <span id="road-summary"></span><div class="trip-tools"><select id="route-choice" aria-label="Ưu tiên tuyến ô tô"><option value="short">Ít km hơn</option><option value="fast">Ít thời gian hơn</option></select><button type="button" id="fit-trip">Toàn tuyến</button></div>
           <button id="remove-stop" type="button" hidden>Bỏ điểm dừng</button>
           <details id="directions" hidden><summary>Hướng rẽ và làn đường</summary><div id="turn-list"></div></details>
         </div>
@@ -57,6 +57,8 @@
         <button class="chip" data-filter="closed" type="button">Đã đóng</button>
         <button class="chip" data-filter="247" type="button">24/7</button>
         <button class="chip" data-filter="petrolimex" type="button">Petrolimex</button>
+        <button class="chip" data-filter="pvoil" type="button">PVOIL</button>
+        <button class="chip" data-filter="saigon" type="button">Saigon Petro</button>
         <button class="chip" data-filter="favorite" type="button">♥ Yêu thích</button>
       </div>
     </div>
@@ -81,7 +83,7 @@
     </div>
 
     <div class="panel-foot">
-      Dữ liệu bản đồ: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://download.geofabrik.de/asia/vietnam/" target="_blank" rel="noopener">Geofabrik</a><span id="snapshot-date"> · V4.2</span>. Giờ mở cửa phụ thuộc thông tin do cộng đồng đóng góp.
+      Dữ liệu bản đồ: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://download.geofabrik.de/asia/vietnam/" target="_blank" rel="noopener">Geofabrik</a><span id="snapshot-date"> · V4.5</span>. Xem nguồn và giờ bán trong chi tiết trạm.
     </div>
   </aside>
 
@@ -95,6 +97,7 @@
       </div>
       <button id="btn-close-detail" class="icon-btn" type="button" aria-label="Đóng thông tin">✕</button>
     </div>
+    <div id="detail-source" class="detail-brand"></div>
     <p id="detail-hours" class="detail-hours"></p>
     <p id="detail-distance" class="detail-distance"></p>
     <div class="detail-actions">
@@ -122,6 +125,6 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
-  <script type="module" src="./js/main.js?v=42"></script>
+  <script type="module" src="./js/main.js?v=45"></script>
 </body>
 </html>

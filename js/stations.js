@@ -42,7 +42,7 @@ async function load(){
 export function getSnapshot(){
   if(!pending) pending=load().then(data=>{
     const label=globalThis.document?.getElementById('snapshot-date');
-    if(data && label) label.textContent=' · V4.2 · '+data.stations.length.toLocaleString('vi-VN')+' trạm · '+new Date(data.date).toLocaleDateString('vi-VN');
+    if(data && label) label.textContent=' · V4.5 · '+data.stations.length.toLocaleString('vi-VN')+' trạm · '+new Date(data.date).toLocaleDateString('vi-VN');
     if(!data) pending=undefined;
     return data;
   });
@@ -97,6 +97,6 @@ export function cachedRegion(query){
     }
   }
   const label=globalThis.document?.getElementById('snapshot-date');
-  if(label) label.textContent=' · V4.2 · Dữ liệu đã lưu '+new Date(oldest).toLocaleDateString('vi-VN');
+  if(label) label.textContent=' · V4.5 · Dữ liệu đã lưu '+new Date(oldest).toLocaleDateString('vi-VN');
   return [...found.values()];
 }

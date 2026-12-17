@@ -1,6 +1,6 @@
 import {extract} from './geofabrik.mjs';
 import {writeFileSync,renameSync,mkdirSync} from 'node:fs';
-const output=process.env.YNMAP_TEST_DIR || '.';
+const output=process.env.YNMAP_TEST_DIR || 'osm-update';
 mkdirSync(output,{recursive:true});
 function save(elements,source){
   const stations=elements.map(e=>({...e,...e.center})).filter(e=>Number.isFinite(e.lat)&&Number.isFinite(e.lon));

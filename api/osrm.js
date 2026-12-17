@@ -55,9 +55,10 @@ export default async function handler(req, res) {
 
   const steps = req.query?.steps === "true";
   const alternatives = req.query?.alternatives === 'true' && normalizedCoords.split(';').length === 2;
+  const shape = req.query?.shape === 'true' && normalizedCoords.split(';').length === 3;
   const hash = crypto
     .createHash('sha256')
-    .update(`${normalizedCoords}|${overview}|${geometries}|${alternatives}|${steps}`)
+    .update(`${normalizedCoords}|${overview}|${geometries}|${alternatives}|${steps}|${shape}`)
     .digest('hex');
   const cacheKey = `cache:osrm:v2:${hash}`;
 
@@ -72,7 +73,7 @@ export default async function handler(req, res) {
   const timer = setTimeout(() => controller.abort(), 10000);
 
   try {
-    const targetUrl = `${OSRM_BASE}/${normalizedCoords}?overview=${overview}&geometries=${geometries}&steps=${steps}&alternatives=${alternatives}`;
+    const targetUrl = `${OSRM_BASE}/${normalizedCoords}?overview=${overview}&geometries=${geometries}&steps=${steps}&alternatives=${alternatives}${shape?'&continue_straight=true&waypoints=0;2':''}`;
     const upstream = await fetch(targetUrl, {
       headers: {
         Accept: 'application/json',

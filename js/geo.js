@@ -14,6 +14,7 @@ function getStationCoords(element) {
 }
 
 function buildAddress(tags) {
+  if(tags['addr:full'])return escapeText(tags['addr:full']);
   const street = [tags['addr:housenumber'], tags['addr:street']].filter(Boolean).join(' ');
   const parts = [
     street,

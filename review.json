@@ -1,0 +1,2495 @@
+[
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 62",
+  "lat": 11.24919,
+  "lon": 106.122124,
+  "distance_m": 16,
+  "nearest_name": "CHXD số 2",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 116",
+  "lat": 14.632023,
+  "lon": 107.845801,
+  "distance_m": 29,
+  "nearest_name": "PV Oil",
+  "nearest_brand": "pv"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 41",
+  "lat": 11.5726,
+  "lon": 108.0238,
+  "distance_m": 67,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 27 - Hiếu Liêm",
+  "lat": 11.1129584,
+  "lon": 106.9668998,
+  "distance_m": 11,
+  "nearest_name": "Trạm xăng dầu Hiếu Liêm",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "Petrolimex - Cửa hàng 88 - CN Sóc Trăng",
+  "lat": 9.737605,
+  "lon": 105.874994,
+  "distance_m": 9,
+  "nearest_name": "Cửa hàng Xăng dầu Petrolimex Số 93",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 24",
+  "lat": 14.046873,
+  "lon": 108.025599,
+  "distance_m": 17,
+  "nearest_name": "PV Oil",
+  "nearest_brand": "pv"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 28",
+  "lat": 16.945488,
+  "lon": 107.074445,
+  "distance_m": 46,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 36",
+  "lat": 21.857612,
+  "lon": 104.072132,
+  "distance_m": 50,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "Petrolimex - Cửa hàng 22",
+  "lat": 14.291084,
+  "lon": 109.078498,
+  "distance_m": 53,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "Petrolimex - Cửa hàng 106 - CNXD Phú Yên",
+  "lat": 13.143968,
+  "lon": 109.281879,
+  "distance_m": 17,
+  "nearest_name": "Số 6",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 125 - CN Xăng dầu Quảng Ninh",
+  "lat": 20.953942,
+  "lon": 107.145194,
+  "distance_m": 54,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 70",
+  "lat": 12.6199738,
+  "lon": 107.9484963,
+  "distance_m": 56,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 112",
+  "lat": 10.59091,
+  "lon": 107.054766,
+  "distance_m": 14,
+  "nearest_name": "Cửa Hàng 12",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "Petrolimex-Cửa hàng 04 - CN Bạc Liêu",
+  "lat": 9.295013,
+  "lon": 105.721607,
+  "distance_m": 12,
+  "nearest_name": "Petrolimex-Cửa hàng 23 - CN Bạc Liêu",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 71",
+  "lat": 15.913095,
+  "lon": 108.16003,
+  "distance_m": 8,
+  "nearest_name": "PJICO",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 02",
+  "lat": 16.095097,
+  "lon": 108.138106,
+  "distance_m": 24,
+  "nearest_name": "Petrolinex",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 49",
+  "lat": 10.673556,
+  "lon": 105.566336,
+  "distance_m": 7,
+  "nearest_name": "Cửa Hàng Xăng Dầu Tam Nông (Thanh Kiều)",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 11",
+  "lat": 15.913095,
+  "lon": 108.16003,
+  "distance_m": 8,
+  "nearest_name": "PJICO",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 25",
+  "lat": 21.946556,
+  "lon": 103.880772,
+  "distance_m": 44,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 01",
+  "lat": 10.452333,
+  "lon": 105.630778,
+  "distance_m": 49,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 17",
+  "lat": 10.0188394,
+  "lon": 105.7623598,
+  "distance_m": 4,
+  "nearest_name": "Xăng dầu Hoàng Đua",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 54",
+  "lat": 13.965919,
+  "lon": 107.868029,
+  "distance_m": 44,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 04",
+  "lat": 10.33792,
+  "lon": 105.61291,
+  "distance_m": 2,
+  "nearest_name": "CX vinh thanh",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 05",
+  "lat": 10.8030845,
+  "lon": 106.699911,
+  "distance_m": 19,
+  "nearest_name": "Trạm Xăng Dầu Bạch Đằng",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 30 - CNXD Bắc Kạn",
+  "lat": 22.13574,
+  "lon": 105.82963,
+  "distance_m": 20,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 31 - CNXD Bắc Kạn",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 15 - CN xăng dầu Lạng Sơn",
+  "lat": 21.500257,
+  "lon": 106.353643,
+  "distance_m": 15,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 09 - CN xăng dầu Lạng Sơn",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 47",
+  "lat": 11.5315769,
+  "lon": 107.8622296,
+  "distance_m": 61,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 80",
+  "lat": 15.8259079,
+  "lon": 108.2228499,
+  "distance_m": 33,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 20",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 03",
+  "lat": 18.5234,
+  "lon": 105.7112,
+  "distance_m": 59,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 02",
+  "lat": 20.871621,
+  "lon": 106.654126,
+  "distance_m": 32,
+  "nearest_name": "PV Oil",
+  "nearest_brand": "pv"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 132",
+  "lat": 10.45299,
+  "lon": 107.327638,
+  "distance_m": 17,
+  "nearest_name": "CHXD số 32",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 19 - CN xăng dầu Lạng Sơn",
+  "lat": 21.873807,
+  "lon": 106.549299,
+  "distance_m": 61,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 65",
+  "lat": 12.7455238,
+  "lon": 108.1585977,
+  "distance_m": 60,
+  "nearest_name": "Bác Nam",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 19",
+  "lat": 22.282224,
+  "lon": 103.408113,
+  "distance_m": 6,
+  "nearest_name": "CHXD Nậm Tăm",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "Petrolimex - Cửa hàng 02",
+  "lat": 21.400706,
+  "lon": 103.023037,
+  "distance_m": 21,
+  "nearest_name": "Petro Vietnam",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 108",
+  "lat": 19.056256,
+  "lon": 105.582376,
+  "distance_m": 42,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "Petrolimex-Cửa hàng 71",
+  "lat": 10.251487,
+  "lon": 105.97505,
+  "distance_m": 12,
+  "nearest_name": "PV Oil",
+  "nearest_brand": "pv"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 14",
+  "lat": 22.1499582,
+  "lon": 103.0107096,
+  "distance_m": 4,
+  "nearest_name": "CHXD Petrolimex số 41",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 117",
+  "lat": 14.430127,
+  "lon": 107.789227,
+  "distance_m": 53,
+  "nearest_name": "Cửa hàng Xăng dầu",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 43",
+  "lat": 15.53365,
+  "lon": 108.539382,
+  "distance_m": 8,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 103",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 133",
+  "lat": 10.48025,
+  "lon": 107.198407,
+  "distance_m": 21,
+  "nearest_name": "CHXD số 33",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 22",
+  "lat": 10.8255747,
+  "lon": 106.684139,
+  "distance_m": 12,
+  "nearest_name": "Petrolmex",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 125",
+  "lat": 14.123982,
+  "lon": 107.457002,
+  "distance_m": 65,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "Petrolimex - Cửa hàng 05",
+  "lat": 21.319468,
+  "lon": 103.010435,
+  "distance_m": 44,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "Petrolimex- Cửa hàng 10",
+  "lat": 21.8782575,
+  "lon": 105.1355181,
+  "distance_m": 35,
+  "nearest_name": "Cửa hàng xăng dầu Số 15",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 14",
+  "lat": 15.9035342,
+  "lon": 108.1197704,
+  "distance_m": 0,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 74",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 11",
+  "lat": 16.487763,
+  "lon": 107.570143,
+  "distance_m": 28,
+  "nearest_name": "Cây xăng Phú Bình",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 14",
+  "lat": 16.600452,
+  "lon": 106.676618,
+  "distance_m": 56,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 10",
+  "lat": 22.942016,
+  "lon": 105.674093,
+  "distance_m": 56,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 104",
+  "lat": 15.4933749,
+  "lon": 108.5751724,
+  "distance_m": 3,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 44",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 33",
+  "lat": 18.2176,
+  "lon": 106.0887,
+  "distance_m": 30,
+  "nearest_name": "Pvoil",
+  "nearest_brand": "pv"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 04",
+  "lat": 18.704045,
+  "lon": 105.671908,
+  "distance_m": 60,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 03",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 28",
+  "lat": 15.6530598,
+  "lon": 108.2729358,
+  "distance_m": 44,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "Petrolimex-Cửa hàng 105",
+  "lat": 10.940036,
+  "lon": 108.164684,
+  "distance_m": 4,
+  "nearest_name": "Cửa hàng Xăng dầu Petrolimex Số 205",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 29",
+  "lat": 11.777289,
+  "lon": 108.235653,
+  "distance_m": 40,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 37",
+  "lat": 15.558529,
+  "lon": 108.504102,
+  "distance_m": 14,
+  "nearest_name": "CHXD Hòa Hương",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 103 - CHI NHÁNH PETROLIMEX HÀ NAM",
+  "lat": 20.528807,
+  "lon": 105.906404,
+  "distance_m": 6,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 113",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 10 - CN Xăng dầu Quảng Ninh",
+  "lat": 20.9635886,
+  "lon": 107.1560932,
+  "distance_m": 64,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 17",
+  "lat": 14.742122,
+  "lon": 109.028938,
+  "distance_m": 46,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 52",
+  "lat": 17.365328,
+  "lon": 106.636478,
+  "distance_m": 11,
+  "nearest_name": "Quyến Lương",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 111",
+  "lat": 20.0948091,
+  "lon": 105.3566688,
+  "distance_m": 57,
+  "nearest_name": "Gas Station",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 08",
+  "lat": 12.734614,
+  "lon": 108.129053,
+  "distance_m": 68,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 54 - CNXD Đắk Nông",
+  "lat": 12.498341,
+  "lon": 107.741322,
+  "distance_m": 52,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 04 - CN Xăng dầu Quảng Ninh",
+  "lat": 21.0323924,
+  "lon": 107.3605836,
+  "distance_m": 43,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 114",
+  "lat": 10.52017,
+  "lon": 107.198239,
+  "distance_m": 4,
+  "nearest_name": "CHXD số 14",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 14",
+  "lat": 15.206481,
+  "lon": 108.790315,
+  "distance_m": 24,
+  "nearest_name": "Cây xăng Quảng Ngãi",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 01",
+  "lat": 10.45234,
+  "lon": 105.63078,
+  "distance_m": 48,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 31",
+  "lat": 16.626171,
+  "lon": 107.519041,
+  "distance_m": 57,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 157",
+  "lat": 18.9225457,
+  "lon": 105.4487864,
+  "distance_m": 43,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 64",
+  "lat": 15.898553,
+  "lon": 108.244049,
+  "distance_m": 0,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 04",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "Petrolimex - Cửa hàng 20",
+  "lat": 21.505317,
+  "lon": 103.123189,
+  "distance_m": 58,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 56",
+  "lat": 18.4593,
+  "lon": 105.3152,
+  "distance_m": 6,
+  "nearest_name": "Petolimex",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 124",
+  "lat": 14.809101,
+  "lon": 107.683165,
+  "distance_m": 66,
+  "nearest_name": "Cửa hàng Xăng dầu",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 36",
+  "lat": 15.565388,
+  "lon": 108.480759,
+  "distance_m": 0,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 96",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 78",
+  "lat": 15.842928,
+  "lon": 108.282811,
+  "distance_m": 0,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 18",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 21",
+  "lat": 11.0311536,
+  "lon": 106.3613515,
+  "distance_m": 46,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "Petrolimex-Cửa hàng 34",
+  "lat": 10.074931,
+  "lon": 105.841507,
+  "distance_m": 7,
+  "nearest_name": "Cây xăng Phúc Thịnh",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 102",
+  "lat": 10.34125,
+  "lon": 107.07878,
+  "distance_m": 5,
+  "nearest_name": "CHXD số 2",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 67",
+  "lat": 15.955058,
+  "lon": 108.244333,
+  "distance_m": 3,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 07",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 13",
+  "lat": 10.94319,
+  "lon": 106.364538,
+  "distance_m": 64,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "Petrolimex - Cửa hàng 14",
+  "lat": 21.154142,
+  "lon": 106.01299,
+  "distance_m": 23,
+  "nearest_name": "Petrolimex – Cửa hàng số 162",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 45",
+  "lat": 10.0139318,
+  "lon": 105.0840984,
+  "distance_m": 7,
+  "nearest_name": "Cửa Hàng Xăng Dầu Hoàng Mỹ Số 1",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 89",
+  "lat": 15.7001696,
+  "lon": 108.3916269,
+  "distance_m": 9,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 29",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 71",
+  "lat": 10.8720821,
+  "lon": 106.738157,
+  "distance_m": 24,
+  "nearest_name": "Của hàng bán lẻ xăng dầu Tam Bình",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 34",
+  "lat": 15.487071,
+  "lon": 108.307953,
+  "distance_m": 11,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 94",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 45",
+  "lat": 15.429506,
+  "lon": 108.660115,
+  "distance_m": 41,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 105",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 23B",
+  "lat": 11.667562,
+  "lon": 106.218523,
+  "distance_m": 20,
+  "nearest_name": "CHXD 23B",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 37",
+  "lat": 10.897773,
+  "lon": 106.308181,
+  "distance_m": 25,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 36",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 26",
+  "lat": 15.739906,
+  "lon": 108.361409,
+  "distance_m": 7,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 86",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "Petrolimex - Cửa hàng 117 - CNXD Phú Yên",
+  "lat": 13.22866,
+  "lon": 109.2872,
+  "distance_m": 51,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 40",
+  "lat": 15.572407,
+  "lon": 108.483749,
+  "distance_m": 8,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 100",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 15",
+  "lat": 15.84963,
+  "lon": 108.066704,
+  "distance_m": 0,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 75",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 46",
+  "lat": 9.166394,
+  "lon": 105.1562704,
+  "distance_m": 28,
+  "nearest_name": "Petrolinex",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 32",
+  "lat": 15.567267,
+  "lon": 108.393558,
+  "distance_m": 8,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 92",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "Petrolimex - Cửa hàng 45",
+  "lat": 13.8656628,
+  "lon": 109.011653,
+  "distance_m": 56,
+  "nearest_name": "Quốc Bảo",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "Petrolimex - Cửa hàng 33",
+  "lat": 21.381425,
+  "lon": 103.0119015,
+  "distance_m": 17,
+  "nearest_name": "Petro Vietnam",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 25",
+  "lat": 22.772444,
+  "lon": 106.505688,
+  "distance_m": 46,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 14",
+  "lat": 11.3086232,
+  "lon": 106.149938,
+  "distance_m": 11,
+  "nearest_name": "Trạm xăng số 13",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 36",
+  "lat": 15.99334,
+  "lon": 108.19409,
+  "distance_m": 35,
+  "nearest_name": "Hòa Hiệp",
+  "nearest_brand": "pv"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 85",
+  "lat": 15.756878,
+  "lon": 108.347294,
+  "distance_m": 0,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 25",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 88",
+  "lat": 15.6529824,
+  "lon": 108.2730283,
+  "distance_m": 49,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 73",
+  "lat": 11.595576,
+  "lon": 106.329457,
+  "distance_m": 9,
+  "nearest_name": "Trạm xăng dầu 73",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "Petrolimex - Cửa hàng 49",
+  "lat": 13.9011281,
+  "lon": 108.9376724,
+  "distance_m": 48,
+  "nearest_name": "Xâng dầu Hiếu Ngọc",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 23",
+  "lat": 15.792392,
+  "lon": 108.3187,
+  "distance_m": 0,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 83",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 97",
+  "lat": 15.5584616,
+  "lon": 108.5041489,
+  "distance_m": 12,
+  "nearest_name": "CHXD Hòa Hương",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 96",
+  "lat": 11.5930372,
+  "lon": 105.9861055,
+  "distance_m": 45,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 046",
+  "lat": 20.163394,
+  "lon": 105.932605,
+  "distance_m": 56,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 34 - Mã Đà",
+  "lat": 11.1122108,
+  "lon": 107.030865,
+  "distance_m": 26,
+  "nearest_name": "Trạm xăng dầu Petromilex 34",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "Petrolimex - Cửa hàng 136 - CNXD Phú Yên",
+  "lat": 13.53947,
+  "lon": 109.252571,
+  "distance_m": 41,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 46",
+  "lat": 9.166445,
+  "lon": 105.156308,
+  "distance_m": 26,
+  "nearest_name": "Petrolinex",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 109",
+  "lat": 15.7786311,
+  "lon": 108.3294861,
+  "distance_m": 10,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 50",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 31",
+  "lat": 15.550245,
+  "lon": 108.414882,
+  "distance_m": 20,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 91",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 73",
+  "lat": 10.8239344,
+  "lon": 106.4233148,
+  "distance_m": 23,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 82",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 23A",
+  "lat": 11.667709,
+  "lon": 106.218705,
+  "distance_m": 8,
+  "nearest_name": "CHXD 23B",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 32",
+  "lat": 21.607918,
+  "lon": 104.516408,
+  "distance_m": 20,
+  "nearest_name": "Petroleum",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 26",
+  "lat": 20.861143,
+  "lon": 106.711732,
+  "distance_m": 15,
+  "nearest_name": "Petro",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 12",
+  "lat": 10.8594476,
+  "lon": 106.7054905,
+  "distance_m": 41,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 35 - Phước Hòa",
+  "lat": 10.718454,
+  "lon": 107.000421,
+  "distance_m": 25,
+  "nearest_name": "CHXD Phước Hoà",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 24",
+  "lat": 15.760888,
+  "lon": 108.323394,
+  "distance_m": 0,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 84",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 22",
+  "lat": 10.35766,
+  "lon": 105.96196,
+  "distance_m": 35,
+  "nearest_name": "Cây Xăng Petro",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 22",
+  "lat": 15.609033,
+  "lon": 108.188697,
+  "distance_m": 20,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 82",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 27",
+  "lat": 22.187137,
+  "lon": 103.173957,
+  "distance_m": 10,
+  "nearest_name": "Sao Phương Bắc",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 42",
+  "lat": 10.879368,
+  "lon": 105.445992,
+  "distance_m": 10,
+  "nearest_name": "CHXD Ngọc Nhi",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "Petrolimex-Cửa hàng 18",
+  "lat": 10.170947,
+  "lon": 106.021741,
+  "distance_m": 51,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 25",
+  "lat": 22.772444,
+  "lon": 106.505688,
+  "distance_m": 46,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 61",
+  "lat": 15.8856,
+  "lon": 108.321758,
+  "distance_m": 5,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 01",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 065",
+  "lat": 20.271983,
+  "lon": 105.937534,
+  "distance_m": 66,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "Petrolimex-Cửa hàng 107",
+  "lat": 11.231518,
+  "lon": 108.720704,
+  "distance_m": 54,
+  "nearest_name": "Cửa hàng Xăng dầu",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 17",
+  "lat": 21.615556,
+  "lon": 104.5076,
+  "distance_m": 41,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 79",
+  "lat": 15.830353,
+  "lon": 108.271135,
+  "distance_m": 0,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 19",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "Petrolimex-Cửa hàng 58",
+  "lat": 10.060012,
+  "lon": 105.826742,
+  "distance_m": 15,
+  "nearest_name": "Cây xăng Đông Bình",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "Petrolimex - Cửa hàng 03",
+  "lat": 21.1531,
+  "lon": 106.07,
+  "distance_m": 53,
+  "nearest_name": "Petrolimex – Cửa hàng số 153",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "Petrolimex - Cửa hàng 31",
+  "lat": 12.3904,
+  "lon": 109.1859,
+  "distance_m": 28,
+  "nearest_name": "PV Oil",
+  "nearest_brand": "pv"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 61",
+  "lat": 10.8532079,
+  "lon": 106.5840888,
+  "distance_m": 46,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "Petrolimex - Cửa hàng 28",
+  "lat": 21.3458,
+  "lon": 105.6198113,
+  "distance_m": 0,
+  "nearest_name": "Petrolimex - Cửa hàng 26",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 35",
+  "lat": 15.555107,
+  "lon": 108.494886,
+  "distance_m": 12,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 95",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 65",
+  "lat": 15.89071,
+  "lon": 108.242554,
+  "distance_m": 0,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 05",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 17",
+  "lat": 14.015981,
+  "lon": 107.992063,
+  "distance_m": 36,
+  "nearest_name": "Mipecorp",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 29",
+  "lat": 10.8359906,
+  "lon": 106.6607564,
+  "distance_m": 42,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 77",
+  "lat": 15.7388285,
+  "lon": 107.8263178,
+  "distance_m": 7,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 17",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 105 - CHI NHÁNH PETROLIMEX HÀ NAM",
+  "lat": 20.377172,
+  "lon": 105.920696,
+  "distance_m": 3,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 114",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 38",
+  "lat": 16.603171,
+  "lon": 107.327964,
+  "distance_m": 42,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 84 - CN Xăng dầu Quảng Ninh",
+  "lat": 21.4565981,
+  "lon": 107.76156,
+  "distance_m": 26,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 07 - CN Xăng dầu Quảng Ninh",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "Petrolimex - Cửa hàng 123 - CNXD Phú Yên",
+  "lat": 12.932908,
+  "lon": 109.361253,
+  "distance_m": 42,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 85",
+  "lat": 12.9120102,
+  "lon": 108.2698174,
+  "distance_m": 55,
+  "nearest_name": "Cửa hàng Xăng dầu",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 46",
+  "lat": 15.382946,
+  "lon": 108.714545,
+  "distance_m": 7,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 106",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 38",
+  "lat": 15.5848461,
+  "lon": 108.4653743,
+  "distance_m": 30,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 98",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 109",
+  "lat": 14.334534,
+  "lon": 107.996446,
+  "distance_m": 23,
+  "nearest_name": "Mipecorp",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 53 - CN Xăng dầu Quảng Ninh",
+  "lat": 21.535273,
+  "lon": 107.950194,
+  "distance_m": 16,
+  "nearest_name": "CHXD Hải Yên",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 81",
+  "lat": 15.837766,
+  "lon": 108.326334,
+  "distance_m": 0,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 21",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 03 - CN Xăng dầu Quảng Ninh",
+  "lat": 21.0091623,
+  "lon": 107.3431697,
+  "distance_m": 56,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 133",
+  "lat": 11.287802,
+  "lon": 106.1074429,
+  "distance_m": 57,
+  "nearest_name": "Trạm KD xăng dầu Hiệp Hòa",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 72",
+  "lat": 15.885745,
+  "lon": 108.119886,
+  "distance_m": 0,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 12",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 80 - CNXD ĐĂK NÔNG",
+  "lat": 12.5944439,
+  "lon": 107.9005597,
+  "distance_m": 47,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 27",
+  "lat": 15.764306,
+  "lon": 108.407741,
+  "distance_m": 13,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 87",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 73",
+  "lat": 15.885279,
+  "lon": 108.111191,
+  "distance_m": 0,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 48",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 74",
+  "lat": 21.388263,
+  "lon": 106.748625,
+  "distance_m": 3,
+  "nearest_name": "Petro Imex",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 76",
+  "lat": 15.881267,
+  "lon": 108.0397954,
+  "distance_m": 35,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 16",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 106",
+  "lat": 10.51993,
+  "lon": 107.084063,
+  "distance_m": 6,
+  "nearest_name": "CHXD số 6",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 30",
+  "lat": 15.686783,
+  "lon": 108.402315,
+  "distance_m": 0,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 90",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 112",
+  "lat": 15.6735967,
+  "lon": 108.2293592,
+  "distance_m": 19,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 52",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 101",
+  "lat": 15.5858614,
+  "lon": 108.5425862,
+  "distance_m": 9,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 41",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 08",
+  "lat": 15.913575,
+  "lon": 108.269812,
+  "distance_m": 20,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 68",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 69",
+  "lat": 15.930813,
+  "lon": 108.25528,
+  "distance_m": 0,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 09",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "Petrolimex-Cửa hàng 23",
+  "lat": 10.239878,
+  "lon": 105.98373,
+  "distance_m": 23,
+  "nearest_name": "Petrolimex-Cửa hàng 24",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 127",
+  "lat": 10.4623,
+  "lon": 107.2116,
+  "distance_m": 7,
+  "nearest_name": "CHXD số 27",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 51",
+  "lat": 15.9422783,
+  "lon": 108.2232187,
+  "distance_m": 0,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 111",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 19",
+  "lat": 22.642356,
+  "lon": 106.280709,
+  "distance_m": 53,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX-CỬA HÀNG 102",
+  "lat": 15.5469412,
+  "lon": 108.5199131,
+  "distance_m": 27,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 42",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 81",
+  "lat": 18.3401,
+  "lon": 105.8936,
+  "distance_m": 0,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 01",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "plx",
+  "candidate": "PETROLIMEX - CỬA HÀNG 06",
+  "lat": 15.934025,
+  "lon": 108.198741,
+  "distance_m": 0,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 66",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL BÌNH THUẬN CHXD Tân Sơn",
+  "lat": 11.782303,
+  "lon": 108.79959,
+  "distance_m": 35,
+  "nearest_name": "",
+  "nearest_brand": "sg"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD LONG BÌNH",
+  "lat": 10.868249,
+  "lon": 106.838899,
+  "distance_m": 5,
+  "nearest_name": "Long Bình",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD HÙNG AN",
+  "lat": 22.320413,
+  "lon": 104.880734,
+  "distance_m": 18,
+  "nearest_name": "TIP Petro Fuel Station",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL Hải Phòng CHXD Nam Hải",
+  "lat": 20.951716,
+  "lon": 106.323943,
+  "distance_m": 20,
+  "nearest_name": "Petrolimex",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL- Cửa hàng xăng dầu 17",
+  "lat": 10.260092,
+  "lon": 105.989868,
+  "distance_m": 8,
+  "nearest_name": "Petrolimex-Cửa hàng 69",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL TIMEXCO CHXD số 19",
+  "lat": 10.676345,
+  "lon": 106.759169,
+  "distance_m": 6,
+  "nearest_name": "Trạm Xăng Dầu Thịnh Phát",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD TAM ANH",
+  "lat": 15.519465,
+  "lon": 108.556578,
+  "distance_m": 63,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL PETEC CHXD SỐ 3 NGHỆ AN",
+  "lat": 18.740479,
+  "lon": 105.728071,
+  "distance_m": 52,
+  "nearest_name": "Petrolimex",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "CHXD Hạ Long - PV OIL",
+  "lat": 20.440538,
+  "lon": 106.185009,
+  "distance_m": 11,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 037",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL TIMECO CHXD SỐ 4",
+  "lat": 10.849802,
+  "lon": 106.767365,
+  "distance_m": 11,
+  "nearest_name": "Cửa Hàng Xăng Dầu Sài Gòn Petrolimex",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD THÀNH PHỐ ĐỒNG HỚI",
+  "lat": 17.474181,
+  "lon": 106.589801,
+  "distance_m": 15,
+  "nearest_name": "Cây xăng Vi Ba",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "Cửa Hàng Xăng Dầu Đại Nam - Pv Oil",
+  "lat": 10.416112,
+  "lon": 105.412886,
+  "distance_m": 59,
+  "nearest_name": "CTy TNHH Xăng Dầu Huy Hoàng",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL BÌNH THUẬN CHXD SỐ 12",
+  "lat": 10.953563,
+  "lon": 108.114482,
+  "distance_m": 44,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "CHXD PLEIKU - PVOIL Miền Trung",
+  "lat": 13.978536,
+  "lon": 108.025978,
+  "distance_m": 56,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD QUẢNG NINH",
+  "lat": 19.692838,
+  "lon": 105.786229,
+  "distance_m": 58,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL VŨNG TÀU CHXD SỐ 57",
+  "lat": 10.483033,
+  "lon": 107.174083,
+  "distance_m": 15,
+  "nearest_name": "P V Oil",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD Đăk Dục",
+  "lat": 14.836965,
+  "lon": 107.683236,
+  "distance_m": 43,
+  "nearest_name": "Cửa hàng Xăng dầu",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CÁI LÂN CHXD CẨM SƠN",
+  "lat": 21.003386,
+  "lon": 107.322969,
+  "distance_m": 52,
+  "nearest_name": "Petrolimex",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD BẮC LÝ",
+  "lat": 17.475942,
+  "lon": 106.575108,
+  "distance_m": 35,
+  "nearest_name": "Cây xăng Thiên Phúc",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "Cửa Hàng Xăng Dầu Số 9 - Pv Oil",
+  "lat": 10.366025,
+  "lon": 105.016336,
+  "distance_m": 20,
+  "nearest_name": "PVOIL - PETROMEKONG CHXD SỐ 64",
+  "nearest_brand": "pv"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD SUỐI HIỆP",
+  "lat": 12.212053,
+  "lon": 109.04296,
+  "distance_m": 7,
+  "nearest_name": "Cửa Hàng Xăng Dầu Trung Hòa 4",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL COMECO CHXD SỐ 7",
+  "lat": 10.793574,
+  "lon": 106.651832,
+  "distance_m": 15,
+  "nearest_name": "Cây xăng Comeco Trường Chinh",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CÁI LÂN CHXD CẨM HẢI",
+  "lat": 21.120784,
+  "lon": 107.341625,
+  "distance_m": 54,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL Sài Gòn - Cửa hàng xăng dầu số 16",
+  "lat": 10.969414,
+  "lon": 106.866535,
+  "distance_m": 8,
+  "nearest_name": "Trạm xăng dầu Ngọc Hiệp",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD YÊN ĐỊNH",
+  "lat": 21.327238,
+  "lon": 106.804518,
+  "distance_m": 18,
+  "nearest_name": "P V Oil",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL PETROMEKONG CHXD SỐ 80",
+  "lat": 10.07922,
+  "lon": 105.744091,
+  "distance_m": 23,
+  "nearest_name": "",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "Trạm xăng dầu PV Oil",
+  "lat": 22.471408,
+  "lon": 103.983023,
+  "distance_m": 35,
+  "nearest_name": "CHXD Bắc Cường",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL SÀI GÒN CHXD SỐ 69",
+  "lat": 10.876142,
+  "lon": 106.751347,
+  "distance_m": 2,
+  "nearest_name": "Cây Xăng Sóng Thần Sao Mai",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD HÀ LINH",
+  "lat": 18.31382,
+  "lon": 105.710116,
+  "distance_m": 58,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD YÊN THỦY",
+  "lat": 20.403114,
+  "lon": 105.587504,
+  "distance_m": 6,
+  "nearest_name": "Cửa hàng xăng dầu Yên Thuỷ",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL COMECO CHXD SỐ 1",
+  "lat": 10.767273,
+  "lon": 106.674804,
+  "distance_m": 2,
+  "nearest_name": "Saigon Petro",
+  "nearest_brand": "sg"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD THUẬN NAM",
+  "lat": 11.422045,
+  "lon": 108.893429,
+  "distance_m": 14,
+  "nearest_name": "P V Oil",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL TIMEXCO CHXD SỐ 02",
+  "lat": 10.868156,
+  "lon": 106.728289,
+  "distance_m": 5,
+  "nearest_name": "Xăng dầu Chợ Đầu Mối",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "Cửa Hàng Xăng Dầu PV oil",
+  "lat": 13.863758,
+  "lon": 109.131194,
+  "distance_m": 10,
+  "nearest_name": "Cửa hàng xăng dầu Bình An",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL TIMEXCO CHXD SỐ 6",
+  "lat": 10.847879,
+  "lon": 106.773731,
+  "distance_m": 46,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL PETEC BÌNH ĐỊNH CHXD SỐ 1",
+  "lat": 13.863964,
+  "lon": 109.131083,
+  "distance_m": 19,
+  "nearest_name": "Cửa hàng xăng dầu Bình An",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD HỒNG LĨNH",
+  "lat": 18.496645,
+  "lon": 105.736427,
+  "distance_m": 53,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD Hoằng Phú",
+  "lat": 19.88355,
+  "lon": 105.806893,
+  "distance_m": 65,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "Xăng dầu PVoil",
+  "lat": 16.083495,
+  "lon": 108.222164,
+  "distance_m": 6,
+  "nearest_name": "Cây Xăng 3 Tháng 2",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD CẨM HƯNG",
+  "lat": 20.808845,
+  "lon": 106.081373,
+  "distance_m": 62,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 99",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD KHÁNH MỸ",
+  "lat": 16.569213,
+  "lon": 107.380876,
+  "distance_m": 16,
+  "nearest_name": "Mipec",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CÁI LÂN CHXD ĐẠI YÊN",
+  "lat": 20.964515,
+  "lon": 106.940882,
+  "distance_m": 9,
+  "nearest_name": "PV Oil",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL PETROMEKONG CHXD SỐ 154",
+  "lat": 10.377592,
+  "lon": 105.42979,
+  "distance_m": 7,
+  "nearest_name": "Cây xăng Ngọc Đẹp",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "Cửa hàng xăng dầu số 20 (PVOIL TÂY NINH)",
+  "lat": 11.30882,
+  "lon": 106.113663,
+  "distance_m": 52,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 61B",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL PETROMEKONG CHXD SỐ 78",
+  "lat": 10.073829,
+  "lon": 106.623617,
+  "distance_m": 25,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 66",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL THANH HÓA CHXD SỐ 2",
+  "lat": 19.756691,
+  "lon": 105.778355,
+  "distance_m": 58,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD CHÙA VẼ",
+  "lat": 20.861215,
+  "lon": 106.719263,
+  "distance_m": 42,
+  "nearest_name": "Cây xăng dầu khí",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "Cửa hàng Xăng dầu PV OIL Số 70",
+  "lat": 10.560806,
+  "lon": 107.063803,
+  "distance_m": 7,
+  "nearest_name": "CHXD Phước Hòa",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD TÂN BÌNH",
+  "lat": 20.466733,
+  "lon": 106.317518,
+  "distance_m": 28,
+  "nearest_name": "Petrolimex - Cửa hàng 27",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD NGÂN SƠN",
+  "lat": 13.323003,
+  "lon": 109.211608,
+  "distance_m": 17,
+  "nearest_name": "Cây xăng Ngân Sơn",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "Cửa hàng Xăng dầu PV OIL Số 12",
+  "lat": 10.544113,
+  "lon": 107.072423,
+  "distance_m": 11,
+  "nearest_name": "P V Oil",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD HỒNG LĨNH",
+  "lat": 18.499938,
+  "lon": 105.733442,
+  "distance_m": 49,
+  "nearest_name": "Petrolimex",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL VŨNG TÀU CHXD SỐ 71",
+  "lat": 10.547913,
+  "lon": 107.070005,
+  "distance_m": 52,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD THẠCH KHOÁN",
+  "lat": 21.18512,
+  "lon": 105.24924,
+  "distance_m": 27,
+  "nearest_name": "Petrolimex",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL PETROMEKONG CHXD SỐ 02",
+  "lat": 10.031031,
+  "lon": 105.773282,
+  "distance_m": 19,
+  "nearest_name": "Petro",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "Cây xăng số 37 - PV OIL",
+  "lat": 10.188895,
+  "lon": 106.331827,
+  "distance_m": 11,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 35",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD ĐỒNG LỘC",
+  "lat": 18.409318,
+  "lon": 105.709227,
+  "distance_m": 14,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 46",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "Cửa hàng Xăng dầu PV Oil Số 07",
+  "lat": 10.627368,
+  "lon": 107.052241,
+  "distance_m": 2,
+  "nearest_name": "P V Oil",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD VĨNH HẢO",
+  "lat": 11.280101,
+  "lon": 108.738225,
+  "distance_m": 9,
+  "nearest_name": "Petec Petro",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD PETEC LÂM ĐỒNG SỐ 1",
+  "lat": 11.534154,
+  "lon": 107.883546,
+  "distance_m": 33,
+  "nearest_name": "Petrec Fuel",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "Cây xăng pv oil",
+  "lat": 18.966965,
+  "lon": 105.572421,
+  "distance_m": 41,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL PETROMEKONG CHXD SỐ 39",
+  "lat": 10.120727,
+  "lon": 106.628962,
+  "distance_m": 7,
+  "nearest_name": "PETROLIMEX-CỬA HÀNG 63",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD XUÂN AN",
+  "lat": 18.635357,
+  "lon": 105.709506,
+  "distance_m": 59,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD TRUNG TÍN",
+  "lat": 14.377729,
+  "lon": 107.963035,
+  "distance_m": 46,
+  "nearest_name": "Cửa hàng Xăng dầu",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD SAO VÀNG 1",
+  "lat": 19.888811,
+  "lon": 105.45463,
+  "distance_m": 24,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 95",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CÁI LÂN CHXD MINH SƠN",
+  "lat": 21.484618,
+  "lon": 106.324727,
+  "distance_m": 3,
+  "nearest_name": "Cửa hàng Xăng Dầu Minh Sơn",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD TÂN YÊN",
+  "lat": 21.330083,
+  "lon": 106.099667,
+  "distance_m": 51,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL SÀI GÒN CHXD SỐ 66",
+  "lat": 10.741628,
+  "lon": 106.898689,
+  "distance_m": 58,
+  "nearest_name": "Petrolimex",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL PETROMEKONG CHXD SỐ 08",
+  "lat": 9.923527,
+  "lon": 105.725174,
+  "distance_m": 16,
+  "nearest_name": "Petrovietnam",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD CAO SƠN",
+  "lat": 18.901595,
+  "lon": 105.162641,
+  "distance_m": 31,
+  "nearest_name": "Petrolimex",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD PHỐ HIẾN",
+  "lat": 20.873573,
+  "lon": 105.99155,
+  "distance_m": 59,
+  "nearest_name": "Petrolimex",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD HÒA XUÂN TÂY",
+  "lat": 12.970401,
+  "lon": 109.343333,
+  "distance_m": 3,
+  "nearest_name": "Cây xăng Hòa Xuân Tây",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD TÂN LÂM",
+  "lat": 11.683878,
+  "lon": 107.978474,
+  "distance_m": 57,
+  "nearest_name": "PV Oil",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "Cây xăng PV Oil",
+  "lat": 21.304862,
+  "lon": 105.619352,
+  "distance_m": 53,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD VÂN LÂM",
+  "lat": 20.970328,
+  "lon": 106.046736,
+  "distance_m": 12,
+  "nearest_name": "Petrolimex Trạm Xăng Hoàng Long Đường Tỉnh 380",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL PETEC CHXD SỐ 3 QUẢNG NAM",
+  "lat": 15.893769,
+  "lon": 108.30913,
+  "distance_m": 17,
+  "nearest_name": "",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD QUỲNH HẬU",
+  "lat": 19.160077,
+  "lon": 105.642406,
+  "distance_m": 50,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD THIÊN CẦM",
+  "lat": 18.264439,
+  "lon": 106.090689,
+  "distance_m": 7,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 35",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD BẮC THĂNG LONG",
+  "lat": 21.124446,
+  "lon": 105.776845,
+  "distance_m": 6,
+  "nearest_name": "Petrolimex - Cửa hàng 41",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL BẠC LIÊU CHXD SỐ 02",
+  "lat": 9.296122,
+  "lon": 105.318602,
+  "distance_m": 3,
+  "nearest_name": "Cây xăng PVI Hoàng Nhiên",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD HƯNG THỊNH",
+  "lat": 20.926563,
+  "lon": 106.167,
+  "distance_m": 41,
+  "nearest_name": "Trạm xăng",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL Của Hàng Xăng dầu An Giang",
+  "lat": 9.937907,
+  "lon": 105.133048,
+  "distance_m": 67,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL COMECO CHXD SỐ 43",
+  "lat": 10.930529,
+  "lon": 106.554701,
+  "distance_m": 22,
+  "nearest_name": "Trạm Xăng Dầu Comeco",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL PETROMEKONG CHXD SỐ 76",
+  "lat": 9.554348,
+  "lon": 106.436001,
+  "distance_m": 14,
+  "nearest_name": "Cửa hàng xăng dầu Động Cao",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD 2 VŨNG TÀU",
+  "lat": 10.501562,
+  "lon": 107.308213,
+  "distance_m": 41,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "Cây Xăng Pv Oil",
+  "lat": 10.024294,
+  "lon": 105.76756,
+  "distance_m": 14,
+  "nearest_name": "Xăng dầu Văn Khoa",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL COMECO CHXD SỐ 16",
+  "lat": 10.784242,
+  "lon": 106.670024,
+  "distance_m": 11,
+  "nearest_name": "Trạm Xăng Dầu Comeco",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL COMECO CHXD SỐ 9",
+  "lat": 10.783295,
+  "lon": 106.654278,
+  "distance_m": 3,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL PETEC CHXD SỐ 4 BÌNH ĐỊNH",
+  "lat": 13.825246,
+  "lon": 109.157558,
+  "distance_m": 5,
+  "nearest_name": "Cửa hàng Xăng dầu Bảy Cường",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL BẠC LIÊU CHXD U Minh",
+  "lat": 9.407927,
+  "lon": 104.97273,
+  "distance_m": 30,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 13",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD QUANG HANH Đến Bãi Tắm Quảng Hồng",
+  "lat": 21.007601,
+  "lon": 107.240904,
+  "distance_m": 46,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD BÃI SẬY",
+  "lat": 20.858925,
+  "lon": 106.118885,
+  "distance_m": 8,
+  "nearest_name": "Petrolimex",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL BÌNH THUẬN CHXD 86",
+  "lat": 11.574704,
+  "lon": 108.016525,
+  "distance_m": 9,
+  "nearest_name": "P V Oil",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "Cửa hàng xăng dầu PVOil số 01",
+  "lat": 10.82498,
+  "lon": 106.679144,
+  "distance_m": 9,
+  "nearest_name": "Petrolimex",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL CHXD BÌNH THỌ",
+  "lat": 10.838724,
+  "lon": 106.766985,
+  "distance_m": 7,
+  "nearest_name": "Trạm Xăng Dầu Bình Thọ",
+  "nearest_brand": ""
+ },
+ {
+  "source": "pv",
+  "candidate": "PVOIL NAM ĐỊNH CHXD LIÊM PHONG",
+  "lat": 20.521957,
+  "lon": 105.978803,
+  "distance_m": 63,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "sg",
+  "candidate": "SAIGON PETRO (CHXD SỐ 2)",
+  "lat": 10.8310066,
+  "lon": 106.7255961,
+  "distance_m": 55,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "sg",
+  "candidate": "CN Cty TNHH TM DV DL APN (TXD Tự Lực 2)",
+  "lat": 10.6915862,
+  "lon": 106.5746009,
+  "distance_m": 54,
+  "nearest_name": "Cửa Hàng Xăng Dầu Tự Lực 2",
+  "nearest_brand": ""
+ },
+ {
+  "source": "sg",
+  "candidate": "DNTN Việt Thành",
+  "lat": 11.0709111,
+  "lon": 106.2905853,
+  "distance_m": 29,
+  "nearest_name": "PETROLIMEX - CỬA HÀNG 18",
+  "nearest_brand": "plx"
+ },
+ {
+  "source": "sg",
+  "candidate": "Cty TNHH Ngọc Hội-CHXD Hùng Vương",
+  "lat": 10.0429878,
+  "lon": 105.7785217,
+  "distance_m": 2,
+  "nearest_name": "Cửa hàng xăng dầu 67",
+  "nearest_brand": ""
+ },
+ {
+  "source": "sg",
+  "candidate": "CHXD Điện Hiền 1",
+  "lat": 10.28965,
+  "lon": 105.515583,
+  "distance_m": 41,
+  "nearest_name": "Tóng Dạilỳ",
+  "nearest_brand": ""
+ },
+ {
+  "source": "sg",
+  "candidate": "CHXD Điện Hiền 5",
+  "lat": 10.3001032,
+  "lon": 105.5068705,
+  "distance_m": 32,
+  "nearest_name": "Tóng Dạilỳ",
+  "nearest_brand": ""
+ },
+ {
+  "source": "sg",
+  "candidate": "DNTN Nguyễn Đạt (Vĩnh Long)",
+  "lat": 10.2673019,
+  "lon": 105.9277826,
+  "distance_m": 61,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "sg",
+  "candidate": "Chi Nhánh DNTN Nguyễn Đạt",
+  "lat": 10.1109489,
+  "lon": 105.8919533,
+  "distance_m": 45,
+  "nearest_name": "",
+  "nearest_brand": ""
+ },
+ {
+  "source": "sg",
+  "candidate": "Cửa Hàng Xăng Dầu Hồng Hào 7",
+  "lat": 10.2990107,
+  "lon": 105.4808895,
+  "distance_m": 6,
+  "nearest_name": "Hóng Hao",
+  "nearest_brand": ""
+ },
+ {
+  "source": "sg",
+  "candidate": "Cửa Hàng Xăng Dầu Hồng Hào 9",
+  "lat": 10.0091761,
+  "lon": 105.7925864,
+  "distance_m": 11,
+  "nearest_name": "Công Ty TNHH MTV Xăng Dầu Hồng Hào",
+  "nearest_brand": ""
+ }
+]

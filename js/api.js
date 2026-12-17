@@ -1,4 +1,4 @@
-import {localStations,rememberRegion,cachedRegion} from './stations.js?v=42';
+import {localStations,rememberRegion,cachedRegion} from './stations.js?v=45';
 import {
   OVERPASS_PROXY_URL,
   OSRM_PROXY_URL,
@@ -148,27 +148,67 @@ export async function queryOverpass(query, parentSignal) {
   return rememberRegion(query,await queryOverpassDirect(query,parentSignal));
 }
 
-export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { includeGeometry = false, preferShorter = false, via = null, alternatives = preferShorter } = {}) {
+export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { includeGeometry = false, preferShorter = false, via = null, shape = false, alternatives = preferShorter } = {}) {
   const overview = includeGeometry ? 'full' : 'false';
   const geometries = includeGeometry ? 'geojson' : 'polyline';
   const coords = [fromLatLon,via,toLatLon].filter(Boolean).map(([lat,lon])=>lon+','+lat).join(';');
-  const url = `${OSRM_PROXY_URL}?coords=${encodeURIComponent(coords)}&overview=${overview}&geometries=${geometries}&alternatives=${alternatives}&steps=${includeGeometry}`;
+  const url = `${OSRM_PROXY_URL}?coords=${encodeURIComponent(coords)}&overview=${overview}&geometries=${geometries}&alternatives=${alternatives}&steps=${includeGeometry}&shape=${shape}`;
 
-  const res = await fetchWithTimeout(url, { headers: { Accept: 'application/json' } }, 15000, signal);
+  const res = await fetchWithTimeout(url, { headers: { Accept: 'application/json' } }, shape ? 3500 : 15000, signal);
   if (!res.ok) throw new Error(`Proxy OSRM lỗi (HTTP ${res.status})`);
   const data = await res.json();
   if (data.code !== 'Ok' || !data.routes?.length) throw new Error('Không tìm được tuyến đường bằng ô tô.');
 
-  const route = preferShorter
-    ? data.routes.reduce((best, item) => item.distance < best.distance && (!includeGeometry || item.geometry?.coordinates?.length >= 2) ? item : best)
-    : data.routes.reduce((a,b)=>b.duration<a.duration?b:a);
-  return {
-    distanceKm: route.distance / 1000,
-    durationMin: route.duration / 60,
-    steps: (route.legs||[]).flatMap(l=>l.steps||[]),
-    firstLeg: route.legs?.[0],
-    geometry: includeGeometry ? route.geometry : null
-  };
+  const choices=data.routes.filter(r=>Number.isFinite(r.distance)&&Number.isFinite(r.duration)
+    && (!includeGeometry || r.geometry?.coordinates?.length>=2)
+    && (!shape || r.legs?.length===1)).map(route=>({
+      distanceKm: route.distance/1000, durationMin:route.duration/60,
+      steps:(route.legs||[]).flatMap(l=>l.steps||[]),firstLeg:route.legs?.[0],
+      geometry:includeGeometry?route.geometry:null
+    }));
+  if(!choices.length)throw Error('Không có tuyến ô tô hợp lệ.');
+  return {...chooseTrip(choices,preferShorter),choices};
+}
+
+export function chooseTrip(choices,short){
+  const key=short?'distanceKm':'durationMin', other=short?'durationMin':'distanceKm';
+  return choices.reduce((a,b)=>b[key]<a[key] || (a[key]===b[key] && b[other]<a[other]) ? b : a);
+}
+
+export async function compareTrips(from,to,signal){
+  const initial=await fetchOsrmLeg(from,to,signal,{includeGeometry:true,alternatives:true});
+  const choices=initial.choices;
+  const lat=(from[0]+to[0])/2,lon=(from[1]+to[1])/2;
+  const cos=Math.cos(lat*Math.PI/180);
+  const dx=(to[1]-from[1])*cos,dy=to[0]-from[0],len=Math.hypot(dx,dy);
+  if(!len)return choices;
+  const shortest=chooseTrip(choices,true);
+
+  // Try the middle of the corridor and the side opposite the current bend.
+  const bend=shortest.geometry.coordinates.reduce((sum,[x,y])=>sum+(x-lon)*cos*dy-(y-lat)*dx,0);
+  // Scale the separation on intercity routes without moving short trips far off course.
+  const shift=(bend>0?-1:1)*Math.min(len*.12,Math.max(.002*cos,Math.min(.08,len*.025)));
+  const probes=[[lat,lon],[lat-shift*dx/len,lon+shift*dy/(len*cos)]];
+  // For long crossings, also try a point near the actual road corridor.
+  if(len>.32){
+    let nearest=Infinity,point;
+    for(const [x,y] of shortest.geometry.coordinates){
+      const delta=Math.abs(((x-lon)*cos*dx+(y-lat)*dy)/len);
+      if(delta<nearest){nearest=delta;point=[y,x]}
+    }
+    if(point && Math.hypot(point[0]-lat,(point[1]-lon)*cos)>.08){
+      probes[1]=[point[0]*.85+lat*.15,point[1]*.85+lon*.15];
+    }
+  }
+  const results=await Promise.allSettled(probes.map(via=>fetchOsrmLeg(from,to,signal,{via,shape:true,includeGeometry:true})));
+  signal?.throwIfAborted();
+  for(const result of results){
+    if(result.status!=='fulfilled')continue;
+    const r=result.value.choices[0];
+    if(r.steps.some(s=>s.maneuver?.modifier==='uturn'))continue;
+    if(r.distanceKm<shortest.distanceKm || r.durationMin<initial.durationMin)choices.push(r);
+  }
+  return choices;
 }
 
 export async function computeStationDetour(station, originLatLon, destLatLon, baseRoute, signal) {

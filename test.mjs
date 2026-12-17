@@ -41,6 +41,6 @@ globalThis.fetch=async url=>url==='/api/overpass'
  : Response.json({elements:[{id:7}]});
 assert.equal((await queryOverpass(route))[0].id,7);
 console.log('OK');
-globalThis.fetch=async()=>Response.json({code:"Ok",routes:[{distance:2900,duration:600},{distance:3300,duration:400}]});
+globalThis.fetch=async()=>Response.json({code:"Ok",routes:[{distance:2900,duration:600,geometry:{coordinates:[[108,16],[108.1,16]]}},{distance:3300,duration:400,geometry:{coordinates:[[108,16],[108.1,16]]}}]});
 const fast=await fetchOsrmLeg([16.05,108.21],[16.08,108.22],null,{includeGeometry:true,alternatives:true});
 assert.equal(fast.distanceKm,3.3);
