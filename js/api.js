@@ -7,6 +7,12 @@ import {
 } from './config.js';
 import { normalizeStation, evaluateOpeningHours } from './geo.js';
 
+const DIRECT_OVERPASS_MIRRORS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+  'https://overpass.private.coffee/api/interpreter'
+];
+
 const stationPool = new Map();
 const fetchedAreas = [];
 const placeSearchCache = new Map();
@@ -74,31 +80,69 @@ export function getCachedStationsInBox(box) {
   return list;
 }
 
+async function queryOverpassDirect(query, parentSignal) {
+  const controllers = DIRECT_OVERPASS_MIRRORS.map(() => new AbortController());
+  const onParentAbort = () => controllers.forEach(c => c.abort());
+  parentSignal?.addEventListener('abort', onParentAbort, { once: true });
+
+  const tasks = DIRECT_OVERPASS_MIRRORS.map(async (endpoint, idx) => {
+    const ctrl = controllers[idx];
+    const timer = setTimeout(() => ctrl.abort(), 14000);
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+        body: new URLSearchParams({ data: query }),
+        signal: ctrl.signal
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      if (!Array.isArray(json.elements)) throw new Error('Dữ liệu không hợp lệ');
+      controllers.forEach((c, i) => { if (i !== idx) c.abort(); });
+      return json.elements;
+    } finally {
+      clearTimeout(timer);
+    }
+  });
+
+  try {
+    return await Promise.any(tasks);
+  } catch (aggErr) {
+    if (parentSignal?.aborted) throw new DOMException('Request aborted', 'AbortError');
+    throw new Error(aggErr?.errors?.[0]?.message || 'Máy chủ Overpass đang quá tải');
+  } finally {
+    parentSignal?.removeEventListener('abort', onParentAbort);
+  }
+}
+
 export async function queryOverpass(query, parentSignal) {
   if (parentSignal?.aborted) throw new DOMException('Request aborted', 'AbortError');
-  const response = await fetchWithTimeout(
-    OVERPASS_PROXY_URL,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ query })
-    },
-    20000,
-    parentSignal
-  );
+  try {
+    const response = await fetchWithTimeout(
+      OVERPASS_PROXY_URL,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ query })
+      },
+      15000,
+      parentSignal
+    );
 
-  if (!response.ok) {
-    let detail = '';
-    try {
-      const errJson = await response.json();
-      detail = errJson?.detail || errJson?.error || '';
-    } catch (_) {}
-    throw new Error(detail ? `Proxy Overpass lỗi (HTTP ${response.status}): ${detail}` : `Proxy Overpass lỗi (HTTP ${response.status})`);
+    if (response.ok) {
+      const data = await response.json();
+      if (Array.isArray(data.elements)) return data.elements;
+    }
+    if (response.status === 400 || response.status === 403) {
+      const errJson = await response.json().catch(() => ({}));
+      throw new Error(errJson?.error || `Proxy Overpass lỗi (HTTP ${response.status})`);
+    }
+  } catch (err) {
+    if (parentSignal?.aborted) throw new DOMException('Request aborted', 'AbortError');
+    if (/Proxy Overpass lỗi|Forbidden|Invalid/i.test(err?.message || '')) throw err;
   }
 
-  const data = await response.json();
-  if (!Array.isArray(data.elements)) throw new Error('Dữ liệu cây xăng từ proxy không hợp lệ');
-  return data.elements;
+  return queryOverpassDirect(query, parentSignal);
 }
 
 export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { includeGeometry = false } = {}) {
