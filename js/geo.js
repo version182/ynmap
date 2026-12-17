@@ -276,3 +276,71 @@ export function buildRouteOverpassQueries(line) {
   }
   return queries;
 }
+
+export function evaluateArrivalStatus(openingHoursRaw, etaMinutes, now = new Date()) {
+  if (!openingHoursRaw || !Number.isFinite(etaMinutes) || etaMinutes < 0) return null;
+  const arrivalDate = new Date(now.getTime() + etaMinutes * 60000);
+  const atArrival = evaluateOpeningHours(openingHoursRaw, arrivalDate);
+  if (atArrival.state === 'unknown') return null;
+
+  const hh = String(arrivalDate.getHours()).padStart(2, '0');
+  const mm = String(arrivalDate.getMinutes()).padStart(2, '0');
+  const clock = `${hh}:${mm}`;
+
+  if (atArrival.state === 'closed') {
+    return {
+      state: 'closed_on_arrival',
+      clock,
+      label: `⚠ Đóng cửa lúc bạn tới (~${clock})`
+    };
+  }
+
+  if (atArrival.is247) {
+    return {
+      state: 'open_on_arrival',
+      clock,
+      label: `✓ Mở 24/7 khi tới (~${clock})`
+    };
+  }
+
+  const bufferDate = new Date(arrivalDate.getTime() + 20 * 60000);
+  const after20m = evaluateOpeningHours(openingHoursRaw, bufferDate);
+  if (after20m.state === 'closed') {
+    return {
+      state: 'closing_soon',
+      clock,
+      label: `⏳ Sắp đóng cửa lúc bạn tới (~${clock})`
+    };
+  }
+
+  return {
+    state: 'open_on_arrival',
+    clock,
+    label: `✓ Còn mở khi tới (~${clock})`
+  };
+}
+
+export function estimateStationEtaMin(station, routeDistanceKm, routeDurationMin) {
+  if (Number.isFinite(station?.detour?.legToStationMin)) return station.detour.legToStationMin;
+  if (Number.isFinite(station?.routeProgressKm) && routeDistanceKm > 0 && routeDurationMin > 0) {
+    return (station.routeProgressKm / routeDistanceKm) * routeDurationMin;
+  }
+  return null;
+}
+
+export function pickBestStationInRange(stationsList, rangeKm, routeDistanceKm, routeDurationMin, now = new Date()) {
+  if (!Array.isArray(stationsList) || !Number.isFinite(rangeKm) || rangeKm <= 0) return null;
+  const reachable = stationsList.filter((s) => Number.isFinite(s.routeProgressKm) && s.routeProgressKm <= rangeKm);
+  if (!reachable.length) return null;
+
+  const openReachable = reachable.filter((s) => {
+    const eta = estimateStationEtaMin(s, routeDistanceKm, routeDurationMin);
+    const arrival = evaluateArrivalStatus(s.openingHoursRaw, eta, now);
+    if (arrival) return arrival.state !== 'closed_on_arrival';
+    return s.openingHours?.state !== 'closed';
+  });
+
+  const pool = openReachable.length ? openReachable : reachable;
+  const idealKm = rangeKm * 0.82;
+  return [...pool].sort((a, b) => Math.abs(a.routeProgressKm - idealKm) - Math.abs(b.routeProgressKm - idealKm))[0];
+}

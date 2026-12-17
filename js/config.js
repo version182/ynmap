@@ -16,8 +16,15 @@ export const OVERPASS_PROXY_URL = '/api/overpass';
 export const OSRM_PROXY_URL = '/api/osrm';
 export const NOMINATIM_PROXY_URL = '/api/nominatim';
 
+export const MAP_STYLE_LIGHT = 'https://tiles.openfreemap.org/styles/liberty';
+export const MAP_STYLE_DARK = 'https://tiles.openfreemap.org/styles/dark';
+
 export const STORAGE_FAV_KEY = 'vn_fuel_map_favorites_v1';
 export const STORAGE_HISTORY_KEY = 'vn_fuel_map_route_history_v1';
+export const STORAGE_PLACES_KEY = 'vn_fuel_map_saved_places_v1';
+export const STORAGE_NOTES_KEY = 'vn_fuel_map_station_notes_v1';
+export const STORAGE_THEME_KEY = 'vn_fuel_map_theme_v1';
+export const STORAGE_CUSTOM_HAZARDS_KEY = 'vn_fuel_map_custom_hazards_v1';
 export const MAX_ROUTE_HISTORY = 5;
 
 export const FUEL_ICON =

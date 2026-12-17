@@ -1,18 +1,21 @@
-const CACHE_NAME = 'ynmap-shell-v51';
+const CACHE_NAME = 'ynmap-shell-v76';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './css/style.css?v=51',
-  './js/main.js?v=51',
-  './js/navigation.js?v=51',
-  './js/api.js?v=51',
+  './css/style.css?v=76',
+  './js/main.js?v=76',
+  './js/navigation.js?v=76',
+  './js/places.js?v=76',
+  './js/hazards.js?v=76',
+  './js/api.js?v=76',
   './js/config.js',
   './js/corridor.js',
   './js/geo.js',
   './js/guidance.js',
-  './js/stations.js?v=51',
+  './js/stations.js?v=76',
   './js/storage.js',
+  './js/weather.js',
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];

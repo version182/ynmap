@@ -8,13 +8,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="YNMap" />
-  <meta name="description" content="Bản đồ tìm kiếm cây xăng gần bạn, dẫn đường GPS và giọng nói tiếng Việt tại Việt Nam." />
+  <meta name="description" content="Bản đồ tìm kiếm cây xăng gần bạn, dẫn đường 3D MapLibre, giọng nói tiếng Việt và PWA tại Việt Nam." />
   <title>Bản đồ Cây Xăng · YNMap</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="./css/style.css?v=51" />
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <link rel="stylesheet" href="./css/style.css?v=76" />
 </head>
 <body>
   <div id="map" aria-label="Bản đồ cây xăng"></div>
@@ -26,6 +26,7 @@
       <div class="nav-turn-copy">
         <div class="nav-turn-head">
           <strong id="nav-turn-dist">--</strong>
+          <span id="nav-gps-badge" class="nav-gps-badge" hidden></span>
           <span id="nav-reroute-pill" class="nav-reroute-pill" hidden></span>
         </div>
         <div id="nav-turn-title" class="nav-turn-title">Đang định vị tuyến đường...</div>
@@ -33,17 +34,35 @@
       </div>
       <div class="nav-top-actions">
         <button id="btn-nav-mute" class="nav-ctrl-btn" type="button" title="Tắt giọng nói" aria-label="Bật hoặc tắt giọng nói">🔊</button>
-        <button id="btn-nav-compass" class="nav-ctrl-btn" type="button" title="Đang xoay theo hướng xe" aria-label="Chuyển chế độ xoay bản đồ">🧭</button>
+        <button id="btn-nav-compass" class="nav-ctrl-btn" type="button" title="Đang xoay 3D theo hướng xe" aria-label="Chuyển chế độ xoay bản đồ">🧭</button>
+        <button id="btn-sim-speed" class="nav-ctrl-btn" type="button" hidden title="Đổi tốc độ mô phỏng">1x</button>
+        <button id="btn-nav-fuel" class="nav-ctrl-btn nav-fuel-btn" type="button" title="Tìm nhanh cây xăng phía trước để ghé ngay" aria-label="Cây xăng phía trước">⛽</button>
+        <button id="btn-nav-pin-cam" class="nav-ctrl-btn" type="button" title="Ghim camera tốc độ tại vị trí hiện tại" aria-label="Ghim camera tốc độ">+📷</button>
       </div>
     </div>
+    <div id="nav-next-turn" class="nav-next-turn" hidden></div>
+    <div id="nav-lane-strip" class="nav-lane-strip" hidden></div>
+    <div id="nav-alert-strip" class="nav-alert-strip" hidden></div>
   </header>
+
+
+  <!-- Bảng chọn nhanh cây xăng phía trước khi đang dẫn đường 3D (V7.3) -->
+  <section id="nav-fuel-sheet" class="nav-fuel-sheet" aria-label="Cây xăng phía trước" hidden>
+    <div class="nav-fuel-head">
+      <strong>⛽ Trạm xăng phía trước dọc tuyến</strong>
+      <button id="btn-close-nav-fuel" type="button" aria-label="Đóng">✕</button>
+    </div>
+    <div id="nav-fuel-list" class="nav-fuel-list"></div>
+  </section>
 
   <!-- Thanh điều hướng phía dưới -->
   <footer id="nav-bottom" class="nav-bottom" aria-label="Thông số di chuyển">
+    <div class="nav-progress-track" aria-hidden="true"><div id="nav-progress-fill" class="nav-progress-fill"></div></div>
     <div class="nav-speed" aria-label="Tốc độ hiện tại">
       <strong id="nav-speed-val">0</strong>
       <span>km/h</span>
     </div>
+    <div id="nav-speed-limit" class="nav-speed-limit" hidden title="Giới hạn tốc độ đoạn đường">--</div>
     <div class="nav-metrics">
       <strong id="nav-rem-dist">--</strong>
       <span id="nav-rem-eta">Đang tính ETA...</span>
@@ -66,27 +85,65 @@
         </div>
         <div class="brand-actions">
           <button id="btn-install-pwa" class="install-btn" type="button" hidden title="Cài ứng dụng lên điện thoại">Cài app</button>
+          <button id="btn-theme-toggle" class="icon-btn" type="button" title="Chuyển chế độ sáng/tối" aria-label="Chuyển chế độ sáng hoặc tối">🌙</button>
           <button id="btn-refresh" class="icon-btn" type="button" title="Tải lại dữ liệu" aria-label="Tải lại dữ liệu">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.8-2L20 12M4 12l2.6 5a7 7 0 0 0 11.8-2"/></svg>
           </button>
         </div>
       </div>
 
-      <div class="vehicle-row"><label class="search-label" for="search-input">TÌM ĐIỂM ĐẾN</label><div class="vehicle-tools"><button id="btn-pick-map" class="pick-map-btn" type="button" title="Chạm vào bản đồ để chọn điểm đến">📍 Chọn trên bản đồ</button><select id="vehicle" aria-label="Phương tiện"><option value="scooter" selected>Xe máy</option><option value="car">Ô tô</option></select></div></div>
-      <div class="search-anchor">
-      <div class="search-wrap">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-        <input id="search-input" type="text" placeholder="Tìm địa điểm tại Việt Nam..." autocomplete="off" spellcheck="false" />
-        <button id="btn-clear" class="search-clear" type="button" title="Xóa tìm kiếm" aria-label="Xóa tìm kiếm">✕</button>
-        <button id="btn-search" class="search-action" type="button">Tìm đường</button>
+      <div class="vehicle-row">
+        <label class="search-label" for="search-input">TÌM ĐIỂM ĐẾN</label>
+        <div class="vehicle-tools">
+          <button id="btn-pick-map" class="pick-map-btn" type="button" title="Chạm vào bản đồ để chọn điểm đến">📍 Chọn bản đồ</button>
+          <select id="vehicle" aria-label="Phương tiện"><option value="scooter" selected>Xe máy</option><option value="car">Ô tô</option></select>
+        </div>
       </div>
-      <div id="suggest-box" class="suggest-box" role="listbox" aria-label="Gợi ý địa điểm"></div>
+      <div class="search-anchor">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input id="search-input" type="search" inputmode="search" enterkeyhint="search" placeholder="Tìm địa điểm, dán tọa độ hoặc link Maps..." autocomplete="off" spellcheck="false" />
+          <button id="btn-voice-search" class="voice-btn" type="button" hidden title="Tìm địa điểm bằng giọng nói tiếng Việt" aria-label="Tìm bằng giọng nói">🎤</button>
+          <button id="btn-clear" class="search-clear" type="button" title="Xóa tìm kiếm" aria-label="Xóa tìm kiếm">✕</button>
+          <button id="btn-search" class="search-action" type="button">Tìm đường</button>
+        </div>
+        <div id="suggest-box" class="suggest-box" role="listbox" aria-label="Gợi ý địa điểm"></div>
       </div>
 
+      <div class="quick-places" aria-label="Địa điểm đã lưu">
+        <div class="quick-place-group">
+          <button id="btn-place-home" class="quick-place-btn" type="button">🏠 Nhà</button>
+          <button id="btn-edit-home" class="quick-place-edit" type="button" title="Đặt hoặc sửa vị trí Nhà" aria-label="Sửa vị trí Nhà">✎</button>
+        </div>
+        <div class="quick-place-group">
+          <button id="btn-place-work" class="quick-place-btn" type="button">🏢 Công ty</button>
+          <button id="btn-edit-work" class="quick-place-edit" type="button" title="Đặt hoặc sửa vị trí Công ty" aria-label="Sửa vị trí Công ty">✎</button>
+        </div>
+        <button id="btn-nearest-fuel" class="quick-fuel-btn" type="button" title="Tìm và dẫn ngay tới cây xăng đang mở gần nhất">⚡ Gần nhất</button>
+      </div>
+
+      <div id="ux-tip-bar" class="ux-tip-bar" hidden>
+        <span>💡 Nhấn giữ bản đồ để đặt điểm đi/đến hoặc ghim camera · Vuốt thẻ xuống để đóng</span>
+        <button id="btn-dismiss-tip" type="button" aria-label="Đóng mẹo">✕</button>
+      </div>
       <div id="route-banner" class="route-banner">
         <div aria-hidden="true">↗</div>
-        <div><strong id="route-title">Đang xem cây xăng dọc lộ trình</strong><span id="route-subtitle"></span>
-          <span id="road-summary"></span><div class="trip-tools"><button type="button" id="btn-start-nav" class="nav-btn-start">▶ Bắt đầu</button><select id="route-choice" aria-label="Ưu tiên tuyến đường"><option value="short">Ít km hơn</option><option value="fast">Ít thời gian hơn</option></select><button type="button" id="fit-trip">Toàn tuyến</button></div>
+        <div>
+          <strong id="route-title">Đang xem cây xăng dọc lộ trình</strong>
+          <span id="route-subtitle"></span>
+          <span id="road-summary"></span>
+          <span id="route-weather" class="route-weather" hidden></span>
+          <div class="trip-tools">
+            <button type="button" id="btn-start-nav" class="nav-btn-start">▶ Bắt đầu</button><button type="button" id="btn-sim-nav" class="nav-btn-sim" title="Mô phỏng chạy thử 3D dọc tuyến">▷ Chạy thử</button>
+            <select id="route-choice" aria-label="Ưu tiên tuyến đường"><option value="short">Ít km hơn</option><option value="fast">Ít thời gian hơn</option></select>
+            <button type="button" id="fit-trip">Toàn tuyến</button><button type="button" id="btn-reverse-route" title="Đảo chiều lộ trình (khứ hồi)">⇄ Đảo chiều</button><button type="button" id="btn-toggle-hazards" class="hazard-toggle-btn active" title="Hiện hoặc ẩn biển báo, đèn giao thông">🚦 Biển báo</button><button type="button" id="btn-share-route" title="Chia sẻ link lộ trình">🔗 Chia sẻ</button>
+          </div>
+          <div class="range-row">
+            <label for="range-km-input">⛽ Tầm chạy:</label>
+            <input id="range-km-input" type="number" inputmode="numeric" min="1" max="2000" step="1" placeholder="VD: 40" />
+            <span>km</span>
+            <button id="btn-range-best" class="range-best-btn" type="button" hidden></button>
+          </div>
           <button id="remove-stop" type="button" hidden>Bỏ điểm dừng</button>
           <details id="directions" hidden><summary>Hướng rẽ và làn đường</summary><div id="turn-list"></div></details>
         </div>
@@ -103,6 +160,7 @@
       <div class="section-caption"><strong>LỌC TRẠM XĂNG</strong><span>Chọn một bộ lọc</span></div>
       <div class="filters" role="group" aria-label="Bộ lọc cây xăng">
         <button class="chip active" data-filter="all" type="button">Tất cả</button>
+        <button class="chip" data-filter="right" type="button">➡ Bên phải</button>
         <button class="chip" data-filter="open" type="button">Đang mở</button>
         <button class="chip" data-filter="closed" type="button">Đã đóng</button>
         <button class="chip" data-filter="247" type="button">24/7</button>
@@ -125,22 +183,25 @@
     </div>
 
     <div id="station-list" class="list-scroll" aria-live="polite">
-      <div class="state-box">
-        <div class="state-icon">⌕</div>
-        <p class="state-title">Đang tìm cây xăng quanh bạn</p>
-        <p class="state-text">Cho phép truy cập vị trí để xem các trạm gần nhất.</p>
+      <div class="skeleton-list" aria-label="Đang tải danh sách cây xăng">
+        <div class="skeleton-row"><div class="sk-icon"></div><div class="sk-lines"><div class="sk-line w70"></div><div class="sk-line w90"></div><div class="sk-line w45"></div></div></div>
+        <div class="skeleton-row"><div class="sk-icon"></div><div class="sk-lines"><div class="sk-line w60"></div><div class="sk-line w85"></div><div class="sk-line w40"></div></div></div>
+        <div class="skeleton-row"><div class="sk-icon"></div><div class="sk-lines"><div class="sk-line w75"></div><div class="sk-line w80"></div><div class="sk-line w50"></div></div></div>
       </div>
     </div>
 
     <div class="panel-foot">
-      Dữ liệu bản đồ: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://download.geofabrik.de/asia/vietnam/" target="_blank" rel="noopener">Geofabrik</a><span id="snapshot-date"> · V5.1</span>. Xem nguồn và giờ bán trong chi tiết trạm.
+      <div>Bản đồ: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM</a> · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a><span id="snapshot-date"> · V7.6</span></div>
+      <div class="backup-links"><button id="btn-export-backup" type="button">⬇ Sao lưu</button> · <button id="btn-import-backup" type="button">⬆ Khôi phục</button><input id="backup-file-input" type="file" accept="application/json,.json" hidden /></div>
     </div>
   </aside>
 
   <section id="detail-card" class="detail-card" aria-label="Thông tin cây xăng" aria-live="polite">
+    <div class="sheet-handle" aria-hidden="true"><span></span></div>
     <div class="detail-top">
       <div style="min-width:0">
         <span id="detail-status" class="status-pill status-unknown">Chưa rõ trạng thái</span>
+        <span id="detail-arrival" class="status-pill" hidden></span>
         <h2 id="detail-name" class="detail-name">Cây xăng</h2>
         <p id="detail-address" class="detail-address"></p>
         <p id="detail-brand" class="detail-brand"></p>
@@ -150,21 +211,36 @@
     <div id="detail-source" class="detail-brand"></div>
     <p id="detail-hours" class="detail-hours"></p>
     <p id="detail-distance" class="detail-distance"></p>
+
+    <div class="detail-note-box">
+      <div class="note-tags">
+        <button type="button" class="note-tag" data-tag="Đổ nhanh">⚡ Đổ nhanh</button>
+        <button type="button" class="note-tag" data-tag="Có bơm lốp">🔧 Bơm lốp</button>
+        <button type="button" class="note-tag" data-tag="Quẹt thẻ/QR">💳 QR/Thẻ</button>
+        <button type="button" class="note-tag" data-tag="Hay đóng sớm">⏰ Đóng sớm</button>
+      </div>
+      <div class="note-input-row">
+        <input id="detail-note-input" type="text" enterkeyhint="done" maxlength="240" placeholder="Ghi chú riêng cho trạm này..." />
+        <button id="btn-save-note" type="button">Lưu</button>
+      </div>
+    </div>
+
     <div class="detail-actions">
       <button id="btn-zoom-station" class="detail-action secondary" type="button">◎ Vị trí</button>
       <button id="btn-route-station" class="detail-action nav-station-btn" type="button">▶ Dẫn tới trạm</button>
       <button id="btn-toggle-stop" class="detail-action stop-btn" type="button" style="display:none">+ Ghé trạm</button>
       <button id="btn-toggle-fav" class="detail-action fav-btn" type="button">♡ Lưu</button>
-      <a id="btn-nav-gmaps" class="detail-action primary" href="#" target="_blank" rel="noopener noreferrer">↗ Dẫn đường</a>
+      <a id="btn-nav-gmaps" class="detail-action primary" href="#" target="_blank" rel="noopener noreferrer">↗ Google Maps</a>
     </div>
   </section>
 
   <div id="map-status" class="map-status" role="status">
     <span id="status-dot" class="status-dot"></span>
-    <span id="status-text">Đang khởi tạo bản đồ...</span>
+    <span id="status-text">Đang khởi tạo bản đồ 3D...</span>
   </div>
 
   <div class="map-controls">
+    <button id="btn-reset-north" class="map-control" type="button" hidden title="Đưa bản đồ về hướng Bắc" aria-label="Đưa bản đồ về hướng Bắc"><strong>N↑</strong></button>
     <button id="btn-recenter" class="map-control" type="button" title="Vị trí của tôi" aria-label="Vị trí của tôi">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
     </button>
@@ -173,15 +249,14 @@
   </div>
 
   <div id="pick-map-bar" class="pick-map-bar" role="status" aria-live="polite">
-    <span>📍 Chạm vị trí bất kỳ trên bản đồ để làm điểm đến</span>
+    <span id="pick-map-text">📍 Chạm vị trí bất kỳ trên bản đồ để làm điểm đến</span>
     <button id="btn-cancel-pick" type="button">Hủy</button>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate-src.js"></script>
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
-  <script type="module" src="./js/main.js?v=51"></script>
+  <script type="module" src="./js/main.js?v=76"></script>
 </body>
 </html>
