@@ -1,4 +1,11 @@
-# YNMap V8.1
+# YNMap V8.3
+
+V8.3 gom điểm đèn trong bán kính 52 m quanh tâm vòng xuyến thành một biểu tượng. Khi dịch vụ định tuyến trả số lối ra, nhãn ghi số lối của tuyến đang chọn. Chạm biểu tượng để xem chi tiết. Tâm vòng xuyến được ước tính từ hình học đường OSM, không phải tọa độ biển báo thực tế. Khi thiếu ảnh vệ tinh, ứng dụng thử ảnh mức thu phóng thấp hơn, sau đó thử bản đồ đường phố. Chi tiết ảnh có thể giảm khi phóng to.
+
+## Tuyến xe máy dài
+
+Khi Valhalla báo DistanceExceeded, YNMap lấy hình dạng tuyến ô tô hạn chế đường cao tốc để chọn các điểm chia chặng. Ứng dụng tính lại từng chặng bằng motor_scooter và chỉ vẽ hình học xe máy. Khi không thể nối chặng hoặc thiếu dữ liệu, ứng dụng báo lỗi để thử lại. Tính đường dài có thể mất nhiều thời gian và chỉ trả về một phương án. Quãng đường và thời gian là ước tính, chưa gồm nghỉ dọc đường. Điểm chia chặng tự động có thể làm tuyến dài hơn. Không dùng hướng dẫn thay cho biển báo thực tế.
+
 
 Khi xem tuyến, phóng to từ mức 16 để hiện các điểm trong khu vực. Bấm Trong khung hình để chuyển qua Chỉ dọc tuyến. Các con số là điểm dữ liệu, có thể gồm nhiều điểm ở cùng giao lộ. Biểu tượng đèn ba màu chỉ đánh dấu vị trí. Cảnh báo giọng nói vẫn lọc theo tuyến.
 

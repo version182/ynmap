@@ -31,3 +31,14 @@ const junction=inView(parseHazardElements(raw),[],{contains:([x,y])=>Math.hypot(
 assert.ok(junction.some(h=>h.type==='traffic_signals'));
 assert.match(describe(junction),/điểm đèn/);
 console.log('Hoàng Diệu',describe(junction));
+
+const {placeholder}=await import('../js/imagery.js');
+const {groupSignals,ringTurns}=await import('../js/nearby.js');
+assert.equal(placeholder([204,204,204,255]),true);
+assert.equal(placeholder([204,204,204,0]),false);
+assert.equal(placeholder([73,98,54,255]),false);
+const ring=ringTurns([{name:'Hoàng Diệu',maneuver:{type:'roundabout',location:[108.216912,16.060662],exit:3}}],junction);
+assert.equal(ring[0].exit,3);
+const cluster=groupSignals([...junction,...ring]);
+assert.equal(cluster.filter(x=>x.type==='roundabout').length,1);
+assert.equal(cluster.find(x=>x.type==='roundabout').signals,8);

@@ -1,4 +1,4 @@
-import {chooseTrip} from './api.js?v=810';
+import {chooseTrip} from './api.js?v=830';
 const colors=['#a13c00','#7335b8','#00745d','#b21c60','#4a617c'];
 export function uniqueRoutes(routes){
   const seen=new Set();
@@ -19,12 +19,16 @@ export function roadName(leg){
   for(const s of leg.steps||[])if(s.name)roads.set(s.name,(roads.get(s.name)||0)+(s.distance||0));
   return [...roads].sort((a,b)=>b[1]-a[1]).slice(0,2).map(([n])=>n.replace(/^Đường /i,'')).join(' · ')||leg.firstLeg?.summary||'Xem đường trên bản đồ';
 }
+export function driveTime(minutes){
+  const total=Math.max(1,Math.round(minutes));
+  return total<60?total+' phút':Math.floor(total/60)+' giờ'+(total%60?' '+total%60+' phút':'');
+}
 export function renderChoices(route,pick){
   const {choices,selected}=route;
   const best=chooseTrip(choices,true),fast=chooseTrip(choices,false);
   const picker=document.getElementById("route-choice");
   picker.options[0].textContent="Ngắn hợp lý · "+best.distanceKm.toFixed(2)+" km";
-  picker.options[1].textContent="Nhanh · "+Math.max(1,Math.round(fast.durationMin))+" phút";
+  picker.options[1].textContent="Nhanh · "+driveTime(fast.durationMin);
   picker.value=selected===best&&selected!==fast?"short":selected===fast&&selected!==best?"fast":selected!==fast?"manual":picker.value==="fast"?"fast":"short";
   const box=document.getElementById('trip-options');
   box.replaceChildren();
@@ -37,7 +41,7 @@ export function renderChoices(route,pick){
     b.style.setProperty('--path',leg===selected?'#1765ef':colors[i%colors.length]);
     const title=document.createElement('b'),metric=document.createElement('strong'),road=document.createElement('small');
     title.textContent=(leg===selected?'✓ ':'')+'Tuyến '+(i+1)+(leg===best?' · Đề xuất':leg===fast?' · Nhanh nhất':i===0?' · Ngắn nhất':'');
-    metric.textContent=leg.distanceKm.toFixed(2)+' km · '+Math.max(1,Math.round(leg.durationMin))+' phút';
+    metric.textContent=leg.distanceKm.toFixed(2)+' km · '+driveTime(leg.durationMin);
     road.textContent=roadName(leg);
     b.title=road.textContent;
     b.append(title,metric,road);

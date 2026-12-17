@@ -59,11 +59,12 @@ export default async function handler(req, res) {
   const alternatives = req.query?.alternatives === 'true' && normalizedCoords.split(';').length === 2;
   const shape = req.query?.shape === 'true' && normalizedCoords.split(';').length === 3;
   const auto=vehicle==='car'&&alternatives&&req.query?.engine==='valhalla';
+  const guide=vehicle==='scooter'&&req.query?.engine==='checkpoints'&&normalizedCoords.split(';').length===2;
   const hash = crypto
     .createHash('sha256')
-    .update(`${auto}|${vehicle}|${normalizedCoords}|${overview}|${geometries}|${alternatives}|${steps}|${shape}`)
+    .update(`${guide}|${auto}|${vehicle}|${normalizedCoords}|${overview}|${geometries}|${alternatives}|${steps}|${shape}`)
     .digest('hex');
-  const cacheKey = `cache:osrm:v3:${hash}`;
+  const cacheKey = `cache:osrm:v4:${hash}`;
 
   const cached = await getCache(cacheKey, 180);
   if (cached) {
@@ -73,7 +74,7 @@ export default async function handler(req, res) {
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 10000);
+  const timer = setTimeout(() => controller.abort(), 35000);
 
   try {
     let targetUrl = `${OSRM_BASE}/${normalizedCoords}?overview=${overview}&geometries=${geometries}&steps=${steps}&alternatives=${alternatives}${shape?'&continue_straight=true&waypoints=0;2':''}`;
@@ -90,7 +91,14 @@ export default async function handler(req, res) {
         request.costing='auto';
         delete request.costing_options;
       }
-      if (alternatives) request.alternates = 2;
+      if(guide){
+        // The guide is never navigated. Use it only to locate intermediate road points.
+        request.costing='auto';
+        delete request.format;
+        request.directions_type='none';
+        request.generalize=100;
+        request.costing_options={auto:{use_highways:0,use_tolls:0}};
+      }else if (alternatives) request.alternates = 2;
       const base = process.env.VALHALLA_URL || 'https://valhalla1.openstreetmap.de';
       targetUrl = base.replace(/\/$/,'') + '/route?json=' + encodeURIComponent(JSON.stringify(request));
     }
@@ -110,11 +118,27 @@ export default async function handler(req, res) {
     }
     if (!upstream.ok) {
       res.setHeader('Cache-Control', 'no-store');
+      const failure=await upstream.json().catch(()=>({}));
+      if(failure.code==='DistanceExceeded'||failure.error_code===154)
+        return res.status(422).json({code:'DistanceExceeded'});
       return res.status(502).json({ error: `Routing upstream error (HTTP ${upstream.status})` });
     }
 
     const data = await upstream.json();
+    if(guide){
+      const shape=data.trip?.legs?.[0]?.shape;
+      if(typeof shape!=='string')return res.status(502).json({error:'Missing guide'});
+      const payload={shape};
+      await setCache(cacheKey,payload,OSRM_TTL_SEC);
+      return res.status(200).json(payload);
+    }
     if (data.code === 'Ok' && Array.isArray(data.routes) && data.routes.length) {
+      if(vehicle==='scooter'){
+        for(const r of data.routes)for(const leg of r.legs||[])for(const step of leg.steps||[]){
+          delete step.geometry;
+          step.intersections=(step.intersections||[]).filter((x,i)=>i===0||x.lanes?.length);
+        }
+      }
       await setCache(cacheKey, data, OSRM_TTL_SEC);
       res.setHeader('X-Cache', 'MISS');
       res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=1800');

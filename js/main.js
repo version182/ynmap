@@ -1,17 +1,18 @@
-import {inView,describe} from './nearby.js?v=810';
-import {catalog,pinSelector} from './road-types.js?v=810';
-import {uniqueRoutes,alternatives,renderChoices} from './routes.js?v=810';
+import {installImagery} from './imagery.js?v=830';
+import {inView,describe,ringTurns,groupSignals} from './nearby.js?v=830';
+import {catalog,pinSelector} from './road-types.js?v=830';
+import {driveTime,uniqueRoutes,alternatives,renderChoices} from './routes.js?v=830';
 import { alongRoute, numbered } from './corridor.js';
-import { getSnapshot } from './stations.js?v=810';
-import { routePainter } from './guidance.js?v=810';
-import { NavigationController } from './navigation.js?v=810';
-import { parseDirectLocationInput } from './places.js?v=810';
+import { getSnapshot } from './stations.js?v=830';
+import { routePainter } from './guidance.js?v=830';
+import { NavigationController } from './navigation.js?v=830';
+import { parseDirectLocationInput } from './places.js?v=830';
 import {
   roadSnapshot, fetchRouteHazards,
   filterHazardsAlongRoute,
   buildShareRouteUrl,
   parseSharedRouteParams
-} from './hazards.js?v=810';
+} from './hazards.js?v=830';
 import {
   DEFAULT_CENTER,
   VIETNAM_BOUNDS_COORDS,
@@ -21,7 +22,7 @@ import {
   MAP_STYLE_LIGHT,
   MAP_STYLE_DARK,
   FUEL_ICON
-} from './config.js?v=810';
+} from './config.js?v=830';
 import {
   evaluateOpeningHours,
   evaluateArrivalStatus,
@@ -38,7 +39,7 @@ import {
   pickRecommendedNextStop,
   buildBboxQuery,
   buildRouteOverpassQueries
-} from './geo.js?v=810';
+} from './geo.js?v=830';
 import {
   parseOverpassElements,
   isAreaCached,
@@ -51,7 +52,7 @@ import {
   computeStationDetour,
   enrichTopStationsWithDetour,
   searchPlacesApi
-} from './api.js?v=810';
+} from './api.js?v=830';
 import {
   loadFavorites,
   saveFavorites,
@@ -69,7 +70,7 @@ import {
   deleteCustomHazard,
   exportUserBackup,
   importUserBackup
-} from './storage.js?v=810';
+} from './storage.js?v=830';
 
 const $ = (id) => document.getElementById(id);
 
@@ -102,18 +103,19 @@ const FALLBACK_OSM_STYLE = {
   layers: [{ id: 'osm-tiles', type: 'raster', source: 'osm' }]
 };
 
+installImagery(maplibregl);
 const SATELLITE_STYLE = {
   version: 8,
   sources: {
     sat: {
       type: 'raster',
-      tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+      tiles: ['ynsat://image/{z}/{y}/{x}'], maxzoom: 18,
       tileSize: 256,
-      attribution: '&copy; Esri World Imagery'
+      attribution: '&copy; Esri World Imagery · &copy; OpenStreetMap contributors'
     },
     labels: {
       type: 'raster',
-      tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}'],
+      tiles: ['ynsat://labels/{z}/{y}/{x}'], maxzoom: 17,
       tileSize: 256
     }
   },
@@ -244,6 +246,7 @@ let selectedStopStationId = null;
 let currentFilter = 'all';
 let currentRoute = null;
 let routeMode = false;
+let routeFailed=false;
 let lastLoadError = null;
 let fuelRangeKm = null;
 let bestRangeStationId = null;
@@ -630,9 +633,9 @@ function updateCounts() {
     $('list-title').textContent = 'Trạm xăng yêu thích';
     $('result-count').textContent = `${shown} trạm đã lưu`;
   } else {
-    $('list-title').textContent = 'Danh sách cây xăng';
+    $('list-title').textContent = routeFailed?'Tìm đường':'Danh sách cây xăng';
     if (lastLoadError && !total) {
-      $('result-count').textContent = 'Lỗi tải dữ liệu';
+      $('result-count').textContent = routeFailed?'Lỗi dịch vụ chỉ đường':'Lỗi tải dữ liệu';
     } else {
       $('result-count').textContent = total === shown ? `${total} trạm được tìm thấy` : `${shown}/${total} trạm phù hợp`;
     }
@@ -750,7 +753,7 @@ function renderList() {
     text.className = 'state-text';
 
     if (lastLoadError) {
-      title.textContent = 'Không tải được dữ liệu cây xăng';
+      title.textContent = routeFailed?'Chưa tìm được đường':'Không tải được dữ liệu cây xăng';
       text.textContent = `${lastLoadError}. Bấm nút tải lại (↻) ở góc trên để thử lại.`;
     } else if (currentFilter === 'favorite') {
       title.textContent = 'Chưa có trạm xăng yêu thích';
@@ -771,7 +774,8 @@ function renderList() {
       retryBtn.textContent = '↻ Thử tải lại';
       retryBtn.onclick = () => {
         triggerHaptic(10);
-        if (routeMode && currentRoute) findGasAlongRoute(currentRoute.destination);
+        if (routeFailed && routeTarget) findGasAlongRoute(routeTarget.destination,routeTarget);
+        else if (routeMode && currentRoute) findGasAlongRoute(currentRoute.destination);
         else loadGasStationsInBbox({ force: true });
       };
       state.append(retryBtn);
@@ -1059,7 +1063,8 @@ function closeDetail() {
 
 // ===== TẢI TRẠM THEO KHUNG BẢN ĐỒ =====
 async function loadGasStationsInBbox({ force = false } = {}) {
-  if (routeMode && !force) return;
+  if ((routeMode || routeTarget) && !force) return;
+  routeFailed=false;
   lastLoadError = null;
 
   if (!routeMode && currentFilter === 'favorite') {
@@ -1176,6 +1181,7 @@ function requestUserLocation({ recenter = true, silent = false } = {}) {
 // ===== TÌM ĐƯỜNG & CÀO TRẠM DỌC TUYẾN =====
 function clearRoute({ keepSearchText = false } = {}) {
   navController?.stop({ silent: true });
+  routeFailed=false;
   routeTarget = null;
   routeRequestId++;
   setBusy($('btn-search'), false);
@@ -1217,6 +1223,8 @@ async function findGasAlongRoute(destination, previous = null, chosen = -1) {
 
   const origin = previous?.origin || getReferencePosition();
   const vehicle = $('vehicle').value;
+  routeFailed=false;
+  clearTimeout(bboxTimer);
   routeTarget = { origin, destination };
   if (!userPos) {
     showToast('Chưa có GPS: lộ trình tạm tính từ điểm tham chiếu hiện tại. Bật GPS để chính xác hơn.');
@@ -1254,7 +1262,7 @@ async function findGasAlongRoute(destination, previous = null, chosen = -1) {
   setBusy($('btn-search'), true, 'Đang tìm...');
 
   try {
-    const choices = previous?.choices || uniqueRoutes(await compareTrips(origin, [destination.lat, destination.lon], controller.signal, vehicle));
+    const choices = previous?.choices || uniqueRoutes(await compareTrips(origin, [destination.lat, destination.lon], controller.signal, vehicle,msg=>{if(requestId===routeRequestId)setMapStatus(msg,"loading")}));
     if (requestId !== routeRequestId || controller.signal.aborted) return;
     $('road-summary').style.display = '';
     const picker = $('route-choice');
@@ -1291,8 +1299,8 @@ async function findGasAlongRoute(destination, previous = null, chosen = -1) {
 
     fitTrip();
     const seconds = Math.max(1, Math.round(baseRoute.durationMin * 60));
-    const eta = seconds < 600 ? (Math.floor(seconds / 60) + ' phút ' + (seconds % 60) + ' giây') : Math.round(seconds / 60) + ' phút';
-    const distText = baseRoute.distanceKm.toFixed(2) + ' km · khoảng ' + eta;
+    const eta = seconds < 600 ? (Math.floor(seconds / 60) + ' phút ' + (seconds % 60) + ' giây') : driveTime(baseRoute.durationMin);
+    const distText = (mainLeg.segments ? mainLeg.segments+' chặng · ' : '') + baseRoute.distanceKm.toFixed(2) + ' km · khoảng ' + eta;
     $('route-title').textContent = `Đường đến ${destination.name}`;
     $('route-subtitle').textContent = `${distText} · đang quét trạm xăng dọc tuyến...`;
     $('route-banner').classList.add('show');
@@ -1341,9 +1349,10 @@ async function findGasAlongRoute(destination, previous = null, chosen = -1) {
   } catch (error) {
     if (error.name === 'AbortError' || requestId !== routeRequestId) return;
     lastLoadError = error.message || 'Lỗi kết nối dữ liệu cây xăng';
+    routeFailed=!currentRoute;
     if (!currentRoute) routeMode = false;
     else $('route-subtitle').textContent = `${currentRoute.distanceKm.toFixed(1)} km · lỗi tải trạm xăng (bấm ↻ để thử lại)`;
-    setMapStatus('Không thể hoàn tất tìm cây xăng dọc tuyến', 'error');
+    setMapStatus(routeFailed?'Không tìm được đường đến điểm đã chọn':'Không thể hoàn tất tìm cây xăng dọc tuyến', 'error');
     showToast(lastLoadError);
     renderMarkers();
   } finally {
@@ -1472,7 +1481,8 @@ function zoomVisible(delta){
 $('btn-zoom-in').addEventListener('click',()=>zoomVisible(1));
 $('btn-zoom-out').addEventListener('click',()=>zoomVisible(-1));
 $('btn-refresh').addEventListener('click', () => {
-  if (routeMode && currentRoute?.destination) findGasAlongRoute(currentRoute.destination);
+  if(routeFailed&&routeTarget)findGasAlongRoute(routeTarget.destination,routeTarget);
+  else if (routeMode && currentRoute?.destination) findGasAlongRoute(currentRoute.destination);
   else loadGasStationsInBbox({ force: true });
 });
 $('btn-close-detail').addEventListener('click', closeDetail);
@@ -1593,7 +1603,7 @@ $('search-input').addEventListener('keydown', (event) => {
 });
 $('btn-search').addEventListener('click', submitSearch);
 $('btn-clear').addEventListener('click', () => {
-  if (routeMode) {
+  if (routeMode || routeTarget) {
     clearRoute();
   } else {
     $('search-input').value = '';
@@ -1935,7 +1945,10 @@ map.on('contextmenu', (event) => {
 });
 
 // ===== BIỂN BÁO GIAO THÔNG, ĐÈN ĐỎ & CHIA SẺ LINK LỘ TRÌNH (V6.1) =====
-let areaVisible=false,includeNearby=true,trafficData=null;
+let areaVisible=false,includeNearby=true,trafficData=null,turnPins=[];
+function withTurns(raw){
+  return [...raw.filter(h=>h.type!=='roundabout'),...turnPins];
+}
 function resetPins(){
   for(const marker of hazardMarkers)marker.remove();
   hazardMarkers=[];
@@ -1949,7 +1962,7 @@ function displayPoints(){
   const nearby=!routeMode||(includeNearby&&detailed&&trafficData);
   const bounds=map.getBounds();
   const {top,left}=exposedMap();
-  const points=inView(nearby?trafficData||[]:routeHazards,nearby?customHazards:[],bounds).filter(h=>{
+  const points=inView(nearby?trafficData||[]:routeHazards,nearby?[...customHazards,...turnPins]:[],bounds).filter(h=>{
     const p=map.project([h.lon,h.lat]);
     return p.x>=left&&p.x<=innerWidth&&p.y>=top&&p.y<=innerHeight;
   });
@@ -1958,7 +1971,8 @@ function displayPoints(){
   scope.textContent=nearby?(routeMode?'Trong khung hình ⇄':'Trong khung hình'):(scope.disabled?'Dọc tuyến · Phóng to để xem thêm':'Chỉ dọc tuyến ⇄');
   scope.title='Đổi giữa toàn khu vực và các điểm dọc tuyến';
   $('road-counts').hidden=false;
-  $('road-numbers').textContent=describe(points);
+  const grouped=groupSignals(points);
+  $('road-numbers').textContent=describe(points.filter(h=>h.type!=='roundabout').concat(grouped.filter(h=>h.type==='roundabout')));
   drawRoadPins(points);
 }
 $('road-scope').onclick=()=>{includeNearby=!includeNearby;displayPoints()};
@@ -1986,6 +2000,7 @@ function clearRouteHazards() {
   if (hazardsController) { hazardsController.abort(); hazardsController = null; }
   resetPins();
   trafficData=null;
+  turnPins=[];
   routeHazards = [];
   $('area-roads').setAttribute('aria-pressed','false');
 }
@@ -1995,9 +2010,7 @@ function renderHazardMarkers() {
   $('area-roads').setAttribute('aria-pressed',String(showHazards));
   const list=$('road-list'),head=$('road-head');
   list.replaceChildren();
-  const cameras=routeHazards.filter(h=>h.type.includes('camera')).length;
-  const lights=routeHazards.filter(h=>h.type==='traffic_signals').length;
-  head.textContent=cameras+' camera · '+lights+' đèn · '+(routeHazards.length-cameras-lights)+' điểm khác';
+  head.textContent=describe(routeHazards);
   $('road-info').hidden=!routeHazards.length;
   $('btn-toggle-hazards').textContent='🚦 '+(showHazards?'Ẩn':'Hiện')+' điểm ('+routeHazards.length+')';
   if (!routeMode) return;
@@ -2015,12 +2028,11 @@ function renderHazardMarkers() {
   displayPoints();
 }
 function drawRoadPins(points){
-  for (const h of points) {
-
+  for (const h of groupSignals(points)) {
     const el = document.createElement('div');
     el.className = 'hazard-pin';
     if(map.getZoom()>=17)el.classList.add('road-close');
-    const allowedHazardTypes = new Set(['speed_camera', 'level_crossing', 'traffic_signals', 'bump', 'maxspeed', 'stop', 'yield', 'sign', 'traffic_camera', 'ban','warning','mandatory','info']);
+    const allowedHazardTypes = new Set(['roundabout','speed_camera', 'level_crossing', 'traffic_signals', 'bump', 'maxspeed', 'stop', 'yield', 'sign', 'traffic_camera', 'ban','warning','mandatory','info']);
     const safeType = allowedHazardTypes.has(h.type) ? h.type : 'speed_camera';
     const badge = document.createElement('div');
     badge.className = `hazard-badge ${safeType}${h.custom ? ' custom' : ''}`;
@@ -2033,13 +2045,22 @@ function drawRoadPins(points){
       }
     }
     el.append(badge);
-    if(map.getZoom()>=17&&safeType!=='traffic_signals'){
+    if(safeType==='roundabout'){
+      el.classList.add('ring-pin');
+      badge.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="white"><defs></defs>'+[0,120,240].map(a=>'<g transform="rotate('+a+' 12 12)"><path d="M20 12A8 8 0 0 0 14 4.25" fill="none" stroke="white" stroke-width="2.4"/><path d="M10 4 16 1 15 8Z"/></g>').join('')+'</svg>';
+      if(h.exit||h.signals){
+        const caption=document.createElement('span');
+        caption.className='ring-caption';
+        caption.textContent=(h.exit?'Lối '+h.exit:'Vòng xuyến')+(h.signals?' · 🚦':'');
+        el.append(caption);
+      }
+    }else if(map.getZoom()>=17&&safeType!=='traffic_signals'){
       const label=document.createElement('span');
       label.className='road-caption';
       label.textContent=h.label.split(' · ')[0];
       el.append(label);
     }
-    el.title = h.label+(Number.isFinite(h.routeProgressKm)? " · km "+h.routeProgressKm.toFixed(2):"");
+    el.title = h.label+(h.signals?' · '+h.signals+' điểm đèn':'')+(Number.isFinite(h.routeProgressKm)? " · km "+h.routeProgressKm.toFixed(2):"");
     el.setAttribute('aria-label',el.title);
     el.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -2063,7 +2084,8 @@ async function loadRouteHazards(lineFeature) {
   clearRouteHazards();
   if (!lineFeature?.geometry?.coordinates?.length) return;
   // Luôn nạp ngay các điểm cảnh báo cá nhân dọc tuyến trước
-  routeHazards = filterHazardsAlongRoute(customHazards, lineFeature, window.turf);
+  turnPins=ringTurns(getActiveTripForNav()?.steps||[],[]);
+  routeHazards = filterHazardsAlongRoute([...customHazards,...turnPins], lineFeature, window.turf);
   renderHazardMarkers();
   $('road-state').textContent='Đang kiểm tra cảnh báo…';
   const ctrl = hazardsController = new AbortController();
@@ -2073,7 +2095,8 @@ async function loadRouteHazards(lineFeature) {
     const snapshot=await roadSnapshot();
     if(ctrl.signal.aborted||!routeMode)return;
     trafficData=snapshot;
-    routeHazards = filterHazardsAlongRoute([...customHazards, ...raw], lineFeature, window.turf);
+    turnPins=ringTurns(getActiveTripForNav()?.steps||[],raw);
+    routeHazards = filterHazardsAlongRoute([...customHazards, ...withTurns(raw)], lineFeature, window.turf);
     renderHazardMarkers();
     $('road-state').textContent=routeHazards.length?'OSM và danh mục camera TP.HCM · Không có trạng thái đèn trực tiếp':'Chưa có điểm được ghi nhận dọc tuyến';
   } catch {

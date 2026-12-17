@@ -1,4 +1,4 @@
-import {signInfo} from './road-types.js?v=810';
+import {signInfo} from './road-types.js?v=830';
 import { alongRoute } from './corridor.js';
 
 export const HAZARDS_PROXY_URL = '/api/hazards';
@@ -37,6 +37,10 @@ export function parseHazardElements(elements) {
     const sign=String(t.traffic_sign||t['traffic_sign:forward']||t['traffic_sign:backward']||'').trim();
     const add=(type,icon,label,alertMeters)=>list.push({id:type+'-'+el.id,type,icon,label,
       speech:'Phía trước có '+label+'.',alertMeters,lat,lon,speedLimit:null});
+    if(t.junction==='roundabout'||t.highway==='mini_roundabout'){
+      add('roundabout','↺','Vòng xuyến',0);
+      continue;
+    }
     const named=signInfo(sign);
     if(t.enforcement==='average_speed')add('traffic_camera','📷','Camera tốc độ trung bình',300);
     else if(t.enforcement==='red_light_camera')add('traffic_camera','📷','Camera vượt đèn đỏ',250);

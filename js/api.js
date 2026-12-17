@@ -1,4 +1,5 @@
-import {localStations,rememberRegion,cachedRegion} from './stations.js?v=810';
+import {checkpoints,combine,km} from './segments.js?v=830';
+import {localStations,rememberRegion,cachedRegion} from './stations.js?v=830';
 import {
   OVERPASS_PROXY_URL,
   OSRM_PROXY_URL,
@@ -148,13 +149,44 @@ export async function queryOverpass(query, parentSignal) {
   return rememberRegion(query,await queryOverpassDirect(query,parentSignal));
 }
 
-export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { vehicle = "car", engine="default", includeGeometry = false, preferShorter = false, via = null, shape = false, alternatives = preferShorter } = {}) {
+async function splitRide(from,to,via,signal,progress){
+  const parts=[];
+  let stationIndex=-1;
+  const targets=via?[via,to]:[to];
+  for(const end of targets){
+    signal?.throwIfAborted();
+    let path=[from,end];
+    if(km(from,end)>125||!via){
+      progress?.('Đang chia chặng xe máy…');
+      const coords=[from,end].map(([a,b])=>b+','+a).join(';');
+      const response=await fetchWithTimeout(OSRM_PROXY_URL+'?vehicle=scooter&engine=checkpoints&coords='+encodeURIComponent(coords),{},40000,signal);
+      if(!response.ok)throw Error('Chưa thể chia chặng xe máy. Thử lại hoặc chọn điểm gần hơn.');
+      path=checkpoints((await response.json()).shape,from,end);
+    }
+    for(let i=1;i<path.length;i++){
+      signal?.throwIfAborted();
+      progress?.('Đang tìm đường xe máy · chặng '+i+'/'+(path.length-1));
+      const start=parts.length?parts.at(-1).geometry.coordinates.at(-1).slice().reverse():path[i-1];
+      const part=await fetchOsrmLeg(start,path[i],signal,{vehicle:'scooter',includeGeometry:true,segment:true});
+      parts.push(part);
+    }
+    if(end===via)stationIndex=parts.length;
+    from=end;
+  }
+  return combine(parts,stationIndex);
+}
+
+export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { vehicle = "car", segment=false, progress, engine="default", includeGeometry = false, preferShorter = false, via = null, shape = false, alternatives = preferShorter } = {}) {
   const overview = includeGeometry ? 'full' : 'false';
   const geometries = includeGeometry ? 'geojson' : 'polyline';
   const coords = [fromLatLon,via,toLatLon].filter(Boolean).map(([lat,lon])=>lon+','+lat).join(';');
   const url = `${OSRM_PROXY_URL}?engine=${engine}&vehicle=${vehicle}&coords=${encodeURIComponent(coords)}&overview=${overview}&geometries=${geometries}&alternatives=${alternatives}&steps=${includeGeometry}&shape=${shape}`;
 
-  const res = await fetchWithTimeout(url, { headers: { Accept: 'application/json' } }, shape ? 3500 : 15000, signal);
+  const res = await fetchWithTimeout(url, { headers: { Accept: 'application/json' } }, shape ? 3500 : 40000, signal);
+  if(res.status===422&&vehicle==='scooter'&&!segment){
+    const info=await res.json().catch(()=>({}));
+    if(info.code==='DistanceExceeded')return splitRide(fromLatLon,toLatLon,via,signal,progress);
+  }
   if (!res.ok) throw new Error(`Dịch vụ chỉ đường ${vehicle==="scooter"?"xe máy":"ô tô"} gặp lỗi (HTTP ${res.status})`);
   const data = await res.json();
   if (data.code !== 'Ok' || !data.routes?.length) throw new Error('Không tìm được tuyến đường.');
@@ -195,8 +227,8 @@ export function chooseTrip(choices,short){
     .reduce((a,b)=>score(b)<score(a)||(score(b)===score(a)&&b.durationMin<a.durationMin)?b:a);
 }
 
-export async function compareTrips(from,to,signal,vehicle="car"){
-  const opts={vehicle,includeGeometry:true,alternatives:true};
+export async function compareTrips(from,to,signal,vehicle="car",progress){
+  const opts={vehicle,progress,includeGeometry:true,alternatives:true};
   if(vehicle==='car'){
     try{
       const auto=await fetchOsrmLeg(from,to,signal,{...opts,engine:'valhalla'});

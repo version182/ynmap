@@ -2,12 +2,53 @@ export function inView(source,custom,bounds){
   return [...custom,...source].filter(p=>bounds.contains([p.lon,p.lat]));
 }
 export function describe(points){
-  let lights=0,cameras=0,signs=0;
+  let lights=0,cameras=0,signs=0,rings=0;
   for(const h of points){
-    if(h.type==='traffic_signals')lights++;
+    if(h.type==='roundabout')rings++;
+    else if(h.type==='traffic_signals')lights++;
     else if(h.type.includes('camera'))cameras++;
     else if(!['bump','level_crossing'].includes(h.type))signs++;
   }
-  const other=points.length-lights-cameras-signs;
-  return [lights+' điểm đèn',signs+' biển',cameras+' camera',...(other?[other+' khác']:[])].join(' · ');
+  const other=points.length-lights-cameras-signs-rings;
+  return [...(rings?[rings+' vòng xuyến']:[]),lights+' điểm đèn',signs+' biển',cameras+' camera',...(other?[other+' khác']:[])].join(' · ');
+}
+
+const gap=(a,b)=>Math.hypot((a.lat-b.lat)*111195,(a.lon-b.lon)*111195*Math.cos(a.lat*Math.PI/180));
+export function ringTurns(steps,features){
+  const turns=[];
+  const circles=features.filter(p=>p.type==='roundabout');
+  for(const [index,s] of steps.entries()){
+    const m=s.maneuver;
+    if(!['rotary','roundabout'].includes(m?.type)||!m.location)continue;
+    const [lon,lat]=m.location;
+    let best=null,distance=85;
+    for(const c of circles){
+      const d=gap(c,{lat,lon});
+      if(d<distance){best=c;distance=d}
+    }
+    const exit=Number.isInteger(m.exit)&&m.exit>0?m.exit:null;
+    const road=steps[index+1]?.maneuver?.type?.startsWith('exit')?steps[index+1].name:s.name;
+    const label='Vòng xuyến'+(exit?' · Lối ra '+exit:'')+(road?' · '+road:'');
+    turns.push({type:'roundabout',id:'turn-'+index,lat,lon,markerLat:best?.lat??lat,
+      markerLon:best?.lon??lon,icon:'↺',label,exit,alertMeters:0});
+  }
+  return turns;
+}
+export function groupSignals(points){
+  const rings=points.filter(p=>p.type==='roundabout').sort((a,b)=>Number(b.id.startsWith('turn-'))-Number(a.id.startsWith('turn-')));
+  const kept=[];
+  for(const p of rings){
+    const ring={...p,lat:p.markerLat??p.lat,lon:p.markerLon??p.lon,signals:0};
+    if(!kept.some(k=>gap(k,ring)<20))kept.push(ring);
+  }
+  const rest=[];
+  for(const p of points){
+    if(p.type==='roundabout')continue;
+    if(p.type==='traffic_signals'&&!p.custom){
+      const near=kept.find(k=>gap(k,p)<52);
+      if(near){near.signals++;continue}
+    }
+    rest.push(p);
+  }
+  return [...rest,...kept];
 }
