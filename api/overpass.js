@@ -5,7 +5,7 @@ import { isInVietnam, validateAndSnapBbox, MAX_AROUND_RADIUS_M } from './_geo.js
 
 const OVERPASS_ENDPOINTS = [
   'https://overpass-api.de/api/interpreter',
-  'https://overpass.kumi.systems/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
   'https://overpass.private.coffee/api/interpreter'
 ];
 const OVERPASS_TTL_SEC = 1800;
@@ -67,8 +67,7 @@ function normalizeAndValidateOverpassQuery(rawQuery) {
   };
 }
 
-async function fetchFromMirror(endpoint, query, timeoutMs = 14000) {
-  const controller = new AbortController();
+async function fetchFromMirror(endpoint, query, timeoutMs, controller) {
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(endpoint, {
@@ -95,6 +94,25 @@ async function fetchFromMirror(endpoint, query, timeoutMs = 14000) {
     return { elements: json.elements };
   } finally {
     clearTimeout(timer);
+  }
+}
+
+async function queryMirrorsRace(query, timeoutMs = 11000) {
+  const controllers = OVERPASS_ENDPOINTS.map(() => new AbortController());
+  const tasks = OVERPASS_ENDPOINTS.map((endpoint, idx) =>
+    fetchFromMirror(endpoint, query, timeoutMs, controllers[idx]).then(result => {
+      controllers.forEach((ctrl, i) => {
+        if (i !== idx) ctrl.abort();
+      });
+      return result;
+    })
+  );
+
+  try {
+    return await Promise.any(tasks);
+  } catch (aggErr) {
+    const firstMsg = aggErr?.errors?.[0]?.message || aggErr?.message || 'All mirrors failed';
+    throw new Error(firstMsg);
   }
 }
 
@@ -146,22 +164,17 @@ export default async function handler(req, res) {
     return res.status(200).json(cached.data);
   }
 
-  let lastError = null;
-  for (const endpoint of OVERPASS_ENDPOINTS) {
-    try {
-      const payload = await fetchFromMirror(endpoint, normalized.query);
-      await setCache(cacheKey, payload, OVERPASS_TTL_SEC);
-      res.setHeader('X-Cache', 'MISS');
-      res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=3600');
-      return res.status(200).json(payload);
-    } catch (err) {
-      lastError = err;
-    }
+  try {
+    const payload = await queryMirrorsRace(normalized.query, 11000);
+    await setCache(cacheKey, payload, OVERPASS_TTL_SEC);
+    res.setHeader('X-Cache', 'MISS');
+    res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=3600');
+    return res.status(200).json(payload);
+  } catch (err) {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(502).json({
+      error: 'All Overpass mirrors failed',
+      detail: err?.message || 'Unknown error'
+    });
   }
-
-  res.setHeader('Cache-Control', 'no-store');
-  return res.status(502).json({
-    error: 'All Overpass mirrors failed',
-    detail: lastError?.message || 'Unknown error'
-  });
 }
