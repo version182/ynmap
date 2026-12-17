@@ -1153,3 +1153,35 @@ body.nav-active #road-counts,body.pick-map-mode #road-counts,body:has(.detail-ca
 .ring-pin .hazard-badge.roundabout{border:2px solid white;background:#1152b7;color:white;font:700 21px/1 system-ui;width:27px;height:27px}
 .ring-caption{position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);background:#102e58;border:1px solid white;color:white;border-radius:10px;font-size:11px;line-height:1.2;font-weight:700;padding:4px 7px;white-space:nowrap;box-shadow:0 2px 6px #102e5840}
 .ring-pin .hazard-badge.roundabout svg{width:21px;height:21px}
+.road-post{display:flex;align-items:center;gap:2px}
+.road-post .hazard-pin{position:relative}
+.road-post .hazard-pin:not(:only-child) .road-caption{display:none}
+.vn-sign{width:25px;height:25px;vertical-align:middle;flex:none}
+.road-post .vn-sign{display:block;width:30px;height:30px;filter:drop-shadow(0 1px 2px #0006)}
+.road-post .road-close .vn-sign{width:36px;height:36px}
+.vn-sign{object-fit:contain}
+.sign-code{display:inline-block;background:#1346a3;color:white;font:700 11px/1.4 system-ui;border:2px solid white;padding:3px 5px;border-radius:6px;box-shadow:0 1px 5px #0005;white-space:nowrap}
+.sc-ban{background:#ba1930}.sc-warning{background:#ffcf45;color:#201804;border-color:#c52c1b}
+.sign-book,.sb-big{margin:auto;padding:0;border:none;border-radius:18px;background:#f5f7fb;color:#16253a;width:min(940px,96vw);max-width:96vw;font:14px/1.4 system-ui;box-shadow:0 15px 60px #0003}
+.sign-book[open]{display:flex;flex-direction:column;height:min(850px,92dvh)}
+.sign-book::backdrop,.sb-big::backdrop{background:#101b30a8}
+.sign-book header,.sb-search,.sign-book footer,.sb-big{padding:12px 16px;background:white}
+.sign-book header,.sb-search{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sign-book h2{font:800 21px/1.3 system-ui;margin:2px 0}
+.sign-book small,.sign-book footer,.sign-book p{color:#506079;font-size:12px}
+.sign-book p{margin:8px 16px}
+.sign-book button,.sign-book input,.sign-book select{border:1px solid #d1dbeb;border-radius:10px;background:white;color:#14263f;min-width:0;font:inherit;padding:9px}
+.sign-book button{cursor:pointer;background:#164fbe;color:white;border:0;font-weight:600}
+.sign-book header button{font-size:22px;line-height:1;background:#eff3fa;color:#1b2b40;width:40px}
+.sb-search{padding-top:0}.sb-search input{flex:1}.sb-search select{max-width:42%}
+.sign-book section{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(155px,44%),1fr));gap:10px;padding:0 12px 12px;overflow:auto;overscroll-behavior:contain;align-content:start;flex:1}
+.sign-book article{background:white;border:1px solid #dde5ef;border-radius:13px;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.sign-book article small{margin-top:auto}
+.sign-book article strong{color:#124eb9}
+.sign-book .sb-image{background:white;padding:0;cursor:zoom-in}
+.sb-image img{display:block;width:100%;height:96px;object-fit:contain}
+.sb-big img{display:block;width:100%;height:65dvh;object-fit:contain}
+.sign-book a{color:#154ca4}
+.map-pick-popup{max-height:60dvh;overflow:auto}
+.map-pick-popup select{max-width:100%}
+.map-pick-popup-btn+.map-pick-popup-btn{margin-top:6px}
