@@ -62,7 +62,7 @@ export default async function handler(req, res) {
     .createHash('sha256')
     .update(`${vehicle}|${normalizedCoords}|${overview}|${geometries}|${alternatives}|${steps}|${shape}`)
     .digest('hex');
-  const cacheKey = `cache:osrm:v2:${hash}`;
+  const cacheKey = `cache:osrm:v3:${hash}`;
 
   const cached = await getCache(cacheKey, 180);
   if (cached) {
@@ -85,7 +85,7 @@ export default async function handler(req, res) {
         locations, costing:'motor_scooter', format:'osrm', shape_format:'geojson',
         costing_options:{motor_scooter:{top_speed:50,use_primary:0.5}}
       };
-      if (alternatives) request.alternates = 1;
+      if (alternatives) request.alternates = 2;
       const base = process.env.VALHALLA_URL || 'https://valhalla1.openstreetmap.de';
       targetUrl = base.replace(/\/$/,'') + '/route?json=' + encodeURIComponent(JSON.stringify(request));
     }

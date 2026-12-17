@@ -1,4 +1,4 @@
-import { distanceKm } from './geo.js';
+import { alongRoute } from './corridor.js';
 
 export const HAZARDS_PROXY_URL = '/api/hazards';
 
@@ -19,7 +19,7 @@ export function sampleRouteCoords(lineCoords, maxPoints = 45) {
 }
 
 export function parseMaxSpeedValue(raw) {
-  const m = String(raw || '').match(/(\d{2,3})/);
+  const m = String(raw || '').trim().match(/^(?:maxspeed[:= ]|VN:P\.127\[)?(\d{2,3})(?:\]|\s*km\/h)?$/i);
   if (!m) return null;
   const n = Number(m[1]);
   return Number.isFinite(n) && n >= 15 && n <= 140 ? n : null;
@@ -33,13 +33,30 @@ export function parseHazardElements(elements) {
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
     const t = el.tags || {};
 
-    if (t.highway === 'speed_camera') {
+    const sign=String(t.traffic_sign||'').trim();
+    const add=(type,icon,label,alertMeters)=>list.push({id:type+'-'+el.id,type,icon,label,
+      speech:'Phía trước có '+label+'.',alertMeters,lat,lon,speedLimit:null});
+    if(['traffic_signals','red_light_camera'].includes(t.enforcement))
+      add('traffic_camera','📷','Camera tại đèn tín hiệu',250);
+    else if(['camera','ALPR'].includes(t['surveillance:type']) && (t['surveillance:zone']==='traffic'||t.surveillance==='traffic') && t.highway!=='speed_camera' && t.enforcement!=='maxspeed')
+      add('traffic_camera','📷','Camera giao thông',230);
+    if(t.man_made==='surveillance')continue;
+    if(t.highway==='stop'||/^(stop|VN:R\.122)$/i.test(sign))add('stop','🛑','Biển dừng lại',130);
+    else if(t.highway==='give_way'||/^give_way$/i.test(sign))add('yield','▽','Biển nhường đường',120);
+    else if(sign&&!parseMaxSpeedValue(sign)&&!t.maxspeed)
+      add('sign','⚠',({
+        yes:'Biển báo chưa rõ loại',city_limit:'Ranh giới khu dân cư',hazard:'Biển cảnh báo nguy hiểm',
+        maxspeed:'Biển tốc độ chưa rõ trị số','VN:102':'Biển cấm đi ngược chiều','VN:P.102':'Biển cấm đi ngược chiều',
+        'P.102: Wrong way':'Biển cấm đi ngược chiều','W.245a: Slow down':'Biển đi chậm',
+        'W.227: Construction site ahead':'Biển công trường'
+      })[sign] || 'Biển báo '+sign.slice(0,32),120);
+    if (t.highway === 'speed_camera' || t.enforcement==='maxspeed') {
       const limit = parseMaxSpeedValue(t.maxspeed);
       list.push({
         id: `cam-${el.id}`,
         type: 'speed_camera',
         icon: '📷',
-        label: limit ? `Camera tốc độ (${limit} km/h)` : 'Camera tốc độ / phạt nguội',
+        label: limit ? `Camera tốc độ (${limit} km/h)` : 'Camera tốc độ',
         speech: limit ? `Phía trước có camera tốc độ, giới hạn ${limit} ki lô mét giờ.` : 'Phía trước có camera tốc độ.',
         alertMeters: 320,
         speedLimit: limit,
@@ -112,50 +129,41 @@ export function parseHazardElements(elements) {
   return list;
 }
 
-export function filterHazardsAlongRoute(hazards, routeFeature, turfLib) {
-  const hasTurf = typeof turfLib?.point === 'function' && typeof turfLib?.nearestPointOnLine === 'function' && typeof turfLib?.lineSlice === 'function' && typeof turfLib?.length === 'function';
-  if (!Array.isArray(hazards) || !hazards.length || !routeFeature?.geometry?.coordinates?.length || !hasTurf) {
-    return [];
-  }
-  const startCoord = routeFeature.geometry.coordinates[0];
-  const startPt = turfLib.point(startCoord);
-  const kept = [];
-
-  for (const h of hazards) {
-    const pt = turfLib.point([h.lon, h.lat]);
-    const nearest = turfLib.nearestPointOnLine(routeFeature, pt, { units: 'kilometers' });
-    const distM = (nearest?.properties?.dist ?? Infinity) * 1000;
-    const maxOffset = h.type === 'speed_camera' ? 55 : 35;
-    if (distM > maxOffset) continue;
-
-    // Gộp các đèn giao thông / biển giống nhau nằm cùng 1 giao lộ (dưới 55 m)
-    const duplicate = kept.some(
-      (k) => k.type === h.type && k.speedLimit === h.speedLimit && distanceKm([k.lat, k.lon], [h.lat, h.lon]) * 1000 < 55
-    );
-    if (duplicate) continue;
-
-    let progressKm = 0;
-    try {
-      const sliced = turfLib.lineSlice(startPt, nearest, routeFeature);
-      progressKm = turfLib.length(sliced, { units: 'kilometers' });
-    } catch {
-      progressKm = distanceKm([startCoord[1], startCoord[0]], [h.lat, h.lon]);
-    }
-    kept.push({ ...h, routeProgressKm: progressKm });
-  }
-
-  return kept.sort((a, b) => a.routeProgressKm - b.routeProgressKm);
+export function filterHazardsAlongRoute(hazards,routeFeature){
+  const coords=routeFeature?.geometry?.coordinates;
+  if(!coords?.length||!hazards?.length)return [];
+  const last=new Map();
+  return alongRoute(coords,hazards,.04).filter(h=>{
+    if(h.routeOffsetKm>(h.type.includes('camera') ? .04 : .022))return false;
+    const key=h.type+'|'+h.label;
+    if(!h.custom&&h.routeProgressKm-(last.get(key)??-1)<.045)return false;
+    last.set(key,h.routeProgressKm);
+    return true;
+  });
 }
 
+let snapshot;
+export function roadSnapshot() {
+  snapshot??=fetch('/road-vn.json').then(async r=>{
+    if(!r.ok)throw Error('No snapshot');
+    const data=await r.json();
+    if(!data.elements?.length)throw Error('Empty snapshot');
+    return parseHazardElements(data.elements);
+  }).catch(()=>null);
+  return snapshot;
+}
 export async function fetchRouteHazards(lineCoords, signal) {
-  const sampled = sampleRouteCoords(lineCoords, 45);
+  const saved=await roadSnapshot();
+  if(saved)return saved;
+  signal?.throwIfAborted();
+  const sampled = sampleRouteCoords(lineCoords, 58);
   if (sampled.length < 2) return [];
   const coordsParam = sampled.map(([lat, lon]) => `${lat.toFixed(4)},${lon.toFixed(4)}`).join(',');
   const res = await fetch(`${HAZARDS_PROXY_URL}?coords=${encodeURIComponent(coordsParam)}`, {
     headers: { Accept: 'application/json' },
     signal
   });
-  if (!res.ok) return [];
+  if (!res.ok) throw Error('Cảnh báo chưa tải được');
   const data = await res.json();
   return parseHazardElements(data?.elements || []);
 }

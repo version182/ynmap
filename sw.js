@@ -1,19 +1,19 @@
-const CACHE_NAME = 'ynmap-shell-v761';
+const CACHE_NAME = 'ynmap-shell-v770';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './css/style.css?v=761',
-  './js/main.js?v=761',
-  './js/navigation.js?v=761',
-  './js/places.js?v=761',
-  './js/hazards.js?v=761',
-  './js/api.js?v=761',
+  './css/style.css?v=770',
+  './js/main.js?v=770',
+  './js/navigation.js?v=770',
+  './js/places.js?v=770',
+  './js/hazards.js?v=770',
+  './js/api.js?v=770',
   './js/config.js',
   './js/corridor.js',
   './js/geo.js',
   './js/guidance.js',
-  './js/stations.js?v=761',
+  './js/stations.js?v=770',
   './js/storage.js',
   './js/weather.js',
   './icons/icon-192.png',
@@ -45,7 +45,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   // Không cache API động và stations-vn.json (đã lưu trong IndexedDB)
-  if (url.pathname.startsWith('/api/') || url.pathname.endsWith('/stations-vn.json')) {
+  if (url.pathname.startsWith('/api/') || url.pathname.endsWith('/road-vn.json') || url.pathname.endsWith('/stations-vn.json')) {
     return;
   }
 

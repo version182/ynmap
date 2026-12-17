@@ -31,8 +31,11 @@ function buildHazardsQuery(coordsStr) {
     node["railway"="level_crossing"](around:50,${coordsStr});
     node["traffic_calming"~"^(bump|hump|table)$"](around:40,${coordsStr});
     node["maxspeed"](around:45,${coordsStr});
-    node["traffic_sign"~"maxspeed|stop"](around:45,${coordsStr});
-    way["highway"]["maxspeed"](around:35,${coordsStr});
+    node["traffic_sign"](around:60,${coordsStr});
+    node["highway"~"^(stop|give_way)$"](around:45,${coordsStr});
+    node["enforcement"~"^(maxspeed|traffic_signals|red_light_camera)$"](around:65,${coordsStr});
+    node["surveillance:type"="camera"]["surveillance:zone"="traffic"](around:65,${coordsStr});
+
   );out body center qt;`;
 }
 
@@ -46,7 +49,7 @@ async function fetchMirror(endpoint, query, controller) {
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = await res.json();
-    if (!Array.isArray(json.elements)) throw new Error('Invalid Overpass payload');
+    if (json.remark || !Array.isArray(json.elements)) throw new Error('Invalid Overpass payload');
     return json.elements;
   } finally {
     clearTimeout(timer);
@@ -72,7 +75,7 @@ export default async function handler(req, res) {
   }
 
   const hash = crypto.createHash('sha256').update(coordsStr).digest('hex');
-  const cacheKey = `cache:hazards:v1:${hash}`;
+  const cacheKey = `cache:hazards:v2:${hash}`;
   const cached = await getCache(cacheKey, 600);
   if (cached) {
     res.setHeader('X-Cache', cached.source);

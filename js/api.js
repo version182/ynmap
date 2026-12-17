@@ -1,4 +1,4 @@
-import {localStations,rememberRegion,cachedRegion} from './stations.js?v=71';
+import {localStations,rememberRegion,cachedRegion} from './stations.js?v=770';
 import {
   OVERPASS_PROXY_URL,
   OSRM_PROXY_URL,
@@ -159,7 +159,7 @@ export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { vehicle = "ca
   const data = await res.json();
   if (data.code !== 'Ok' || !data.routes?.length) throw new Error('Không tìm được tuyến đường.');
 
-  const choices=data.routes.filter(r=>Number.isFinite(r.distance)&&Number.isFinite(r.duration)
+  const choices=data.routes.filter(r=>Number.isFinite(r.distance)&&r.distance>0&&Number.isFinite(r.duration)&&r.duration>0
     && (!includeGeometry || r.geometry?.coordinates?.length>=2)
     && (!shape || r.legs?.length===1)).map(route=>({
       distanceKm: route.distance/1000, durationMin:route.duration/60,
@@ -171,8 +171,28 @@ export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { vehicle = "ca
 }
 
 export function chooseTrip(choices,short){
-  const key=short?'distanceKm':'durationMin', other=short?'durationMin':'distanceKm';
-  return choices.reduce((a,b)=>b[key]<a[key] || (a[key]===b[key] && b[other]<a[other]) ? b : a);
+  const fastest=choices.reduce((a,b)=>b.durationMin<a.durationMin ||
+    (b.durationMin===a.durationMin && b.distanceKm<a.distanceKm)?b:a);
+  if(!short)return fastest;
+  // Only trade a small amount of time for distance. Compare near-ties by maneuvers.
+  const budget=fastest.durationMin+Math.min(10,Math.max(.75,fastest.durationMin*.25));
+  const pool=choices.filter(r=>r.durationMin<=budget);
+  const minKm=Math.min(...pool.map(r=>r.distanceKm));
+  function score(r){
+    let cost=r.distanceKm;
+    for(const step of r.steps||[]){
+      const m=step.maneuver;
+      if(m?.modifier==='uturn')cost+=.30;
+      else if(['turn','fork','end of road'].includes(m?.type)){
+        cost+=.018;
+        if(step.distance<65)cost+=.035;
+        if(/^(kiệt|hẻm|ngõ|ngách)\s/i.test(step.name||''))cost+=.06;
+      }
+    }
+    return cost;
+  }
+  return pool.filter(r=>r.distanceKm<=minKm+Math.min(.35,minKm*.10))
+    .reduce((a,b)=>score(b)<score(a)||(score(b)===score(a)&&b.durationMin<a.durationMin)?b:a);
 }
 
 export async function compareTrips(from,to,signal,vehicle="car"){

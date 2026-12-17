@@ -31,7 +31,7 @@ for(const query of [box,route]){
 assert.equal((await post(box.replaceAll('fuel','cafe'))).status,400);
 assert.equal((await post(box.replaceAll('16.0340','-50'))).status,400);
 const leg=await fetchOsrmLeg([16.05,108.21],[16.08,108.22],null,{includeGeometry:true,preferShorter:true});
-assert.equal(leg.distanceKm,2.9);
+assert.equal(leg.distanceKm,3.3, "Reject 50% slower shortcut");
 let calls=0;
 globalThis.fetch=async url=>{if(url.startsWith('/stations-vn.json'))return new Response(null,{status:404});calls++;return Response.json({error:'invalid'},{status:400})};
 await assert.rejects(queryOverpass(route),{status:400});

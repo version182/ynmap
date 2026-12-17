@@ -148,6 +148,7 @@ export function computeRouteProgress(latLon, routeFeature, totalDistanceKm, tota
   const remainingMin = (totalDurationMin || 0) * ratio;
   const snapped = nearest?.geometry?.coordinates;
   return {
+    progressKm: nearest?.properties?.location,
     offRouteMeters,
     remainingMeters: remainingKm * 1000,
     remainingMin,
@@ -688,7 +689,7 @@ export class NavigationController {
       window.turf
     );
 
-    if (progress.remainingMeters <= ARRIVE_THRESHOLD_M) {
+    if (progress.offRouteMeters <= ARRIVE_THRESHOLD_M && progress.remainingMeters <= ARRIVE_THRESHOLD_M) {
       this.voice.speak('Bạn đã đến điểm đến.', { priority: true });
       this.onToast?.('Bạn đã đến nơi!');
       this.stop({ silent: true });
@@ -737,7 +738,7 @@ export class NavigationController {
     }
 
     const steps = trip.steps || [];
-    if (!steps.length) return;
+    if (!steps.length) return this._checkRoadAlerts(latLon, trip, progress);
 
     while (this.stepIndex < steps.length - 1) {
       const cur = steps[this.stepIndex];
@@ -810,13 +811,19 @@ export class NavigationController {
       this.voice.speak(`Sau ${formatSpokenDistance(distToNextM)}, ${info.speechBase}.`);
     }
 
-    this._checkRoadAlerts(latLon, trip);
+    this._checkRoadAlerts(latLon, trip, progress);
   }
 
-  _checkRoadAlerts(latLon, trip) {
+  _checkRoadAlerts(latLon, trip, progress) {
     const strip = this._el('nav-alert-strip');
     const limitEl = this._el('nav-speed-limit');
+    if(!Number.isFinite(progress.progressKm)||progress.offRouteMeters>35){
+      if(strip)strip.hidden=true;
+      if(limitEl)limitEl.hidden=true;
+      return;
+    }
     const hazards = trip.hazards || [];
+    const ahead=h=>(h.routeProgressKm-progress.progressKm)*1000;
     const alertStations = trip.alertStations || [];
 
     // 1. Biển giới hạn tốc độ gần nhất (trong 90 m)
@@ -824,8 +831,8 @@ export class NavigationController {
     let bestLimitDist = 90;
     for (const h of hazards) {
       if (!h.speedLimit) continue;
-      const d = distanceKm(latLon, [h.lat, h.lon]) * 1000;
-      if (d < bestLimitDist) {
+      const d = ahead(h);
+      if (d>=0 && d < bestLimitDist) {
         bestLimitDist = d;
         activeLimit = h.speedLimit;
       }
@@ -838,7 +845,7 @@ export class NavigationController {
         limitEl.classList.toggle('speeding', isSpeeding);
         if (isSpeeding && Date.now() - this.lastSpeedWarnAt > 20000) {
           this.lastSpeedWarnAt = Date.now();
-          this.voice.speak(`Chú ý vượt quá tốc độ giới hạn ${activeLimit} ki lô mét giờ.`, { priority: true });
+          this.voice.speak(`Phía trước có biển tốc độ ${activeLimit} ki lô mét giờ.`, { priority: true });
         }
       } else {
         limitEl.hidden = true;
@@ -847,7 +854,8 @@ export class NavigationController {
     }
 
     // 2. Cảnh báo sắp tới trạm xăng cần ghé (trong 550 m)
-    for (const st of alertStations) {
+    const imminent=hazards.some(h=>ahead(h)>=10&&ahead(h)<=h.alertMeters);
+    for (const st of imminent?[]:alertStations) {
       const d = distanceKm(latLon, [st.lat, st.lon]) * 1000;
       if (d <= 550 && d >= 40) {
         const sideText = st.routeSide === 'right' ? 'bên phải' : st.routeSide === 'left' ? 'bên trái' : 'phía trước';
@@ -868,9 +876,9 @@ export class NavigationController {
     let nearestHazard = null;
     let nearestDist = Infinity;
     for (const h of hazards) {
-      if (h.type === 'maxspeed') continue;
-      const d = distanceKm(latLon, [h.lat, h.lon]) * 1000;
-      if (d <= h.alertMeters && d >= 20 && d < nearestDist) {
+
+      const d = ahead(h);
+      if (d <= h.alertMeters && d >= 10 && d < nearestDist) {
         nearestDist = d;
         nearestHazard = h;
       }

@@ -1115,3 +1115,15 @@ body.dark-theme .station-quick-go { background: #1e3a8a; border-color: #3b82f6; 
   background: rgba(3, 105, 161, .1); color: inherit; font-size: 11px; font-weight: 800; cursor: pointer;
 }
 body.dark-theme .ux-tip-bar { background: #0c4a6e; border-color: #0369a1; color: #e0f2fe; }
+#road-info{font-size:12px;margin:6px 0}
+#road-head{cursor:pointer;font-weight:700;padding:6px 0}
+#road-list{max-height:140px;overflow:auto;overscroll-behavior:contain}
+#road-list button{display:block;text-align:left;font-size:12px;font-weight:600;background:transparent;color:inherit;border:0;border-bottom:1px solid #8996aa50;width:100%;padding:9px 3px;cursor:pointer}
+#road-list button:hover{background:#659bf326}
+#road-state{font-size:10px;opacity:.84}
+.hazard-badge.sign,.hazard-badge.yield{background:#ffcc43;color:#421d00;font-size:17px}
+.hazard-badge.stop,.hazard-badge.traffic_camera{background:#b42029}
+#area-roads{font-size:21px}
+#area-roads[aria-pressed=true]{background:#ffdc86;border-color:#d99416}
+body.nav-active #area-roads{display:none}
+.map-control[hidden]{display:none}

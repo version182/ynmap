@@ -1,7 +1,18 @@
-# YNMap V4.6
+# YNMap V7.7
 
-Giải nén và đưa nội dung vào thư mục gốc dự án GitHub. Giữ stations-vn.json cùng cấp với vercel.json và package.json. Vercel chạy node scripts/build.mjs, xuất dist và dùng thư mục api cho các hàm máy chủ. Không cần tải dữ liệu trước khi triển khai. Kiểm tra log YNMAP V4.6 và cuối bảng bản đồ.
+Bản nâng cấp từ version182/ynmap tại commit 121e43d. Cài bằng npm ci, kiểm tra với npm test và chạy npm run build. Vercel dùng thư mục dist và các hàm trong api. Giữ road-vn.json và stations-vn.json ở thư mục gốc. Không cần tải dữ liệu ngoài khi build.
 
+## Cảnh báo giao thông
+
+Bật 🚦 khi xem bản đồ ở mức zoom từ 14. Sau khi tìm đường, mở dòng thống kê camera và đèn để xem danh sách theo chiều đi. Chọn một dòng để xem vị trí. Nút ẩn điểm chỉ điều khiển dấu trên bản đồ. Cảnh báo giọng nói dùng cài đặt âm thanh dẫn đường.
+
+Dữ liệu road-vn.json trích từ [Geofabrik Việt Nam](https://download.geofabrik.de/asia/vietnam.html) ngày 16/12/2026, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. Tệp chứa các điểm có nhãn giao thông, không phải danh sách chính thức hay đầy đủ. 45 điểm camera tốc độ và 20 điểm camera giao thông không cho biết thiết bị có đang hoạt động hay không. Đèn chỉ có vị trí. Bản này chưa cập nhật tự động tệp giao thông. GitHub Actions hằng ngày vẫn dành cho cây xăng.
+
+Ứng dụng lọc điểm cách tuyến tối đa 22 m, riêng camera 40 m. Có thể nhầm đường song song, chiều ngược lại hoặc đường trên cao. Khoảng cách cảnh báo dựa trên vị trí GPS chiếu lên tuyến. Khi thiếu tệp, ứng dụng thử truy vấn Overpass dọc tuyến, có thể bỏ sót một số đoạn. Luôn theo biển thực tế.
+
+## Chọn đường
+
+Ngắn hợp lý ưu tiên quãng đường trong các phương án do dịch vụ trả về. Mức thời gian cộng thêm tối đa bằng 25% thời gian tuyến nhanh nhất, với mức sàn 45 giây và trần 10 phút. Trong nhóm cách tuyến ngắn nhất còn lại tối đa 10% và không quá 350 m, ứng dụng ưu tiên ít quay đầu, ít rẽ liên tiếp và ít rẽ vào đường có tên hẻm, kiệt, ngõ, ngách. Đây là quy tắc xếp hạng, không xác nhận biển cấm hay độ rộng đường. Thời gian không phản ánh ùn tắc trực tiếp.
 ## Tra cứu
 
 Lần đầu mở trang, trình duyệt đọc stations-vn.json của chính website và lưu vào IndexedDB. Khi nội dung tệp thay đổi, bản build mới dùng mã phiên bản mới. Nếu IndexedDB bị khóa, dữ liệu vẫn dùng được trong bộ nhớ phiên. Nếu cả tệp và bộ nhớ đều không khả dụng, ứng dụng thử dịch vụ trực tuyến. Nền bản đồ, tìm địa điểm và chỉ đường vẫn cần kết nối mạng.
@@ -33,8 +44,8 @@ Dùng Node.js 22 trở lên. npm test kiểm tra mã và dữ liệu. npm run bu
 
 Mặc định dùng Xe máy với Valhalla motor_scooter trên toàn Việt Nam. Đổi sang Ô tô để dùng OSRM. Đổi phương tiện sẽ bỏ điểm ghé và tính lại tuyến. Xe máy chỉ tính đường ghé khi chọn trạm. Máy chủ Valhalla công cộng có thể giới hạn yêu cầu. Khi triển khai quy mô lớn, đặt VALHALLA_URL thành địa chỉ gốc máy chủ riêng, không kèm /route.
 
-Chọn Ít km hơn hoặc Ít thời gian hơn để so sánh các phương án dịch vụ định tuyến trả về. Thời gian là ước tính. Nếu chỉ có một phương án, hai lựa chọn sẽ cho cùng kết quả. Danh sách và bản đồ hiển thị các trạm cách tuyến đang xem tối đa 500 m ở cả hai bên. Số trên bản đồ khớp với số trong danh sách theo chiều đi. Khi đổi đường hoặc ghé trạm, số thứ tự được tính lại. Các dấu ở gần nhau được tách ra và nối về vị trí thật. Chọn Tất cả và Toàn tuyến để xem lại các trạm. Chọn một trạm để xem chi tiết, bấm Ghé trạm để tính một tuyến qua điểm dừng. Bỏ điểm dừng khôi phục tuyến chính.
+Chọn Ngắn hợp lý hoặc Ít thời gian hơn để so sánh các phương án dịch vụ định tuyến trả về. Thời gian là ước tính. Nếu chỉ có một phương án, hai lựa chọn sẽ cho cùng kết quả. Danh sách và bản đồ hiển thị các trạm cách tuyến đang xem tối đa 500 m ở cả hai bên. Số trên bản đồ khớp với số trong danh sách theo chiều đi. Khi đổi đường hoặc ghé trạm, số thứ tự được tính lại. Các dấu ở gần nhau được tách ra và nối về vị trí thật. Chọn Tất cả và Toàn tuyến để xem lại các trạm. Chọn một trạm để xem chi tiết, bấm Ghé trạm để tính một tuyến qua điểm dừng. Bỏ điểm dừng khôi phục tuyến chính.
 
 Mở Hướng rẽ và làn đường, chọn một bước để phóng to giao lộ. Làn xếp từ trái qua phải, màu xanh là làn phù hợp khi dịch vụ cung cấp dữ liệu làn. Dấu ✓ là làn phù hợp chưa có ký hiệu hướng cụ thể. Mũi tên trắng trên tuyến thể hiện chiều di chuyển. Đây là bản xem trước lộ trình, không định vị xe ở làn cụ thể. Tuân theo biển báo và vạch kẻ thực tế.
 
-V4.6 thử thêm hai hướng cho mọi cặp điểm đi và đến khác nhau khi tính tuyến ô tô chính. Áp dụng trên toàn quốc, không giới hạn cự ly hay tỷ lệ đi vòng. Điểm định hình tuyến không phải điểm dừng. Nếu các yêu cầu bổ sung gặp lỗi hoặc không cải thiện kết quả, ứng dụng giữ tuyến ban đầu. Không bảo đảm tìm được đường ngắn nhất tuyệt đối. Thời gian là ước tính của OSRM. Khi chọn ghé trạm, tuyến qua điểm dừng vẫn dùng một yêu cầu riêng.
+V7.7 thử thêm hai hướng cho mọi cặp điểm đi và đến khác nhau khi tính tuyến ô tô chính. Áp dụng trên toàn quốc, không giới hạn cự ly hay tỷ lệ đi vòng. Điểm định hình tuyến không phải điểm dừng. Nếu các yêu cầu bổ sung gặp lỗi hoặc không cải thiện kết quả, ứng dụng giữ tuyến ban đầu. Không bảo đảm tìm được đường ngắn nhất tuyệt đối. Thời gian là ước tính của OSRM. Khi chọn ghé trạm, tuyến qua điểm dừng vẫn dùng một yêu cầu riêng.
