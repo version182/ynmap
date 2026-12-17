@@ -1,3 +1,4 @@
+import {validatePin} from './schedule.js?v=950';
 import {
   STORAGE_FAV_KEY,
   STORAGE_HISTORY_KEY,
@@ -152,6 +153,7 @@ export function loadCustomHazards() {
 export function addCustomHazard(hazard) {
   const list = loadCustomHazards();
   const item = {
+    rule:validatePin(hazard),
     id: hazard.id || `custom-${Date.now()}`,
     type: hazard.type || 'speed_camera',
     icon: hazard.icon || '📷',
@@ -238,6 +240,7 @@ export function sanitizeBackupPayload(payload) {
       .filter((h) => h && typeof h === 'object' && Number.isFinite(Number(h.lat)) && Number.isFinite(Number(h.lon)))
       .slice(0, 200)
       .map((h, i) => ({
+        rule:validatePin(h),
         id: String(h.id || `custom-${i}`).slice(0, 80),
         type: ALLOWED_HAZARD_TYPES.has(h.type) ? h.type : 'speed_camera',
         icon: String(h.icon || '📷').slice(0, 4),

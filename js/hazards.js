@@ -1,5 +1,6 @@
-import {turnMarkers} from './restrictions.js?v=910';
-import {signInfo} from './road-types.js?v=910';
+import {dimensionMarkers} from './profile.js?v=950';
+import {turnMarkers} from './restrictions.js?v=950';
+import {signInfo} from './road-types.js?v=950';
 import { alongRoute } from './corridor.js';
 
 export const HAZARDS_PROXY_URL = '/api/hazards';
@@ -186,6 +187,10 @@ export function roadSnapshot() {
       const r=await fetch('/rules/turns.json');
       if(r.ok)all.push(...turnMarkers(await r.json()));
     }catch{ /* The sign layer remains usable without junction overlays. */ }
+    try{
+      const data=await fetch('/rules/dimensions.json');
+      if(data.ok)all.push(...dimensionMarkers(await data.json()));
+    }catch{ /* Preserve other layers when a file is unavailable. */ }
     return all;
   }).catch(()=>null);
   return snapshot;

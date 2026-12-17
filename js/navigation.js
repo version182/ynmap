@@ -1,3 +1,6 @@
+import {reminder} from './profile.js?v=950';
+import {currentSpeedLimit,speedDisplay} from './speed.js?v=950';
+import {active as ruleActive} from './schedule.js?v=950';
 import { distanceKm, lineLengthKm, pointAlongLine } from './geo.js';
 import { buildLaneStripElement } from './guidance.js';
 
@@ -148,6 +151,7 @@ export function computeRouteProgress(latLon, routeFeature, totalDistanceKm, tota
   const remainingMin = (totalDurationMin || 0) * ratio;
   const snapped = nearest?.geometry?.coordinates;
   return {
+    segmentIndex:nearest?.properties?.index,
     progressKm: nearest?.properties?.location,
     offRouteMeters,
     remainingMeters: remainingKm * 1000,
@@ -429,6 +433,7 @@ export class NavigationController {
     this.stepIndex = 0;
     this.spokenSteps.clear();
     this.spokenHazards.clear();
+    this.speedWarnings=new Map();this.laneNotice=null;
     this.spokenStations.clear();
     this.offRouteCount = 0;
     this.rerouting = false;
@@ -485,6 +490,7 @@ export class NavigationController {
     this.stepIndex = 0;
     this.spokenSteps.clear();
     this.spokenHazards.clear();
+    this.speedWarnings=new Map();this.laneNotice=null;
     this.spokenStations.clear();
     this.offRouteCount = 0;
     this.rerouting = false;
@@ -592,6 +598,7 @@ export class NavigationController {
     this.stepIndex = 0;
     this.spokenSteps.clear();
     this.spokenHazards.clear();
+    this.speedWarnings=new Map();this.laneNotice=null;
     this.spokenStations.clear();
     this.offRouteCount = 0;
     this.rerouting = false;
@@ -826,30 +833,27 @@ export class NavigationController {
     const ahead=h=>(h.routeProgressKm-progress.progressKm)*1000;
     const alertStations = trip.alertStations || [];
 
-    // 1. Biển giới hạn tốc độ gần nhất (trong 90 m)
-    let activeLimit = null;
-    let bestLimitDist = 90;
-    for (const h of hazards) {
-      if (!h.speedLimit || h.approximate) continue;
-      const d = ahead(h);
-      if (d>=0 && d < bestLimitDist) {
-        bestLimitDist = d;
-        activeLimit = h.speedLimit;
+    // Upcoming signs are announced separately. Do not apply a sign before passing it.
+    if(limitEl){
+      const view=speedDisplay(currentSpeedLimit(trip,progress),reminder(trip.vehicle));
+      limitEl.hidden=false;
+      limitEl.dataset.source=view.source;
+      limitEl.textContent=view.text;
+      limitEl.title=view.title;
+      limitEl.setAttribute('aria-label',view.title);
+      const speeding=!!view.threshold&&this.speedKmh>view.threshold;
+      limitEl.classList.toggle('speeding',speeding);
+      const key=view.source+view.text;
+      if(view.source==='Theo làn'&&this.laneNotice!==key){
+        this.voice.speak('Giới hạn khác nhau theo làn. Chú ý biển báo.');
+        this.laneNotice=key;
       }
-    }
-    if (limitEl) {
-      if (activeLimit) {
-        limitEl.hidden = false;
-        limitEl.textContent = String(activeLimit);
-        const isSpeeding = this.speedKmh > activeLimit + 5;
-        limitEl.classList.toggle('speeding', isSpeeding);
-        if (isSpeeding && Date.now() - this.lastSpeedWarnAt > 20000) {
-          this.lastSpeedWarnAt = Date.now();
-          this.voice.speak(`Phía trước có biển tốc độ ${activeLimit} ki lô mét giờ.`, { priority: true });
-        }
-      } else {
-        limitEl.hidden = true;
-        limitEl.classList.remove('speeding');
+      this.speedWarnings ??= new Map();
+      if(speeding && Date.now()-(this.speedWarnings.get(key)||0)>20000){
+        this.lastSpeedWarnAt=Date.now();
+        this.speedWarnings.set(key,this.lastSpeedWarnAt);
+        const message=view.source==='OSM'?'Vượt tốc độ tham khảo ':'Vượt ngưỡng tự đặt ';
+        this.voice.speak(message+view.threshold+' ki lô mét giờ.',{priority:true});
       }
     }
 
@@ -873,19 +877,20 @@ export class NavigationController {
     }
 
     // 3. Cảnh báo biển báo / đèn giao thông / camera tốc độ / đường sắt phía trước
+    const applicable=h=>!h.rule||((h.rule.mask&(trip.vehicle==='scooter'?2:1))&&ruleActive(h.rule.spec));
     let nearestHazard = null;
     let nearestDist = Infinity;
     for (const h of hazards) {
 
       const d = ahead(h);
-      if (d <= h.alertMeters && d >= 10 && d < nearestDist) {
+      if (applicable(h) && d <= h.alertMeters && d >= 10 && d < nearestDist) {
         nearestDist = d;
         nearestHazard = h;
       }
     }
 
     if (nearestHazard) {
-      const site=hazards.filter(h=>h===nearestHazard || (Number.isFinite(h.lat) && h.lat===nearestHazard.lat && h.lon===nearestHazard.lon && ahead(h)>=10 && ahead(h)<=h.alertMeters));
+      const site=hazards.filter(h=>h===nearestHazard || (applicable(h) && Number.isFinite(h.lat) && h.lat===nearestHazard.lat && h.lon===nearestHazard.lon && ahead(h)>=10 && ahead(h)<=h.alertMeters));
       if (strip) {
         strip.hidden = false;
         strip.className = 'nav-alert-strip' + (nearestHazard.type === 'speed_camera' || nearestHazard.type === 'level_crossing' ? ' danger' : '');

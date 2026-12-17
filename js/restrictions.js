@@ -1,3 +1,6 @@
+import {profile,measures} from './profile.js?v=950';
+import {active,validatePin,vietnamese,headings} from './schedule.js?v=950';
+import {loadCustomHazards} from './storage.js';
 // GeoJSON order [longitude, latitude]. Require a directed match, not a radius around a sign.
 const cell=([x,y])=>Math.floor(x*1000)*100000+Math.floor(y*1000);
 const dist=(a,b)=>Math.hypot((a[0]-b[0])*105000,(a[1]-b[1])*111000);
@@ -50,16 +53,55 @@ function follows(line,i,delta,target){
   }
   return false;
 }
-export function conflict(line,vehicle,index){
+const bearing=(a,b)=>Math.atan2((b[0]-a[0])*Math.cos(a[1]*Math.PI/180),b[1]-a[1])*180/Math.PI;
+const delta=(a,b)=>((a-b+540)%360)-180;
+function pinHit(line,i,h,rule){
+  const a=line[i-1],v=line[i],pt=[h.lon,h.lat];
+  if(rule.turns==='any'){
+    const dx=v[0]-a[0],dy=v[1]-a[1],len=dx*dx+dy*dy;
+    if(!len)return false;
+    const t=((pt[0]-a[0])*dx+(pt[1]-a[1])*dy)/len;
+    return t>=0&&t<=1&&dist(pt,[a[0]+dx*t,a[1]+dy*t])<=5&&Math.abs(delta(bearing(a,v),45*rule.heading))<=25?t:false;
+  }
+  if(!line[i+1]||dist(v,pt)>6)return false;
+  let l=i-1,r=i+1;
+  while(l>0&&dist(line[l],v)<9)l--;
+  while(r<line.length-1&&dist(line[r],v)<9)r++;
+  if(dist(line[l],v)<4||dist(line[r],v)<4)return false;
+  const incoming=bearing(line[l],v);
+  if(Math.abs(delta(incoming,45*rule.heading))>25)return false;
+  const turn=delta(bearing(v,line[r]),incoming);
+  const kind=Math.abs(turn)>155?'back':Math.abs(turn)<22?'straight':Math.abs(turn)<45?null:turn>0?'right':'left';
+  return rule.turns.split(' ').includes(kind)?1:false;
+}
+export function conflict(line,vehicle,index,depart=Date.now(),minutes=0,pins=[],info=profile(vehicle)){
   const mode=vehicle==='scooter'?2:1;
+  const local=pins.map(h=>[h,validatePin(h)]).filter(([,rule])=>rule&&(rule.mask&mode));
+  const progress=new Float64Array(line.length);
+  for(let i=1;i<line.length;i++)progress[i]=progress[i-1]+dist(line[i-1],line[i]);
+  const msPerMeter=(Number(minutes)||0)*60000/(progress.at(-1)||1);
   for(let i=1;i<line.length;i++){
+    const arrival=depart+progress[i]*msPerMeter;
+    for(const [h,rule] of local){
+      if(rule.field&&!(info[rule.field]>rule.limit))continue;
+      const ratio=pinHit(line,i,h,rule);
+      if(ratio!==false&&active(rule.spec,arrival-(1-ratio)*(progress[i]-progress[i-1])*msPerMeter))return {kind:rule.code,id:h.id,field:rule.field,limit:rule.limit};
+    }
+    if(!index)continue;
     const key=cell(line[i]);
     for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++){
       const pool=index.grid.get(key+x*100000+y);
       if(!pool)continue;
       for(const rule of pool){
-        const [mask,kind,id,a,v,b]=rule;
+        const [mask,kind,id,a,v,b,spec,field,limit]=rule;
+        if(kind==='limit'||kind==='point'){
+          if(!(Number(info[field])>limit)||dist(line[i],v)>1.7)continue;
+          if(kind==='limit'&&!follows(line,i,-1,a))continue;
+          if(active(spec,kind==='limit'?depart+progress[i-1]*msPerMeter:arrival))return {kind,id,field,limit};
+          continue;
+        }
         if(!(mode&mask)||dist(line[i],v)>1.7||!follows(line,i,-1,a))continue;
+        if(spec&&!active(spec,kind==='access'?depart+progress[i-1]*msPerMeter:arrival))continue;
         if(kind==='access')return {kind,id};
         if(!line[i+1])continue;
         if(kind.startsWith('only_')){
@@ -75,11 +117,15 @@ export function conflict(line,vehicle,index){
   return null;
 }
 export function checkedChoices(choices,vehicle,index){
-  if(!index)return choices.map(c=>({...c,ruleStatus:'Chưa tải được dữ liệu hạn chế đường'}));
-  const ok=choices.filter(c=>!conflict(c.geometry.coordinates,vehicle,index));
-  if(!ok.length)throw Error('Các tuyến trả về đều trùng đoạn cấm hoặc hướng đi bị hạn chế theo OSM. Thử chọn điểm trung gian khác.');
+  const depart=Date.now(),pins=loadCustomHazards().filter(h=>h.rule);
+  const info=profile(vehicle);
+  const reasons=choices.map(c=>conflict(c.geometry.coordinates,vehicle,index,depart,c.durationMin,pins,info));
+  const ok=choices.filter((c,i)=>!reasons[i]);
+  const size=reasons.find(r=>r?.field);
+  if(!ok.length&&size)throw Error('Không có tuyến phù hợp. Có tuyến vượt giới hạn '+measures[size.field]+' '+size.limit+'.');
+  if(!ok.length)throw Error('Các tuyến trả về đều trùng đoạn cấm hoặc hướng đi bị hạn chế theo OSM hoặc ghim cá nhân. Thử chọn điểm trung gian khác.');
   const removed=choices.length-ok.length;
-  return ok.map(c=>({...c,ruleStatus:removed?'Đã loại '+removed+' tuyến vướng hạn chế OSM':'Đã đối chiếu hạn chế OSM · dữ liệu có thể thiếu'}));
+  return ok.map(c=>({...c,ruleStatus:(removed?'Đã loại '+removed+' tuyến · ':'')+(index?'Giờ đến ước tính · '+Object.keys(info).length+'/5 thông số xe · OSM có thể thiếu':'Chưa tải được hạn chế OSM')}));
 }
 
 const turnNames={
@@ -88,11 +134,11 @@ const turnNames={
   only_left_turn:'Chỉ rẽ trái',only_right_turn:'Chỉ rẽ phải',only_straight_on:'Chỉ đi thẳng'
 };
 export function turnMarkers(rows){
-  return rows.map(([mask,kind,id,[x,y],[lon,lat]])=>{
+  return rows.map(([mask,kind,id,[x,y],[lon,lat],,spec])=>{
     const angle=Math.atan2((lon-x)*Math.cos(lat*Math.PI/180),lat-y)*4/Math.PI;
-    const heading=['Bắc','Đông Bắc','Đông','Đông Nam','Nam','Tây Nam','Tây','Tây Bắc'][(Math.round(angle)+8)%8];
+    const heading=headings[(Math.round(angle)+8)%8];
     const vehicle=['','ô tô','xe máy','ô tô và xe máy'][mask];
     return {id:'junction-'+id+'-'+mask,lat,lon,mask,type:'restriction',icon:'↱',
-      label:'Nút giao OSM · '+turnNames[kind]+' · '+vehicle+' đi về hướng '+heading,alertMeters:0};
+      label:'Nút giao OSM · '+turnNames[kind]+' · '+vehicle+' đi về hướng '+heading+(spec?' · '+vietnamese(spec)+' (giờ VN)':''),spec,alertMeters:0};
   });
 }
