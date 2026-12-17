@@ -1,4 +1,5 @@
-import {signs} from './sign-data.js?v=950';
+import {frames} from './sign-frames.js?v=980';
+import {signs} from './sign-data.js?v=980';
 // Metadata for user pins and explicitly tagged OSM features.
 const groups=[
  ['Camera','traffic_camera','📷',250,['Camera giao thông','Camera giám sát xử phạt','Camera vượt đèn đỏ','Camera nhận diện biển số','Camera giám sát làn đường','Camera tốc độ trung bình']],
@@ -50,14 +51,33 @@ export function signInfo(raw){
   const key=numeric?['','P','W','R','I'][numeric[1]]+'.'+code:code;
   return lookup.get(key.toLowerCase()) || byName.get(codes.get(code));
 }
-const single=new Set(book.filter(h=>book.filter(b=>b.file===h.file).length===1).map(h=>h.code));
+const legacy=new Map([...codes].filter(([key])=>lookup.has(key.toLowerCase())).map(([key,name])=>[name,key]));
+for(const [name,code] of Object.entries({
+ 'Dừng lại':'R.122','Biển dừng lại':'R.122','Biển nhường đường':'W.208','Trường học':'W.225','Đường trơn':'W.222a',
+ 'Đường hẹp':'W.203a','Đi bên phải':'R.302a','Đi thẳng hoặc rẽ phải':'R.301f','Đi thẳng hoặc rẽ trái':'R.301g',
+ 'Phân làn':'R.411','Đường cao tốc':'I.437','Hết đường cao tốc':'IE.453c','Tốc độ tối thiểu':'R.306',
+ 'Hạn chế theo khung giờ':'S.508a','Đường một chiều':'I.407a','Gờ giảm tốc':'W.221b','Dốc nguy hiểm':'W.219'
+}))legacy.set(name,code);
+export function plate(item){
+  const box=frames[item.code];
+  const url='/icons/signs/'+item.file;
+  if(!box)return '<img class="vn-sign plate" loading="lazy" alt="" src="'+url+'">';
+  const [W,H,x,y,w,h]=box;
+  return '<svg class="vn-sign plate" aria-hidden="true" viewBox="0 0 '+w+' '+h+'"><svg width="'+w+'" height="'+h+'" overflow="hidden"><image href="'+url+'" x="-'+x+'" y="-'+y+'" width="'+W+'" height="'+H+'"/></svg></svg>';
+}
 function signGraphic(h){
-  const item=byLabel.get(h.label);
+  const item=byLabel.get(h.label)||lookup.get(legacy.get(h.label)?.toLowerCase());
   if(!item)return '';
-  // Keep example limits, dimensions, lane assignments and grouped plates off the live map.
-  if(single.has(item.code) && /^(P\.10|P\.11[0-4]|P\.12[568]|P\.13[026-9]|P\.140|W\.2(?!19|20|38)|R\.(122|303|304|305|309)|I\.4(25|26|27|29|30|31|32|34|35|36|37|39|46))/.test(item.code))
-    return '<img class="vn-sign" alt="" src="./icons/signs/'+item.file+'">';
-  return '<span class="sign-code sc-'+item.type+'">'+item.code+'</span>';
+  const code=item.code;
+  // Never promote example values in the standard to live limits.
+  if(/^P\.(11[5-9]|12[01]|127)$/.test(code)){
+    const n=h.rule?.limit;
+    const value=Number.isFinite(n)&&n>0&&n<1000?String(n).replace('.',','):'?';
+    const unit=code==='P.127'?'':code==='P.115'||code==='P.116'?' t':' m';
+    return '<svg class="vn-sign" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="white" stroke="#da071f" stroke-width="11"/><text x="50" y="61" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="32" fill="#111" textLength="60" lengthAdjust="spacingAndGlyphs">'+value+unit+'</text></svg>';
+  }
+  const sample=/^(IE\.|DP\.12|DP\.134|P\.(106b|127)|R\.(30[67]|E,|41)|W\.(219|220|239b)|I\.(41[4579]|422|44[01349])|S\.)/.test(code);
+  return sample?'<span class="plate-sample">'+plate(item)+'</span>':plate(item);
 }
 export function pinSelector(){
   const select=document.createElement('select');
@@ -77,11 +97,15 @@ export function pinSelector(){
 }
 
 export function signSvg(h){
-  if(h.approximate && Number.isInteger(h.speedLimit))return '<span class="sign-code">OSM '+h.speedLimit+'</span>';
+  if(h.type==='maxspeed'){
+    const n=h.speedLimit;
+    if(!Number.isInteger(n)||n<1||n>140)return '';
+    const size=n>=100?39:54;
+    const svg='<svg class="vn-sign speed-face" aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#fff"/><circle cx="50" cy="50" r="42" fill="none" stroke="#df001c" stroke-width="11"/><text x="50" y="'+(n>=100?64:69)+'" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="'+size+'" textLength="'+(n>=100?62:n<10?30:58)+'" lengthAdjust="spacingAndGlyphs" fill="#10151c">'+n+'</text></svg>';
+    return h.approximate?'<span class="osm-face">'+svg+'</span>':svg;
+  }
   let face='';
-  if(h.type==='maxspeed' && Number.isInteger(h.speedLimit) && h.speedLimit>0 && h.speedLimit<=140)
-    face='<text x="50" y="69" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="'+(h.speedLimit>=100?40:54)+'" fill="#10151c">'+h.speedLimit+'</text>';
-  else if(h.type==='ban' && (h.label==='Cấm dừng và đỗ xe'||h.label==='P.130 · Cấm dừng và đỗ xe'))
+  if(h.type==='ban' && (h.label==='Cấm dừng và đỗ xe'||h.label==='P.130 · Cấm dừng và đỗ xe'))
     face='<circle cx="50" cy="50" r="42" fill="#062797"/><path d="M20 20L80 80M20 80L80 20" stroke="#e50021" stroke-width="9"/>';
   else if(h.type==='ban' && (h.label==='Cấm sử dụng còi'||h.label==='P.128 · Cấm sử dụng còi'))
     face='<path fill="#111" d="M17 29Q30 43 45 43V52Q30 52 17 65Z"/><path d="M40 45H75C85 45 85 56 75 56H41C33 56 33 65 41 65H62Q72 65 72 56M40 51H84" stroke="#111" fill="none" stroke-width="4"/><path d="M20 20L80 80" stroke="#e50021" stroke-width="8"/>';

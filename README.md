@@ -1,4 +1,10 @@
-# YNMap V9.5
+# YNMap V9.8
+
+Khi bắt đầu dẫn đường hoặc chạy thử, lớp biển báo được bật lại và cập nhật theo khung nhìn. Nút 🚦 bật hoặc ẩn điểm trên bản đồ. Điểm xung quanh chỉ hiện khi chọn hiển thị cả khu vực và zoom từ 14. Cảnh báo bằng giọng nói vẫn lọc theo tuyến.
+
+Mỗi mã trong danh mục có khung hình riêng. Chọn hình để xem lớn. Trên bản đồ, nhãn Mẫu đánh dấu hình có thông số hoặc bố trí minh họa. Biển giới hạn chưa có trị số sẽ hiện dấu hỏi. Không suy ra quy tắc từ hình minh họa.
+
+Biển tốc độ dạng SVG trên bản đồ, danh sách, cảnh báo sắp tới và thanh dẫn đường. Nhãn OSM dưới ghim chỉ dữ liệu đoạn đường. Khung xanh dành cho ngưỡng cá nhân.
 
 Trong Thông số xe, nhập ngưỡng nhắc tốc độ cho từng phương tiện khi đường thiếu dữ liệu. Để trống để tắt. Khung xanh Tự đặt là ngưỡng cá nhân, không phải giới hạn pháp lý. Dấu hỏi nghĩa là chưa có mức phù hợp. Khi các làn khác nhau, ứng dụng hiển thị khoảng giá trị để nhắc kiểm tra biển đúng làn. Không lấy mức cao nhất làm giới hạn chung. Khung giờ đơn giản tính theo giờ Việt Nam.
 
@@ -45,7 +51,7 @@ Workflow .github/workflows/roads.yml chạy lúc 03 giờ 30 Việt Nam trên nh
 
 Nhấn ⛔ trên bản đồ để tra cứu bằng mã hoặc tên không dấu, lọc nhóm và xem hình lớn. Để ghim, nhấn giữ hoặc nhấp chuột phải tại vị trí đã xác minh rồi chọn “Tra cứu và ghim biển báo”. Biển cá nhân lưu trên trình duyệt. Với P.127, chọn trị số thực tế. Các con số trên hình mẫu không phải dữ liệu của tuyến.
 
-Danh mục trong js/sign-data.js có 392 mục gồm 64 biển cấm và hết cấm, 83 cảnh báo, 72 hiệu lệnh, 93 chỉ dẫn thông thường, 48 chỉ dẫn trên cao tốc, 32 biển phụ. Đây là cách đếm của ứng dụng. Tách hậu tố có mẫu riêng, kể cả DP.127a–c, R.415a–b, I.428a–c, IE.453c và bổ sung I.437 theo phụ lục. Không tính riêng từng trị số, tên địa phương, tổ hợp biến đổi hoặc cách viết khác của cùng mã. Dùng R.412i–p cho nhóm kết thúc làn, nhận cả R.413i–p khi nhập. Một số mẫu chung một hình. Mã thay cho hình trên bản đồ khi hình ghép hoặc chứa thông số minh họa.
+Danh mục trong js/sign-data.js có 392 mục gồm 64 biển cấm và hết cấm, 83 cảnh báo, 72 hiệu lệnh, 93 chỉ dẫn thông thường, 48 chỉ dẫn trên cao tốc, 32 biển phụ. Đây là cách đếm của ứng dụng. Tách hậu tố có mẫu riêng, kể cả DP.127a–c, R.415a–b, I.428a–c, IE.453c và bổ sung I.437 theo phụ lục. Không tính riêng từng trị số, tên địa phương, tổ hợp biến đổi hoặc cách viết khác của cùng mã. Dùng R.412i–p cho nhóm kết thúc làn, nhận cả R.413i–p khi nhập. Các hình ghép được hiển thị theo vùng tương ứng với từng mã.
 
 Nguồn mã, hình và bản vẽ kỹ thuật trong icons/signs là [QCVN 41:2024/BGTVT](https://cdn.thuvienphapluat.vn/uploads/DOC2HTM/TC_921296.htm) kèm Thông tư 51/2024/TT-BGTVT. Tên tệp giữ số hình của bản HTML. Tên biển trong ứng dụng có thể được viết gọn. Tra cứu theo nhóm tại các điều 22, 28, 32, 36, 41 và phần cao tốc, đối chiếu phụ lục B–F, M, P.
 

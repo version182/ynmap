@@ -1,6 +1,7 @@
-import {reminder} from './profile.js?v=950';
-import {currentSpeedLimit,speedDisplay} from './speed.js?v=950';
-import {active as ruleActive} from './schedule.js?v=950';
+import {signSvg} from './road-types.js?v=980';
+import {reminder} from './profile.js?v=980';
+import {currentSpeedLimit,speedDisplay} from './speed.js?v=980';
+import {active as ruleActive} from './schedule.js?v=980';
 import { distanceKm, lineLengthKm, pointAlongLine } from './geo.js';
 import { buildLaneStripElement } from './guidance.js';
 
@@ -838,7 +839,12 @@ export class NavigationController {
       const view=speedDisplay(currentSpeedLimit(trip,progress),reminder(trip.vehicle));
       limitEl.hidden=false;
       limitEl.dataset.source=view.source;
-      limitEl.textContent=view.text;
+      const faceKey=view.source+view.text;
+      if(limitEl.dataset.face!==faceKey){
+        limitEl.dataset.face=faceKey;
+        if(view.source==='OSM')limitEl.innerHTML=signSvg({type:'maxspeed',speedLimit:view.threshold});
+        else limitEl.textContent=view.text;
+      }
       limitEl.title=view.title;
       limitEl.setAttribute('aria-label',view.title);
       const speeding=!!view.threshold&&this.speedKmh>view.threshold;
@@ -894,7 +900,9 @@ export class NavigationController {
       if (strip) {
         strip.hidden = false;
         strip.className = 'nav-alert-strip' + (nearestHazard.type === 'speed_camera' || nearestHazard.type === 'level_crossing' ? ' danger' : '');
-        strip.textContent = `${nearestHazard.icon} ${site.map(h=>h.label).join(' · ')} · còn ${formatNavDistance(nearestDist)}`;
+        const badge=site.map(signSvg).filter(Boolean).slice(0,3).join('');
+        strip.textContent = `${badge?'':nearestHazard.icon} ${site.map(h=>h.label).join(' · ')} · còn ${formatNavDistance(nearestDist)}`;
+        if(badge&&strip.insertAdjacentHTML)strip.insertAdjacentHTML('afterbegin',badge);
       }
       const fresh=site.filter(h=>!this.spokenHazards.has(h.id));
       if (fresh.length) {

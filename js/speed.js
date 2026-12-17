@@ -1,4 +1,4 @@
-import {active} from './schedule.js?v=950';
+import {active} from './schedule.js?v=980';
 // OSM attributes belong to a directed road geometry, not a circle around the sign.
 const cell=([x,y])=>Math.floor(x*1000)*100000+Math.floor(y*1000);
 export function speedIndex(rows){

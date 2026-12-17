@@ -1,22 +1,22 @@
-import {openProfile} from './profile.js?v=950';
-import {nationalRules,checkedChoices} from './restrictions.js?v=950';
-import {configurePin,headings,vietnamese,active} from './schedule.js?v=950';
-import {openSignBook} from './sign-book.js?v=950';
-import {installImagery} from './imagery.js?v=950';
-import {inView,describe,ringTurns,groupSignals} from './nearby.js?v=950';
-import {catalog,pinSelector,signSvg} from './road-types.js?v=950';
-import {driveTime,uniqueRoutes,alternatives,renderChoices} from './routes.js?v=950';
+import {openProfile} from './profile.js?v=980';
+import {nationalRules,checkedChoices} from './restrictions.js?v=980';
+import {configurePin,headings,vietnamese,active} from './schedule.js?v=980';
+import {openSignBook} from './sign-book.js?v=980';
+import {installImagery} from './imagery.js?v=980';
+import {navPoints,inView,describe,ringTurns,groupSignals} from './nearby.js?v=980';
+import {catalog,pinSelector,signSvg} from './road-types.js?v=980';
+import {driveTime,uniqueRoutes,alternatives,renderChoices} from './routes.js?v=980';
 import { alongRoute, numbered } from './corridor.js';
-import { getSnapshot } from './stations.js?v=950';
-import { routePainter } from './guidance.js?v=950';
-import { NavigationController } from './navigation.js?v=950';
-import { parseDirectLocationInput } from './places.js?v=950';
+import { getSnapshot } from './stations.js?v=980';
+import { routePainter } from './guidance.js?v=980';
+import { NavigationController } from './navigation.js?v=980';
+import { parseDirectLocationInput } from './places.js?v=980';
 import {
   roadSnapshot, fetchRouteHazards,
   filterHazardsAlongRoute,
   buildShareRouteUrl,
   parseSharedRouteParams
-} from './hazards.js?v=950';
+} from './hazards.js?v=980';
 import {
   DEFAULT_CENTER,
   VIETNAM_BOUNDS_COORDS,
@@ -26,7 +26,7 @@ import {
   MAP_STYLE_LIGHT,
   MAP_STYLE_DARK,
   FUEL_ICON
-} from './config.js?v=950';
+} from './config.js?v=980';
 import {
   evaluateOpeningHours,
   evaluateArrivalStatus,
@@ -43,7 +43,7 @@ import {
   pickRecommendedNextStop,
   buildBboxQuery,
   buildRouteOverpassQueries
-} from './geo.js?v=950';
+} from './geo.js?v=980';
 import {
   parseOverpassElements,
   isAreaCached,
@@ -56,7 +56,7 @@ import {
   computeStationDetour,
   enrichTopStationsWithDetour,
   searchPlacesApi
-} from './api.js?v=950';
+} from './api.js?v=980';
 import {
   loadFavorites,
   saveFavorites,
@@ -74,7 +74,7 @@ import {
   deleteCustomHazard,
   exportUserBackup,
   importUserBackup
-} from './storage.js?v=950';
+} from './storage.js?v=980';
 
 const $ = (id) => document.getElementById(id);
 
@@ -1745,7 +1745,7 @@ const navController = new NavigationController({
   },
   onToast: showToast,
   onStop: () => {
-    if (routeMode) fitTrip();
+    if (routeMode){displayPoints();fitTrip()}
   }
 });
 
@@ -1765,10 +1765,12 @@ $('btn-start-nav')?.addEventListener('click', async () => {
   }
   if(!index)showToast('Chưa thể kiểm tra hạn chế đường OSM.');
   navController.start();
+  if(navController.active){showHazards=true;renderHazardMarkers()}
 });
 $('btn-sim-nav')?.addEventListener('click', () => {
   setPickOnMapMode(false);
   navController.startSimulation();
+  if(navController.active){showHazards=true;renderHazardMarkers()}
 });
 
 // ===== PWA SERVICE WORKER & CÀI ĐẶT ỨNG DỤNG =====
@@ -1992,16 +1994,28 @@ let areaVisible=false,includeNearby=true,trafficData=null,turnPins=[];
 function withTurns(raw){
   return [...raw.filter(h=>h.type!=='roundabout'),...turnPins];
 }
+let navPinKey='',navUpdate=0;
 function resetPins(){
+  navPinKey='';
   for(const marker of hazardMarkers)marker.remove();
   hazardMarkers=[];
   $('road-counts').hidden=true;
 }
 function displayPoints(){
-  resetPins();
-  if(routeMode?!showHazards:!areaVisible)return;
   const detailed=map.getZoom()>=16;
-  if(routeMode&&document.body.classList.contains('nav-active')){drawRoadPins(routeHazards.filter(h=>map.getBounds().contains([h.lon,h.lat])));return}
+  if(routeMode?!showHazards:!areaVisible){resetPins();return}
+  if(routeMode&&document.body.classList.contains('nav-active')){
+    const zoom=map.getZoom(),mask=$('vehicle').value==='scooter'?2:1;
+    const points=navPoints(routeHazards,trafficData,map.getBounds(),mask,includeNearby&&zoom>=14)
+      .filter(h=>{const p=map.project([h.lon,h.lat]);return p.x>=-48&&p.x<=innerWidth+48&&p.y>=-48&&p.y<=innerHeight+48});
+    const key=[zoom>=16.5,zoom>=17,mask,...points.map(h=>h.id)].join('|');
+    if(key===navPinKey)return;
+    resetPins();
+    navPinKey=key;
+    drawRoadPins(points);
+    return;
+  }
+  resetPins();
   const nearby=!routeMode||(includeNearby&&detailed&&trafficData);
   const bounds=map.getBounds();
   const {top,left}=exposedMap();
@@ -2023,7 +2037,7 @@ function displayPoints(){
 }
 $('road-scope').onclick=()=>{includeNearby=!includeNearby;displayPoints()};
 async function refreshAreaRoads(){
-  if(routeMode){if(!document.body.classList.contains('nav-active')||!$('road-counts').hidden)displayPoints();return}
+  if(routeMode){displayPoints();return}
   if(!areaVisible)return;
   const data=await roadSnapshot();
   if(routeMode||!areaVisible)return;
@@ -2036,12 +2050,22 @@ async function refreshAreaRoads(){
 }
 $('sign-book').onclick=()=>openSignBook();
 $('area-roads').onclick=()=>{
-  if(routeMode){$('btn-toggle-hazards').click();return}
+  if(routeMode){
+    $('btn-toggle-hazards').click();
+    return;
+  }
   areaVisible=!areaVisible;
   if(areaVisible)refreshAreaRoads();
   else clearRouteHazards();
 };
 map.on('moveend',refreshAreaRoads);
+map.on('move',()=>{
+  if(navUpdate||!routeMode||!showHazards||!document.body.classList.contains('nav-active'))return;
+  navUpdate=setTimeout(()=>{
+    navUpdate=0;
+    if(routeMode&&showHazards&&document.body.classList.contains('nav-active'))displayPoints();
+  },200);
+});
 
 function clearRouteHazards() {
   if (hazardsController) { hazardsController.abort(); hazardsController = null; }
@@ -2055,6 +2079,7 @@ function clearRouteHazards() {
 function renderHazardMarkers() {
   resetPins();
   $('area-roads').setAttribute('aria-pressed',String(showHazards));
+  $('area-roads').title=showHazards?'Ẩn biển báo, camera và đèn':'Hiện biển báo, camera và đèn';
   const list=$('road-list'),head=$('road-head');
   list.replaceChildren();
   head.textContent=describe(routeHazards);
@@ -2153,11 +2178,16 @@ async function loadRouteHazards(lineFeature) {
   $('road-state').textContent='Đang kiểm tra cảnh báo…';
   const ctrl = hazardsController = new AbortController();
   try {
-    const raw = await fetchRouteHazards(lineFeature.geometry.coordinates, ctrl.signal);
-    if (ctrl.signal.aborted || !routeMode) return;
     const snapshot=await roadSnapshot();
     if(ctrl.signal.aborted||!routeMode)return;
     trafficData=snapshot;
+    if(snapshot){
+      turnPins=ringTurns(getActiveTripForNav()?.steps||[],snapshot);
+      routeHazards=filterHazardsAlongRoute([...customHazards,...withTurns(snapshot)],lineFeature,window.turf);
+      renderHazardMarkers();
+    }
+    const raw=await fetchRouteHazards(lineFeature.geometry.coordinates,ctrl.signal);
+    if(ctrl.signal.aborted||!routeMode)return;
     turnPins=ringTurns(getActiveTripForNav()?.steps||[],raw);
     routeHazards = filterHazardsAlongRoute([...customHazards, ...withTurns(raw)], lineFeature, window.turf);
     renderHazardMarkers();

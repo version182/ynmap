@@ -52,3 +52,14 @@ for(const h of book){
   assert.ok(signSvg(pins[0]));
 }
 console.log('392 signs OK');
+import {plate} from '../js/road-types.js';
+const variants=new Set();
+for(const item of book){
+  const html=plate(item);
+  assert.ok(html.includes(item.file));
+  assert.ok(!variants.has(html),item.code);
+  variants.add(html);
+  assert.match(signSvg(item),/<svg|<img/);
+  assert.ok(!signSvg(item).includes('sign-code'));
+}
+console.log('392 distinct sign views OK');

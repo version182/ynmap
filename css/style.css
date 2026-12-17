@@ -1125,7 +1125,7 @@ body.dark-theme .ux-tip-bar { background: #0c4a6e; border-color: #0369a1; color:
 .hazard-badge.stop,.hazard-badge.traffic_camera{background:#b42029}
 #area-roads{font-size:21px}
 #area-roads[aria-pressed=true]{background:#ffdc86;border-color:#d99416}
-body.nav-active #area-roads{display:none}
+body.nav-active #area-roads{display:grid;place-items:center} body.nav-active #area-roads[aria-pressed="false"]{filter:grayscale(1)}
 .map-control[hidden]{display:none}
 #trip-options:not([hidden]){display:flex;gap:7px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding:6px 0}
 #trip-options button{scroll-snap-align:start;flex:0 0 148px;min-width:0;padding:7px 8px;background:white;border:1px solid #c9d4e3;border-top:4px solid var(--path);border-radius:10px;text-align:left;cursor:pointer;color:#142843}
@@ -1207,3 +1207,23 @@ body.nav-active #road-counts,body.pick-map-mode #road-counts,body:has(.detail-ca
 .nav-speed-limit[data-source="Tự đặt"]{border-color:#2563eb;color:#1e40af;background:#eff6ff}
 .nav-speed-limit[data-source="Theo làn"]{font-size:11px;flex-basis:58px;border-color:#e7ad28}
 .nav-speed-limit[data-source="Tự đặt"].speeding{color:white;background:#a64a00;border-color:#ffcb70}
+.osm-face{display:inline-grid;position:relative;vertical-align:middle;place-items:center}
+.road-post .osm-face::after{content:'OSM';position:absolute;top:95%;font:700 8px/1.2 system-ui;color:white;background:#334155;padding:1px 3px;border-radius:4px}
+.road-post .speed-face{height:36px;width:36px}
+.road-post .road-close .speed-face{height:42px;width:42px}
+.nav-speed-limit[data-source="OSM"]{background:white;border:0;flex-basis:50px;width:50px;height:50px}
+.nav-speed-limit .speed-face{width:100%;height:100%;display:block}
+.nav-speed-limit[data-source="OSM"]::after{content:none}
+.nav-speed-limit[data-source="OSM"].speeding{animation:none;box-shadow:0 0 0 3px #fff,0 0 0 6px #ef233c}
+.nav-alert-strip .speed-face{vertical-align:middle;margin-right:5px;width:34px;height:34px;flex:none}
+@media(max-width:390px){.nav-bottom.show{gap:8px;padding:14px 10px}.nav-bottom .nav-btn-stop{padding:9px 8px}}
+.sb-image .plate,.sb-big .plate{display:block;width:100%;height:96px;object-fit:contain}
+.sb-big .plate{height:64dvh}
+.plate-sample{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;flex:none}
+.plate-sample::after{content:'Mẫu';background:#263c57;color:white;padding:1px 4px;font:700 9px/1.2 system-ui;border-radius:4px}
+.road-post .plate{width:38px;height:38px;object-fit:contain}
+.road-post .road-close .plate{width:46px;height:46px}
+.nav-alert-strip .vn-sign,#road-list .vn-sign{flex:none;object-fit:contain;width:34px;height:34px;vertical-align:middle}
+.nav-alert-strip .vn-sign{width:38px;height:38px}
+#road-list .vn-sign{margin-right:6px}
+@media(max-width:540px){.sign-book .sb-search{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}.sign-book .sb-search select,.sign-book .sb-search input{width:100%;max-width:none;font-size:16px}}

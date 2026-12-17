@@ -54,3 +54,32 @@ export function groupSignals(points, zoom = 0){
   }
   return [...rest,...kept];
 }
+
+// Cache the national snapshot by cell. Moving the camera only visits nearby cells.
+const grids=new WeakMap();
+export function navPoints(route,source,bounds,mask,nearby){
+  const seen=new Map();
+  function add(h){
+    if(!bounds.contains([h.lon,h.lat])||(h.type==='restriction'&&!(h.mask&mask)))return;
+    const key=h.type+'|'+h.lat+'|'+h.lon+'|'+h.label;
+    if(!seen.has(key))seen.set(key,h);
+  }
+  route.forEach(add);
+  if(nearby&&source){
+    let grid=grids.get(source);
+    const cell=n=>Math.floor(n*100);
+    if(!grid){
+      grid=new Map();
+      for(const h of source){
+        const key=cell(h.lon)*10000+cell(h.lat);
+        if(!grid.has(key))grid.set(key,[]);
+        grid.get(key).push(h);
+      }
+      grids.set(source,grid);
+    }
+    const e=cell(bounds.getEast()),n=cell(bounds.getNorth());
+    for(let i=cell(bounds.getWest());i<=e;i++)for(let j=cell(bounds.getSouth());j<=n;j++)
+      grid.get(i*10000+j)?.forEach(add);
+  }
+  return [...seen.values()];
+}

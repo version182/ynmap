@@ -1,6 +1,6 @@
-import {dimensionMarkers} from './profile.js?v=950';
-import {turnMarkers} from './restrictions.js?v=950';
-import {signInfo} from './road-types.js?v=950';
+import {dimensionMarkers} from './profile.js?v=980';
+import {turnMarkers} from './restrictions.js?v=980';
+import {signInfo} from './road-types.js?v=980';
 import { alongRoute } from './corridor.js';
 
 export const HAZARDS_PROXY_URL = '/api/hazards';

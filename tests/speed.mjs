@@ -48,3 +48,9 @@ assert.equal(speedDisplay(60,40).threshold,60);
 assert.equal(speedDisplay(null,40).source,'Tự đặt');
 assert.equal(speedDisplay(null,null).threshold,undefined);
 assert.equal(speedDisplay('loading',40).threshold,undefined);
+const {signSvg}=await import('../js/road-types.js');
+for(const speedLimit of [5,40,60,100,120,140]){
+ const markup=signSvg({type:'maxspeed',speedLimit,approximate:true});
+ assert.ok(markup.includes('speed-face')&&markup.includes('>'+speedLimit+'</text>'));
+ assert.ok(!markup.includes('OSM '+speedLimit));
+}
