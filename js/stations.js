@@ -19,6 +19,6 @@ export async function localStations(query,signal){
   signal?.throwIfAborted();
   if(!snapshot) return null;
   const label=globalThis.document?.getElementById('snapshot-date');
-  if(label) label.textContent=' · V3 · '+snapshot.stations.length+' trạm toàn quốc · '+new Date(snapshot.date).toLocaleDateString('vi-VN');
+  if(label) label.textContent=' · V3.1 · '+snapshot.stations.length+' trạm toàn quốc · '+new Date(snapshot.date).toLocaleDateString('vi-VN');
   return snapshot.stations.filter(({lat,lon})=>boxes.some(([s,w,n,e])=>lat>=s&&lat<=n&&lon>=w&&lon<=e));
 }

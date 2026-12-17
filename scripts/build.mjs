@@ -11,7 +11,7 @@ function save(elements,source){
   writeFileSync(output+'/stations-vn.json',payload);
   const file=output+'/js/stations.js';
   writeFileSync(file,readFileSync('js/stations.js','utf8').replace('const embedded = null;',()=> 'const embedded = '+payload+';'));
-  console.log('YNMAP V3');
+  console.log('YNMAP V3.1');
   console.log('Trạm xăng:',stations.length,source);
 }
 async function build(){
@@ -25,6 +25,28 @@ async function build(){
       return save(data.elements,host);
     }catch(e){console.warn(host,e.message)}
   }
-  save(await extract('https://download.geofabrik.de/asia/vietnam-latest-free.shp.zip'),'Geofabrik');
+  await loadGeofabrik();
 }
 await build();
+
+async function loadGeofabrik(){
+  const root='https://download.geofabrik.de/asia/vietnam/';
+  const latest=root+'vietnam-latest-free.shp.zip';
+  try {
+    return save(await extract(latest),'Geofabrik');
+  } catch(error) {
+    console.warn(latest,error.message);
+  }
+  const listing=await fetch(root,{signal:AbortSignal.timeout(15000)});
+  if(!listing.ok) throw Error('Geofabrik index HTTP '+listing.status);
+  const names=[...new Set((await listing.text()).match(/vietnam-\d{6}-free\.shp\.zip/g)||[])].sort().reverse();
+  for(const name of names.slice(0,2)){
+    try{
+      console.log('Geofabrik',name);
+      return save(await extract(root+name),'Geofabrik '+name);
+    } catch(error) {
+      console.warn(name,error.message);
+    }
+  }
+  throw Error('Không tải được dữ liệu Việt Nam từ Overpass và Geofabrik');
+}

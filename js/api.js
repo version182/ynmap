@@ -1,4 +1,4 @@
-import {localStations} from './stations.js?v=3';
+import {localStations} from './stations.js?v=31';
 import {
   OVERPASS_PROXY_URL,
   OSRM_PROXY_URL,
