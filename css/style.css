@@ -470,3 +470,55 @@ body.nav-active .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
   .panel.mobile-collapsed .panel-head { border-radius: 16px 16px 0 0; }
   .panel.mobile-collapsed .panel-toggle { border-radius: 0 0 16px 16px; }
 }
+
+/* ===== CHỌN ĐIỂM ĐẾN TRỰC TIẾP TRÊN BẢN ĐỒ (V5.0) ===== */
+.vehicle-tools { display: flex; align-items: center; gap: 6px; }
+.pick-map-btn {
+  border: 1px solid #cbdefb; border-radius: 9px; background: #fff; color: #1749ab;
+  font-size: 11px; font-weight: 700; padding: 5px 8px; cursor: pointer; white-space: nowrap;
+  transition: .16s ease;
+}
+.pick-map-btn:hover { background: #eff6ff; border-color: #93b4ff; }
+.pick-map-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; box-shadow: 0 3px 10px rgba(37, 99, 235, .28); }
+
+body.pick-map-mode #map { cursor: crosshair !important; }
+.pick-map-bar {
+  position: fixed; z-index: 960; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 16px); opacity: 0; pointer-events: none; transition: .2s ease;
+  display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px);
+  padding: 10px 12px 10px 14px; border-radius: 14px;
+  background: rgba(23, 32, 51, .95); color: #fff; font-size: 12px; font-weight: 650;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, .28);
+}
+.pick-map-bar.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+.pick-map-bar button {
+  border: 0; border-radius: 8px; background: rgba(255, 255, 255, .16); color: #fff;
+  padding: 5px 10px; font-size: 11px; font-weight: 750; cursor: pointer; white-space: nowrap;
+}
+.pick-map-bar button:hover { background: rgba(255, 255, 255, .28); }
+
+.map-pick-popup { text-align: center; min-width: 170px; }
+.map-pick-popup small { display: block; color: #667085; font-size: 10px; margin-bottom: 7px; }
+.map-pick-popup-btn {
+  width: 100%; border: 0; border-radius: 9px; background: #2563eb; color: #fff;
+  padding: 7px 10px; font-size: 12px; font-weight: 750; cursor: pointer;
+}
+.map-pick-popup-btn:hover { background: #1d4ed8; }
+
+@media (max-width: 700px) {
+  .pick-map-btn { font-size: 10px; padding: 3px 7px; border-radius: 8px; }
+}
+
+/* ===== GOM NHÓM TRẠM GỌN GÀNG & TUYẾN ĐƯỜNG TỚI CÂY XĂNG (V5.1) ===== */
+.station-cluster-pin { pointer-events: auto; }
+.station-cluster {
+  width: 34px; height: 34px; display: grid; place-items: center;
+  border-radius: 50%; border: 2.5px solid #fff;
+  background: linear-gradient(145deg, #0f766e, #0d9488);
+  color: #fff; font: 800 11px/1 system-ui;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, .32);
+  cursor: pointer; transition: transform .15s ease;
+}
+.station-cluster:hover { transform: scale(1.12); background: #0f3d91; }
+.detail-action.nav-station-btn { color: #fff; background: #059669; }
+.detail-action.nav-station-btn:hover { background: #047857; }

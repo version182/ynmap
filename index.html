@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="./css/style.css?v=49" />
+  <link rel="stylesheet" href="./css/style.css?v=51" />
 </head>
 <body>
   <div id="map" aria-label="Bản đồ cây xăng"></div>
@@ -72,7 +72,7 @@
         </div>
       </div>
 
-      <div class="vehicle-row"><label class="search-label" for="search-input">TÌM ĐIỂM ĐẾN</label><select id="vehicle" aria-label="Phương tiện"><option value="scooter" selected>Xe máy</option><option value="car">Ô tô</option></select></div>
+      <div class="vehicle-row"><label class="search-label" for="search-input">TÌM ĐIỂM ĐẾN</label><div class="vehicle-tools"><button id="btn-pick-map" class="pick-map-btn" type="button" title="Chạm vào bản đồ để chọn điểm đến">📍 Chọn trên bản đồ</button><select id="vehicle" aria-label="Phương tiện"><option value="scooter" selected>Xe máy</option><option value="car">Ô tô</option></select></div></div>
       <div class="search-anchor">
       <div class="search-wrap">
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
@@ -133,7 +133,7 @@
     </div>
 
     <div class="panel-foot">
-      Dữ liệu bản đồ: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://download.geofabrik.de/asia/vietnam/" target="_blank" rel="noopener">Geofabrik</a><span id="snapshot-date"> · V4.9</span>. Xem nguồn và giờ bán trong chi tiết trạm.
+      Dữ liệu bản đồ: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <a href="https://download.geofabrik.de/asia/vietnam/" target="_blank" rel="noopener">Geofabrik</a><span id="snapshot-date"> · V5.1</span>. Xem nguồn và giờ bán trong chi tiết trạm.
     </div>
   </aside>
 
@@ -152,6 +152,7 @@
     <p id="detail-distance" class="detail-distance"></p>
     <div class="detail-actions">
       <button id="btn-zoom-station" class="detail-action secondary" type="button">◎ Vị trí</button>
+      <button id="btn-route-station" class="detail-action nav-station-btn" type="button">▶ Dẫn tới trạm</button>
       <button id="btn-toggle-stop" class="detail-action stop-btn" type="button" style="display:none">+ Ghé trạm</button>
       <button id="btn-toggle-fav" class="detail-action fav-btn" type="button">♡ Lưu</button>
       <a id="btn-nav-gmaps" class="detail-action primary" href="#" target="_blank" rel="noopener noreferrer">↗ Dẫn đường</a>
@@ -171,11 +172,16 @@
     <button id="btn-zoom-out" class="map-control" type="button" title="Thu nhỏ" aria-label="Thu nhỏ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
   </div>
 
+  <div id="pick-map-bar" class="pick-map-bar" role="status" aria-live="polite">
+    <span>📍 Chạm vị trí bất kỳ trên bản đồ để làm điểm đến</span>
+    <button id="btn-cancel-pick" type="button">Hủy</button>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate-src.js"></script>
   <script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
-  <script type="module" src="./js/main.js?v=49"></script>
+  <script type="module" src="./js/main.js?v=51"></script>
 </body>
 </html>
