@@ -63,8 +63,8 @@ function parseTimeRanges(value) {
 export function evaluateOpeningHours(raw, now = new Date()) {
   if (!raw || !String(raw).trim()) return { state: 'unknown', text: 'Chưa có dữ liệu giờ mở cửa', is247: false };
   const value = String(raw).trim();
-  if (/^(24\/7|24h|24 hours)\$/i.test(value)) return { state: 'open', text: 'Mở cửa 24/7', is247: true };
-  if (/^(off|closed)\$/i.test(value)) return { state: 'closed', text: value, is247: false };
+  if (/^(24\/7|24h|24 hours)$/i.test(value)) return { state: 'open', text: 'Mở cửa 24/7', is247: true };
+  if (/^(off|closed)$/i.test(value)) return { state: 'closed', text: value, is247: false };
 
   const day = (now.getDay() + 6) % 7;
   const minute = now.getHours() * 60 + now.getMinutes();
@@ -76,7 +76,7 @@ export function evaluateOpeningHours(raw, now = new Date()) {
   let hasRecognizedRule = false;
 
   for (const clause of clauses) {
-    const dayMatch = clause.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?)(?:,(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?)*)\s+(.+)\$/);
+    const dayMatch = clause.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?)(?:,(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?)*)\s+(.+)$/);
     const daySpec = dayMatch ? dayMatch[1] : '';
     const timeSpec = dayMatch ? dayMatch[2] : clause;
     const days = expandDaySpec(daySpec);
@@ -164,7 +164,7 @@ export function formatSignedDuration(minutes) {
   if (absMin < 60) return `${sign}${absMin} phút`;
   const h = Math.floor(absMin / 60);
   const m = absMin % 60;
-  return `${sign}${h}g${m > 0 ? ` \${m}p` : ''}`;
+  return `${sign}${h}g${m > 0 ? ` ${m}p` : ''}`;
 }
 
 export function detectSideOfRoute(line, progressKm, routeLengthKm, station, offsetKm) {
