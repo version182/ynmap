@@ -1,0 +1,111 @@
+import crypto from 'node:crypto';
+import { guardRequest } from './_guard.js';
+import { getCache, setCache } from './_cache.js';
+import { isInVietnam } from './_geo.js';
+
+const OSRM_BASE = 'https://router.project-osrm.org/route/v1/driving';
+const OSRM_TTL_SEC = 900;
+
+function parseAndValidateVietnamCoords(rawCoords) {
+  if (!rawCoords || typeof rawCoords !== 'string') {
+    throw new Error('Missing coords parameter');
+  }
+  const parts = rawCoords.split(';').map(s => s.trim()).filter(Boolean);
+  if (parts.length < 2 || parts.length > 6) {
+    throw new Error('Coords must contain between 2 and 6 points');
+  }
+
+  const rounded = [];
+  for (const pair of parts) {
+    const [lonStr, latStr, extra] = pair.split(',');
+    if (extra !== undefined) throw new Error('Invalid coordinate format');
+    const lon = Number(lonStr);
+    const lat = Number(latStr);
+    if (!Number.isFinite(lon) || !Number.isFinite(lat)) {
+      throw new Error('Coordinates must be valid numbers');
+    }
+    if (!isInVietnam(lat, lon)) {
+      throw new Error('All route coordinates must be within Vietnam bounds');
+    }
+    rounded.push(`${lon.toFixed(4)},${lat.toFixed(4)}`);
+  }
+  return rounded.join(';');
+}
+
+export default async function handler(req, res) {
+  if (await guardRequest(req, res, {
+    methods: ['GET'],
+    limit: 50,
+    windowMs: 60 * 1000,
+    bucket: 'osrm'
+  })) {
+    return;
+  }
+
+  let normalizedCoords;
+  try {
+    normalizedCoords = parseAndValidateVietnamCoords(req.query?.coords);
+  } catch (err) {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(400).json({ error: err.message || 'Invalid coords' });
+  }
+
+  const overview = req.query?.overview === 'full' ? 'full' : 'false';
+  const geometries = req.query?.geometries === 'geojson' ? 'geojson' : 'polyline';
+
+  const hash = crypto
+    .createHash('sha256')
+    .update(`${normalizedCoords}|${overview}|${geometries}`)
+    .digest('hex');
+  const cacheKey = `cache:osrm:v2:${hash}`;
+
+  const cached = await getCache(cacheKey, 180);
+  if (cached) {
+    res.setHeader('X-Cache', cached.source);
+    res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=1800');
+    return res.status(200).json(cached.data);
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+
+  try {
+    const targetUrl = `${OSRM_BASE}/${normalizedCoords}?overview=${overview}&geometries=${geometries}&steps=false`;
+    const upstream = await fetch(targetUrl, {
+      headers: {
+        Accept: 'application/json',
+        'User-Agent': 'VietnamFuelMapProxy/1.0'
+      },
+      signal: controller.signal
+    });
+
+    if (upstream.status === 429 || upstream.status >= 500) {
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(upstream.status === 429 ? 429 : 502).json({
+        error: `OSRM upstream busy (HTTP ${upstream.status})`
+      });
+    }
+    if (!upstream.ok) {
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(502).json({ error: `OSRM upstream error (HTTP ${upstream.status})` });
+    }
+
+    const data = await upstream.json();
+    if (data.code === 'Ok' && Array.isArray(data.routes) && data.routes.length) {
+      await setCache(cacheKey, data, OSRM_TTL_SEC);
+      res.setHeader('X-Cache', 'MISS');
+      res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=1800');
+    } else {
+      res.setHeader('Cache-Control', 'no-store');
+    }
+    return res.status(200).json(data);
+  } catch (err) {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(504).json({
+      error: 'OSRM request failed or timed out',
+      detail: err?.message || 'Unknown error'
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
