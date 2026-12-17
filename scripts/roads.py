@@ -72,6 +72,8 @@ for way in osmium.FileProcessor(sys.argv[1], osmium.osm.WAY).with_filter(osmium.
     speed_node_ids.add(mid_ref)
     maxspeed_ways.append((way.id, mid_ref, hw, ms))
 
+for w in osmium.FileProcessor(sys.argv[1],osmium.osm.WAY).with_filter(osmium.filter.KeyFilter(*keys[:3])):
+    if len(w.nodes):speed_node_ids.add(w.nodes[0].ref)
 speed_coords = {}
 if speed_node_ids:
     for n in osmium.FileProcessor(sys.argv[1], osmium.osm.NODE).with_filter(osmium.filter.IdFilter(list(speed_node_ids))):
@@ -87,6 +89,14 @@ for wid, mid_ref, hw, ms in maxspeed_ways:
     added_speed += 1
 print(added_speed, 'way maxspeed points in Vietnam OSM extract')
 
+# A sign on a way has an approximate location. Keep it distinguishable from surveyed nodes.
+for w in osmium.FileProcessor(sys.argv[1],osmium.osm.WAY).with_filter(osmium.filter.KeyFilter(*keys[:3])):
+    if not w.tags.get('highway') or len(w.nodes)<2:continue
+    ref=w.nodes[0].ref
+    if ref not in speed_coords:
+        continue
+    lat,lon=speed_coords[ref]
+    rows.append(dict(type='way',id='sign-'+str(w.id),lat=lat,lon=lon,tags={k:w.tags[k] for k in keys[:3] if k in w.tags}))
 if len(rows) < max(14000,len(old['elements'])*.90):
     raise ValueError('Incomplete snapshot')
 def camera_count(items):

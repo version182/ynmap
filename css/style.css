@@ -1185,3 +1185,4 @@ body.nav-active #road-counts,body.pick-map-mode #road-counts,body:has(.detail-ca
 .map-pick-popup{max-height:60dvh;overflow:auto}
 .map-pick-popup select{max-width:100%}
 .map-pick-popup-btn+.map-pick-popup-btn{margin-top:6px}
+.hazard-badge.restriction{width:auto;height:auto;white-space:nowrap;border:2px solid #fff;border-radius:7px;padding:4px;color:white;background:#7836aa;font:700 11px/1.2 system-ui}
