@@ -69,13 +69,12 @@ function normalizeAndValidateOverpassQuery(rawQuery) {
 async function fetchFromMirror(endpoint, query, timeoutMs, controller) {
   const timer = setTimeout(() => controller.abort(new Error('Timeout')), timeoutMs);
   try {
-    const res = await fetch(endpoint, {
-      method: 'POST',
+    const res = await fetch(endpoint + '?data=' + encodeURIComponent(query), {
+      method: 'GET',
       headers: {
-        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+        Accept: 'application/json',
         'User-Agent': 'VietnamFuelMapProxy/1.0'
       },
-      body: new URLSearchParams({ data: query }),
       signal: controller.signal
     });
 

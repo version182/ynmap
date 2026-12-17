@@ -1,3 +1,4 @@
+import {localStations} from './stations.js';
 import {
   OVERPASS_PROXY_URL,
   OSRM_PROXY_URL,
@@ -88,10 +89,7 @@ async function queryOverpassDirect(query, parentSignal) {
     const ctrl = controllers[idx];
     const timer = setTimeout(() => ctrl.abort(new Error('Timeout')), 20000);
     try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-        body: new URLSearchParams({ data: query }),
+      const res = await fetch(endpoint + '?data=' + encodeURIComponent(query), {
         signal: ctrl.signal
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -117,6 +115,8 @@ async function queryOverpassDirect(query, parentSignal) {
 export async function queryOverpass(query, parentSignal) {
   if (parentSignal?.aborted) throw new DOMException('Request aborted', 'AbortError');
   try {
+    const local = await localStations(query,parentSignal);
+    if (local !== null) return local;
     const response = await fetchWithTimeout(
       OVERPASS_PROXY_URL,
       {
