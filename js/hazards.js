@@ -1,7 +1,7 @@
-import {dimensionMarkers} from './profile.js?v=9160';
-import {turnMarkers} from './restrictions.js?v=9160';
-import {signInfo} from './road-types.js?v=9160';
-import { alongRoute } from './corridor.js?v=9160';
+import {dimensionMarkers} from './profile.js?v=9170';
+import {turnMarkers} from './restrictions.js?v=9170';
+import {signInfo} from './road-types.js?v=9170';
+import { alongRoute } from './corridor.js?v=9170';
 
 export const HAZARDS_PROXY_URL = '/api/hazards';
 
@@ -129,13 +129,14 @@ export function parseHazardElements(elements) {
       continue;
     }
 
-    const crossing=t.crossing==='traffic_signals'||t['crossing:signals']==='yes';
-    if (t.highway === 'traffic_signals'||crossing) {
+    // Pedestrian crossing tags alone do not establish a vehicle signal.
+    if (t.highway === 'traffic_signals') {
       list.push({
         id: `sig-${el.id}`,
         type: 'traffic_signals',
         icon: '🚦',
-        label: crossing?'Đèn tín hiệu tại lối qua đường':'Đèn giao thông',
+        label: 'Đèn giao thông',
+        signalNode:el.type==='node',
         speech: 'Phía trước có đèn giao thông.',
         alertMeters: 160,
         speedLimit: null,
@@ -182,7 +183,7 @@ export function filterHazardsAlongRoute(hazards,routeFeature){
   const last=new Map();
   return alongRoute(coords,hazards.filter(h=>h.type!=='restriction'),.045).filter(h=>{
     const maxOffset = h.type.includes('camera') ? .042 : (h.type === 'traffic_signals' || h.type === 'maxspeed' ? .036 : .026);
-    if(h.routeOffsetKm > (h.approximate ? .004 : maxOffset)) return false;
+    if(h.routeOffsetKm > (h.approximate ? .004 : h.signalNode ? .006 : maxOffset)) return false;
     const key=h.type==='traffic_signals'||h.type==='traffic_camera'?h.type:h.type+'|'+h.label;
     const minSpacing = h.type === 'traffic_signals' ? .032 : (h.type === 'maxspeed' ? .12 : .045);
     if(!h.custom&&h.routeProgressKm-(last.get(key)??-1)<minSpacing)return false;

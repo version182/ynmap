@@ -1,6 +1,6 @@
-import {nationalRules,checkedChoices} from './restrictions.js?v=9160';
-import {checkpoints,combine,km} from './segments.js?v=9160';
-import {localStations,rememberRegion,cachedRegion} from './stations.js?v=9160';
+import {nationalRules,checkedChoices} from './restrictions.js?v=9170';
+import {checkpoints,combine,km} from './segments.js?v=9170';
+import {localStations,rememberRegion,cachedRegion} from './stations.js?v=9170';
 import {
   OVERPASS_PROXY_URL,
   OSRM_PROXY_URL,

@@ -1,4 +1,4 @@
-import {book,catalog,plate} from './road-types.js?v=9160';
+import {book,catalog,plate} from './road-types.js?v=9170';
 
 const fold=s=>s.normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]/g,'');
 const index=book.map(h=>({h,text:fold(h.code+h.name)}));

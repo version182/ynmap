@@ -41,7 +41,7 @@ const ring=ringTurns([{name:'Hoàng Diệu',maneuver:{type:'roundabout',location
 assert.equal(ring[0].exit,3);
 const cluster=groupSignals([...junction,...ring]);
 assert.equal(cluster.filter(x=>x.type==='roundabout').length,1);
-assert.equal(cluster.find(x=>x.type==='roundabout').signals,8);
+assert.equal(cluster.find(x=>x.type==='roundabout').signals,junction.filter(h=>h.type==='traffic_signals').length);
 import {navPoints} from '../js/nearby.js';
 const frame=x=>({getWest:()=>x,getEast:()=>x+.009,getSouth:()=>16,getNorth:()=>16.01,contains:([lon,lat])=>lon>=x&&lon<x+.009&&lat>=16&&lat<=16.01});
 const p1={id:'a',type:'ban',label:'Cấm',lat:16.001,lon:108.003},p2={...p1,lon:108.013,id:'b'},p3={...p1,type:'restriction',id:'c',mask:1};
@@ -59,7 +59,7 @@ assert.ok(curbs.filter(h=>h.timed).every(h=>!h.alertMeters));
 assert.equal(lookupSign('no_parking').code,'P.131a');
 assert.equal(lookupSign('VN:P.131').code,'P.131a');
 assert.equal(lookupSign('no_stopping').code,'P.130');
-assert.equal(groupSignals([...junction,...ring],18).find(h=>h.type==='roundabout').signals,8);
+assert.equal(groupSignals([...junction,...ring],18).find(h=>h.type==='roundabout').signals,junction.filter(h=>h.type==='traffic_signals').length);
 const turns912=(await import('../js/restrictions.js')).turnMarkers(JSON.parse(readFileSync('rules/turns.json')));
 assert.ok(turns912.every(h=>graphic(h).includes('<svg')));
 console.log(curbs.length,'curb rules',turns912.length,'junction symbols');
@@ -69,3 +69,20 @@ for(const [type,tags] of [['way',{maxspeed:'60'}],['node',{maxspeed:'60'}],['nod
  const list=parseHazardElements([{id:7,type,lat:16,lon:108,tags}]);
  assert.ok(!list.some(h=>h.type==='maxspeed'));
 }
+
+// Nguyễn Văn Linh, divided carriageways. Each pair has one signal and one crossing.
+for(const [west,east,south,north] of [
+ [6530229490,6530229491,6530229492,6530229489],
+ [6512003603,6512003607,6512003606,6512003604],
+ [6530363594,6530363597,6530363596,6530363595]
+]){
+ const nodes=[west,east,south,north].map(id=>raw.find(e=>e.id===id));
+ const signals=parseHazardElements(nodes).filter(p=>p.type==='traffic_signals');
+ assert.deepEqual(signals.map(h=>h.id),['sig-'+east,'sig-'+north]);
+ const route={geometry:{coordinates:[nodes[1],nodes[0]].map(e=>[e.lon,e.lat])}};
+ assert.deepEqual(filterHazardsAlongRoute(signals,route).map(h=>h.id),['sig-'+east]);
+}
+for(const tags of [{highway:'crossing',crossing:'traffic_signals'},{highway:'crossing','crossing:signals':'yes'}]){
+ assert.equal(parseHazardElements([{id:1,type:'node',lat:16,lon:108,tags}]).some(h=>h.type==='traffic_signals'),false);
+}
+console.log('Vehicle signals separated from pedestrian crossings and nearby lanes OK');
