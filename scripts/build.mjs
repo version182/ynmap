@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const output = process.env.YNMAP_TEST_DIR || 'dist';
+if (!process.env.YNMAP_TEST_DIR) rmSync('dist',{recursive:true,force:true});
 mkdirSync(output, { recursive: true });
 
 for (const path of ['cameras-hcm.json', 'cameras-danang.json', 'CAMERA-NOTICES.md', 'road-vn.json', 'rules', 'index.html', 'js', 'css', 'manifest.webmanifest', 'sw.js', 'icons']) {
@@ -32,7 +33,7 @@ if (snapshot) {
   writeFileSync(`${output}/stations-vn.json`, payload);
   const version = createHash('sha256').update(payload).digest('hex').slice(0, 16);
   writeFileSync(stationsFile, readFileSync(stationsFile, 'utf8').replace("const version = 'dev';", `const version = '${version}';`));
-  console.log('YNMAP V9.17 ·', snapshot.stations.length, 'trạm', version);
+  console.log('YNMAP V9.18 ·', snapshot.stations.length, 'trạm', version);
 } else if (process.env.YNMAP_TEST_DIR) {
   writeFileSync(stationsFile, readFileSync(stationsFile, 'utf8').replace("const version = 'dev';", "const version = '';"));
 } else {
@@ -40,15 +41,6 @@ if (snapshot) {
 }
 
 // ===== MÃ HÓA & NÉN TỰ ĐỘNG CHO BẢN BUILD (DIST) =====
-function minifyCss(css) {
-  return css
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\s+/g, ' ')
-    .replace(/\s*([{}:;,>~])\s*/g, '$1')
-    .replace(/;}/g, '}')
-    .trim();
-}
-
 function minifyHtml(html) {
   return html
     .replace(/<!--[\s\S]*?-->/g, '')
@@ -57,94 +49,46 @@ function minifyHtml(html) {
 }
 
 async function optimizeOutput() {
-  if (process.env.YNMAP_SKIP_OBFUSCATE === '1' || process.env.YNMAP_TEST_DIR) return;
-
-  // Nén CSS & HTML
-  const cssPath = `${output}/css/style.css`;
-  if (existsSync(cssPath)) writeFileSync(cssPath, minifyCss(readFileSync(cssPath, 'utf8')));
-  const htmlPath = `${output}/index.html`;
-  if (existsSync(htmlPath)) writeFileSync(htmlPath, minifyHtml(readFileSync(htmlPath, 'utf8')));
-
-  // Tải javascript-obfuscator hoặc terser nếu có
-  let JavaScriptObfuscator = null;
-  let terser = null;
-  try {
-    JavaScriptObfuscator = require('javascript-obfuscator');
-  } catch { /* fallback */ }
-  try {
-    terser = require('terser');
-  } catch { /* fallback */ }
-
-  const jsDir = `${output}/js`;
-  if (!existsSync(jsDir)) return;
-  const jsFiles = readdirSync(jsDir).filter((f) => f.endsWith('.js')).sort();
-
-  let obfCount = 0;
-  let mode = 'none';
-
-  for (const file of jsFiles) {
-    const full = `${jsDir}/${file}`;
-    const raw = readFileSync(full, 'utf8');
-    let code = raw;
-
-    // Bước 1: nén biến cục bộ & loại bỏ chú thích bằng terser (giữ nguyên import/export ES Module)
-    if (terser && typeof terser.minify === 'function') {
-      const min = await terser.minify(code, {
-        module: true,
-        compress: { passes: 2, drop_debugger: true },
-        mangle: true,
-        format: { comments: false }
-      });
-      if (min.code) {
-        code = min.code;
-        mode = 'terser';
-      }
-    }
-
-    // Bước 2: mã hóa chuỗi base64 & tên định danh hex (an toàn CSP, không dùng eval)
-    if (JavaScriptObfuscator && typeof JavaScriptObfuscator.obfuscate === 'function') {
-      const result = JavaScriptObfuscator.obfuscate(code, {
-        compact: true,
-        identifierNamesGenerator: 'hexadecimal',
-        renameGlobals: false,
-        stringArray: true,
-        stringArrayEncoding: ['base64'],
-        stringArrayThreshold: 0.75,
-        stringArrayRotate: true,
-        stringArrayShuffle: true,
-        splitStrings: false,
-        selfDefending: false,
-        debugProtection: false,
-        disableConsoleOutput: false,
-        target: 'browser',
-        sourceType: 'module'
-      });
-      code = result.getObfuscatedCode();
-      mode = 'obfuscated';
-    }
-
-    if (code !== raw) {
-      writeFileSync(full, code);
-      obfCount++;
-    }
+  if (process.env.YNMAP_TEST_DIR) return;
+  const {resolve}=require('node:path');
+  const esbuild=require('esbuild');
+  const obfuscator=require('javascript-obfuscator');
+  const terser=require('terser');
+  const dir=output+'/js';
+  const bundle=await esbuild.build({
+    entryPoints:[dir+'/main.js'], bundle:true, write:false, format:'esm',
+    target:'es2022', sourcemap:false, minify:true, legalComments:'none',
+    plugins:[{name:'local-versions',setup(build){
+      build.onResolve({filter:/^\.\.?\/.*\.js\?v=\d+$/},args=>({
+        path:resolve(args.resolveDir,args.path.split('?')[0])
+      }));
+    }}]
+  });
+  const code=obfuscator.obfuscate(bundle.outputFiles[0].text,{
+    compact:true,sourceMap:false,stringArray:true,stringArrayEncoding:['base64'],
+    stringArrayThreshold:0.8,target:'browser',sourceType:'module'
+  }).getObfuscatedCode();
+  if(!code || code.includes('sourceMappingURL')) throw Error('Invalid bundle');
+  const hash=createHash('sha256').update(code).digest('hex').slice(0,16);
+  const entry='./js/app-'+hash+'.js';
+  rmSync(dir,{recursive:true,force:true});
+  mkdirSync(dir);
+  writeFileSync(output+'/'+entry,code);
+  const html=output+'/index.html', sw=output+'/sw.js';
+  const page=readFileSync(html,'utf8').replace(/\.\/js\/main\.js\?v=\d+/,entry).replace('V9.17','V9.18');
+  const worker=readFileSync(sw,'utf8').replace(/ynmap-shell-v\d+/,'ynmap-shell-v918-'+hash)
+    .replace(/^\s*['"]\.\/js\/[^'"]+['"],/gm,'')
+    .replace('const SHELL_ASSETS = [', 'const SHELL_ASSETS = ['+JSON.stringify(entry)+',');
+  if(!page.includes(entry)||!worker.includes(entry))throw Error('Missing app entry');
+  writeFileSync(html,minifyHtml(page));
+  writeFileSync(sw,(await terser.minify(worker,{sourceMap:false})).code);
+  for(const file of readdirSync(output+'/css').filter(f=>f.endsWith('.css'))){
+    const path=output+'/css/'+file;
+    writeFileSync(path,esbuild.transformSync(readFileSync(path,'utf8'),{loader:'css',minify:true}).code);
   }
-
-  // Nén sw.js (không đổi tên biến global của Service Worker)
-  const swPath = `${output}/sw.js`;
-  if (existsSync(swPath) && terser && typeof terser.minify === 'function') {
-    const swMin = await terser.minify(readFileSync(swPath, 'utf8'), {
-      compress: true,
-      mangle: true,
-      format: { comments: false }
-    });
-    if (swMin.code) writeFileSync(swPath, swMin.code);
+  for(const file of readdirSync(output,{recursive:true})){
+    if(/\.map$|\.m?js$/i.test(file)&&file!=='sw.js'&&'./'+file!==entry)throw Error('Unexpected public file '+file);
   }
-
-  if (obfCount) {
-    console.log(`Đã bảo vệ ${obfCount} tệp JS (${mode}) + nén CSS/HTML.`);
-  } else {
-    console.log('Chưa cài terser/javascript-obfuscator — giữ nguyên bản build.');
-  }
+  console.log('Protected bundle',entry);
 }
-
 await optimizeOutput();

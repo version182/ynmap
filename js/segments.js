@@ -63,7 +63,7 @@ export function combine(parts,stationIndex=-1){
     durationMin+=part.durationMin;
     if(i+1===stationIndex)firstLeg={distance:distanceKm*1000,duration:durationMin*60};
   }
-  const leg={distanceKm,durationMin,steps,firstLeg:firstLeg||{distance:distanceKm*1000,duration:durationMin*60},
+  const leg={routeScore:parts.reduce((sum,p)=>sum+(p.routeScore??p.distanceKm),0),distanceKm,durationMin,steps,firstLeg:firstLeg||{distance:distanceKm*1000,duration:durationMin*60},
     geometry:{type:'LineString',coordinates},segments:parts.length};
   return {...leg,choices:[leg]};
 }

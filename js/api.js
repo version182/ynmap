@@ -208,7 +208,7 @@ export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { vehicle = "ca
   const overview = includeGeometry ? 'full' : 'false';
   const geometries = includeGeometry ? 'geojson' : 'polyline';
   const coords = [fromLatLon,via,toLatLon].filter(Boolean).map(([lat,lon])=>lon+','+lat).join(';');
-  const url = `${OSRM_PROXY_URL}?engine=${engine}&vehicle=${vehicle}&coords=${encodeURIComponent(coords)}&overview=${overview}&geometries=${geometries}&alternatives=${alternatives}&steps=${includeGeometry}&shape=${shape}`+(avoid.length?"&avoid="+encodeURIComponent(avoid.join(";")):"");
+  const url = `${OSRM_PROXY_URL}?v=918&engine=${engine}&vehicle=${vehicle}&coords=${encodeURIComponent(coords)}&overview=${overview}&geometries=${geometries}&alternatives=${alternatives}&steps=${includeGeometry}&shape=${shape}`+(avoid.length?"&avoid="+encodeURIComponent(avoid.join(";")):"");
 
   const bike=vehicle==='scooter';
   const canSplit=bike&&!segment;
@@ -244,7 +244,7 @@ export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { vehicle = "ca
   let choices=data.routes.filter(r=>Number.isFinite(r.distance)&&r.distance>0&&Number.isFinite(r.duration)&&r.duration>0
     && (!includeGeometry || (Array.isArray(r.geometry?.coordinates)&&r.geometry.coordinates.length>=2&&r.geometry.coordinates.every(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1]))))
     && (!shape || r.legs?.length===1)).map(route=>({
-      distanceKm: route.distance/1000, durationMin:route.duration/60,
+      routeScore:route.routeScore, distanceKm: route.distance/1000, durationMin:route.duration/60,
       steps:(route.legs||[]).flatMap(l=>l.steps||[]),firstLeg:route.legs?.[0],
       geometry:includeGeometry?route.geometry:null
     }));
@@ -270,19 +270,7 @@ export function chooseTrip(choices,short){
   const budget=fastest.durationMin+Math.min(10,Math.max(.75,fastest.durationMin*.25));
   const pool=choices.filter(r=>r.durationMin<=budget);
   const minKm=Math.min(...pool.map(r=>r.distanceKm));
-  function score(r){
-    let cost=r.distanceKm;
-    for(const step of r.steps||[]){
-      const m=step.maneuver;
-      if(m?.modifier==='uturn')cost+=.30;
-      else if(['turn','fork','end of road'].includes(m?.type)){
-        cost+=.018;
-        if(step.distance<65)cost+=.035;
-        if(/^(kiệt|hẻm|ngõ|ngách)\s/i.test(step.name||''))cost+=.06;
-      }
-    }
-    return cost;
-  }
+  const score=r=>Number.isFinite(r.routeScore)?r.routeScore:r.distanceKm;
   return pool.filter(r=>r.distanceKm<=minKm+Math.min(.35,minKm*.10))
     .reduce((a,b)=>score(b)<score(a)||(score(b)===score(a)&&b.durationMin<a.durationMin)?b:a);
 }

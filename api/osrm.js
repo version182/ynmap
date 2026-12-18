@@ -1,3 +1,4 @@
+import {routeScore} from './_score.js';
 import crypto from 'node:crypto';
 import { guardRequest } from './_guard.js';
 import { getCache, setCache } from './_cache.js';
@@ -75,7 +76,7 @@ export default async function handler(req, res) {
     .createHash('sha256')
     .update(`${JSON.stringify(avoid)}|${guide}|${auto}|${vehicle}|${normalizedCoords}|${overview}|${geometries}|${alternatives}|${steps}|${shape}`)
     .digest('hex');
-  const cacheKey = `cache:osrm:v4:${hash}`;
+  const cacheKey = `cache:osrm:v5:${hash}`;
 
   const cached = await getCache(cacheKey, 180);
   if (cached) {
@@ -161,6 +162,7 @@ export default async function handler(req, res) {
           step.intersections=(step.intersections||[]).filter((x,i)=>i===0||x.lanes?.length);
         }
       }
+      for(const r of data.routes) r.routeScore=routeScore(r.distance/1000,(r.legs||[]).flatMap(l=>l.steps||[]));
       await setCache(cacheKey, data, OSRM_TTL_SEC);
       res.setHeader('X-Cache', 'MISS');
       res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=1800');

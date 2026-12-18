@@ -1,9 +1,10 @@
+import {routeScore} from '../api/_score.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {chooseTrip} from '../js/api.js';
 import {parseHazardElements,filterHazardsAlongRoute,parseMaxSpeedValue} from '../js/hazards.js';
 import {NavigationController} from '../js/navigation.js';
-const route=(distanceKm,durationMin,steps=[])=>({distanceKm,durationMin,steps});
+const route=(distanceKm,durationMin,steps=[])=>({distanceKm,durationMin,steps,routeScore:routeScore(distanceKm,steps)});
 const direct=route(2,5),slow=route(1.7,10),good=route(1.8,6);
 const turn=route(1.95,5,[{maneuver:{modifier:'uturn'}}]);
 assert.equal(chooseTrip([turn,direct,slow],true),direct);
