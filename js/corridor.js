@@ -36,3 +36,30 @@ export function alongRoute(coords,candidates,radius){
 export function numbered(list){
   return list.map((s,i)=>({...s,routeNumber:i+1}));
 }
+
+// Use the same segment lengths as alongRoute, even without the Turf CDN.
+// Prefer a direction-compatible edge only when GPS distances nearly tie.
+export function projectFix(coords,[lat,lon],heading=null){
+  const km=6371.0088*Math.PI/180;
+  let total=0,best=null,aligned=null;
+  const directed=Number.isFinite(heading)&&heading>=0;
+  for(let i=1;i<coords.length;i++){
+    const [x,y]=coords[i-1],[u,v]=coords[i];
+    const k=km*Math.cos((y+v)*Math.PI/360);
+    const dx=(u-x)*k,dy=(v-y)*km,len=Math.hypot(dx,dy);
+    if(!len)continue;
+    const px=(lon-x)*k,py=(lat-y)*km;
+    const t=Math.max(0,Math.min(1,(px*dx+py*dy)/(len*len)));
+    const d=1000*Math.hypot(px-t*dx,py-t*dy);
+    const progressKm=total+t*len;
+    total+=len;
+    if(best&&d>best.offRouteMeters+3)continue;
+    const headingOK=!directed||Math.cos(Math.atan2(dx,dy)-heading*Math.PI/180)>=.5;
+    const p={progressKm,segmentIndex:i-1,offRouteMeters:d,headingOK,snappedLatLon:[y+t*(v-y),x+t*(u-x)]};
+    if(!best||d<best.offRouteMeters)best=p;
+    if(headingOK&&(!aligned||d<aligned.offRouteMeters))aligned=p;
+  }
+  if(!best)return null;
+  const hit=aligned&&aligned.offRouteMeters<=best.offRouteMeters+3?aligned:best;
+  return {...hit,totalKm:total,remainingMeters:Math.max(0,total-hit.progressKm)*1000};
+}

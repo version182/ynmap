@@ -1,20 +1,14 @@
-import {alongRoute} from './corridor.js?v=9150';
-import {active} from './schedule.js?v=9150';
+import {projectFix} from './corridor.js?v=9160';
+import {active} from './schedule.js?v=9160';
 
 export function matchTrip(trip,c){
   const line=trip?.line?.geometry?.coordinates;
   if(!line||!c||!(c.accuracy>=0&&c.accuracy<=20))return null;
-  const [hit]=alongRoute(line,[{id:1,liveFix:true,lon:c.longitude,lat:c.latitude}],.012);
-  if(!hit)return null;
-  const a=line[hit.segmentIndex],b=line[hit.segmentIndex+1];
-  if(c.speed>=2&&Number.isFinite(c.heading)&&c.heading>=0){
-    const angle=Math.atan2((b[0]-a[0])*Math.cos(a[1]*Math.PI/180),b[1]-a[1]);
-    if(Math.cos(angle-c.heading*Math.PI/180)<.5)return null;
-  }
-  return {...hit,progressKm:hit.routeProgressKm,offRouteMeters:hit.routeOffsetKm*1000};
+  const hit=projectFix(line,[c.latitude,c.longitude],c.speed>=2?c.heading:null);
+  return hit?.headingOK&&hit.offRouteMeters<=12?hit:null;
 }
 export function nextPoint(trip,progress){
-  if(!Number.isFinite(progress?.progressKm)||progress.offRouteMeters>12)return null;
+  if(progress?.headingOK===false||!Number.isFinite(progress?.progressKm)||progress.offRouteMeters>12)return null;
   let best=null;
   for(const h of trip.hazards||[]){
     const meters=(h.routeProgressKm-progress.progressKm)*1000;
@@ -24,9 +18,9 @@ export function nextPoint(trip,progress){
   }
   return best;
 }
-import {cruisingLimit,currentSpeedLimit,speedDisplay} from './speed.js?v=9150';
-import {reminder} from './profile.js?v=9150';
-import {signSvg} from './road-types.js?v=9150';
+import {cruisingLimit,currentSpeedLimit,speedDisplay} from './speed.js?v=9160';
+import {reminder} from './profile.js?v=9160';
+import {signSvg} from './road-types.js?v=9160';
 
 export function thinRoads(width){
   if(Array.isArray(width)&&['interpolate','step'].includes(width[0])&&width.some(v=>v?.[0]==='zoom')){

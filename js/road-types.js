@@ -1,5 +1,5 @@
-import {frames} from './sign-frames.js?v=9150';
-import {signs} from './sign-data.js?v=9150';
+import {frames} from './sign-frames.js?v=9160';
+import {signs} from './sign-data.js?v=9160';
 // Metadata for user pins and explicitly tagged OSM features.
 const groups=[
  ['Camera','traffic_camera','📷',250,['Camera giao thông','Camera giám sát xử phạt','Camera vượt đèn đỏ','Camera nhận diện biển số','Camera giám sát làn đường','Camera tốc độ trung bình']],

@@ -1,4 +1,4 @@
-import {active} from './schedule.js?v=9150';
+import {active} from './schedule.js?v=9160';
 // OSM attributes belong to a directed road geometry, not a circle around the sign.
 const cell=([x,y])=>Math.floor(x*1000)*100000+Math.floor(y*1000);
 export function speedIndex(rows){
@@ -66,7 +66,9 @@ function tile(k){
     manifest??=read('index.json').catch(err=>{manifest=null;throw err});
     manifest.then(async ({tiles})=>{
       state.grid=tiles[k]?speedIndex(await read(k+'.json?v='+tiles[k])):new Map();
-    }).catch(()=>{state.retry=Date.now()+30000});
+    }).catch(()=>{state.retry=Date.now()+30000}).finally(()=>{
+      if(typeof document!=='undefined')document.dispatchEvent(new Event('yn-speed-ready'));
+    });
   }
   return cache.get(k);
 }

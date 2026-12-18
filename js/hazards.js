@@ -1,7 +1,7 @@
-import {dimensionMarkers} from './profile.js?v=9150';
-import {turnMarkers} from './restrictions.js?v=9150';
-import {signInfo} from './road-types.js?v=9150';
-import { alongRoute } from './corridor.js?v=9150';
+import {dimensionMarkers} from './profile.js?v=9160';
+import {turnMarkers} from './restrictions.js?v=9160';
+import {signInfo} from './road-types.js?v=9160';
+import { alongRoute } from './corridor.js?v=9160';
 
 export const HAZARDS_PROXY_URL = '/api/hazards';
 
@@ -191,41 +191,41 @@ export function filterHazardsAlongRoute(hazards,routeFeature){
   });
 }
 
-let snapshot;
-export function roadSnapshot() {
-  snapshot??=fetch('/road-vn.json').then(async r=>{
-    if(!r.ok)throw Error('No snapshot');
-    const data=await r.json();
+// Cache successful layers independently so one failed download cannot hide
+// local cameras, or force the full national snapshot to be downloaded again.
+const layers=new Map();
+let snapshot, retryAt=0;
+function layer(url,parse){
+  if(!layers.has(url)){
+    const job=fetch(url,{signal:AbortSignal.timeout(20000)}).then(async response=>{
+      if(!response.ok)throw Error(url);
+      return parse(await response.json());
+    }).catch(()=>{layers.delete(url);return null});
+    layers.set(url,job);
+  }
+  return layers.get(url);
+}
+export function roadSnapshot(force=false){
+  if(retryAt&&(force||Date.now()>=retryAt)){snapshot=null;retryAt=0}
+  const points=data=>{
     if(!data.elements?.length)throw Error('Empty snapshot');
-    const all=parseHazardElements(data.elements);
-    try{
-      const parking=await fetch('/rules/parking.json');
-      if(parking.ok)all.push(...parkingMarkers(await parking.json()));
-    }catch{ /* Other hazard sources remain available offline. */ }
-    const baseCams=all.filter(h=>h.type==='traffic_camera');
-    for(const camFile of ['/cameras-hcm.json','/cameras-danang.json']){
-      try{
-        const res=await fetch(camFile);
-        if(res.ok){
-          for(const h of parseHazardElements((await res.json()).elements)){
-            if(!baseCams.some(p=>Math.hypot(p.lat-h.lat,p.lon-h.lon)<.00008)){
-              all.push(h);
-              baseCams.push(h);
-            }
-          }
-        }
-      }catch{ /* Keep the national snapshot available. */ }
+    return parseHazardElements(data.elements);
+  };
+  snapshot??=Promise.all([
+    layer('/road-vn.json',points),layer('/rules/parking.json',parkingMarkers),
+    layer('/rules/turns.json',turnMarkers),layer('/rules/dimensions.json',dimensionMarkers),
+    layer('/cameras-hcm.json',points),layer('/cameras-danang.json',points)
+  ]).then(groups=>{
+    if(groups.includes(null))retryAt=Date.now()+15000;
+    const all=groups.slice(0,4).flatMap(g=>g||[]);
+    const cameras=all.filter(h=>h.type==='traffic_camera');
+    for(const h of groups.slice(4).flatMap(g=>g||[])){
+      if(cameras.some(p=>Math.hypot(p.lat-h.lat,p.lon-h.lon)<.00008))continue;
+      cameras.push(h);all.push(h);
     }
-    try{
-      const r=await fetch('/rules/turns.json');
-      if(r.ok)all.push(...turnMarkers(await r.json()));
-    }catch{ /* The sign layer remains usable without junction overlays. */ }
-    try{
-      const data=await fetch('/rules/dimensions.json');
-      if(data.ok)all.push(...dimensionMarkers(await data.json()));
-    }catch{ /* Preserve other layers when a file is unavailable. */ }
+    if(!all.length){snapshot=null;return null}
     return all;
-  }).catch(()=>null);
+  });
   return snapshot;
 }
 export async function fetchRouteHazards(lineCoords, signal) {
@@ -248,16 +248,16 @@ export async function fetchRouteHazards(lineCoords, signal) {
       if (!saved) throw Error('Cảnh báo chưa tải được');
     }
   }
+  signal?.throwIfAborted();
+  if (!saved&&!live.length)throw Error('Chưa tải được dữ liệu giao thông');
   if (!saved) return live;
-  // Gộp biển tốc độ / biển báo trực tiếp từ Overpass (bao gồm WAY maxspeed) vào dữ liệu offline
+  // Merge newly observed point types without discarding traffic signals.
   const seen = new Set(saved.map((h) => h.id));
   const merged = saved.slice();
   for (const h of live) {
     if (seen.has(h.id)) continue;
-    if (h.code || h.type === 'ban' || h.type === 'maxspeed' || h.type === 'speed_camera' || h.type === 'traffic_camera' || h.type === 'stop' || h.type === 'yield' || h.type === 'sign') {
-      seen.add(h.id);
-      merged.push(h);
-    }
+    seen.add(h.id);
+    merged.push(h);
   }
   return merged;
 }

@@ -1,23 +1,23 @@
-import {setupDrive} from './drive.js?v=9150';
-import {openProfile} from './profile.js?v=9150';
-import {nationalRules,checkedChoices} from './restrictions.js?v=9150';
-import {configurePin,headings,vietnamese,active} from './schedule.js?v=9150';
-import {openSignBook} from './sign-book.js?v=9150';
-import {installImagery} from './imagery.js?v=9150';
-import {navPoints,inView,describe,ringTurns,groupSignals} from './nearby.js?v=9150';
-import {catalog,pinSelector,signSvg} from './road-types.js?v=9150';
-import {driveTime,uniqueRoutes,alternatives,renderChoices} from './routes.js?v=9150';
-import { alongRoute, numbered } from './corridor.js?v=9150';
-import { getSnapshot } from './stations.js?v=9150';
-import { routePainter } from './guidance.js?v=9150';
-import { NavigationController } from './navigation.js?v=9150';
-import { parseDirectLocationInput } from './places.js?v=9150';
+import {setupDrive} from './drive.js?v=9160';
+import {openProfile} from './profile.js?v=9160';
+import {nationalRules,checkedChoices} from './restrictions.js?v=9160';
+import {configurePin,headings,vietnamese,active} from './schedule.js?v=9160';
+import {openSignBook} from './sign-book.js?v=9160';
+import {installImagery} from './imagery.js?v=9160';
+import {navPoints,inView,describe,ringTurns,groupSignals} from './nearby.js?v=9160';
+import {catalog,pinSelector,signSvg} from './road-types.js?v=9160';
+import {driveTime,uniqueRoutes,alternatives,renderChoices} from './routes.js?v=9160';
+import { alongRoute, numbered } from './corridor.js?v=9160';
+import { getSnapshot } from './stations.js?v=9160';
+import { routePainter } from './guidance.js?v=9160';
+import { NavigationController } from './navigation.js?v=9160';
+import { parseDirectLocationInput } from './places.js?v=9160';
 import {
   roadSnapshot, fetchRouteHazards,
   filterHazardsAlongRoute,
   buildShareRouteUrl,
   parseSharedRouteParams
-} from './hazards.js?v=9150';
+} from './hazards.js?v=9160';
 import {
   DEFAULT_CENTER,
   VIETNAM_BOUNDS_COORDS,
@@ -27,7 +27,7 @@ import {
   MAP_STYLE_LIGHT,
   MAP_STYLE_DARK,
   FUEL_ICON
-} from './config.js?v=9150';
+} from './config.js?v=9160';
 import {
   evaluateOpeningHours,
   evaluateArrivalStatus,
@@ -44,7 +44,7 @@ import {
   pickRecommendedNextStop,
   buildBboxQuery,
   buildRouteOverpassQueries
-} from './geo.js?v=9150';
+} from './geo.js?v=9160';
 import {
   parseOverpassElements,
   isAreaCached,
@@ -57,7 +57,7 @@ import {
   computeStationDetour,
   enrichTopStationsWithDetour,
   searchPlacesApi
-} from './api.js?v=9150';
+} from './api.js?v=9160';
 import {
   loadFavorites,
   saveFavorites,
@@ -75,7 +75,7 @@ import {
   deleteCustomHazard,
   exportUserBackup,
   importUserBackup
-} from './storage.js?v=9150';
+} from './storage.js?v=9160';
 
 const $ = (id) => document.getElementById(id);
 
@@ -1487,6 +1487,8 @@ function zoomVisible(delta){
 $('btn-zoom-in').addEventListener('click',()=>zoomVisible(1));
 $('btn-zoom-out').addEventListener('click',()=>zoomVisible(-1));
 $('btn-refresh').addEventListener('click', () => {
+  roadSnapshot(true);
+  if(!routeMode&&areaVisible)refreshAreaRoads();
   if(routeFailed&&routeTarget)findGasAlongRoute(routeTarget.destination,routeTarget);
   else if (routeMode && currentRoute?.destination) findGasAlongRoute(currentRoute.destination);
   else loadGasStationsInBbox({ force: true });
@@ -1750,6 +1752,7 @@ const navController = new NavigationController({
   }
 });
 
+document.addEventListener('yn-speed-ready',()=>navController.refreshAlerts());
 $('btn-start-nav')?.addEventListener('click', async () => {
   setPickOnMapMode(false);
   const trip=getActiveTripForNav(),target=currentRoute;
@@ -2075,10 +2078,11 @@ $('road-scope').onclick=()=>{includeNearby=!includeNearby;displayPoints()};
 async function refreshAreaRoads(){
   if(routeMode){displayPoints();return}
   if(!areaVisible)return;
+  if(map.getZoom()<14){resetPins();return}
   const data=await roadSnapshot();
   if(routeMode||!areaVisible)return;
   resetPins();
-  if(!data){areaVisible=false;showToast('Chưa tải được dữ liệu giao thông');return}
+  if(!data){showToast('Chưa tải được dữ liệu giao thông. Bấm ↻ để thử lại.');return}
   trafficData=data;
   $('area-roads').setAttribute('aria-pressed','true');
   if(map.getZoom()<14)return
@@ -2113,6 +2117,7 @@ function clearRouteHazards() {
 }
 
 function renderHazardMarkers() {
+  navController.refreshAlerts();
   resetPins();
   $('area-roads').setAttribute('aria-pressed',String(showHazards));
   $('area-roads').title=showHazards?'Ẩn biển báo, camera và đèn':'Hiện biển báo, camera và đèn';
@@ -2243,6 +2248,7 @@ async function loadRouteHazards(lineFeature) {
     }
     const raw=await fetchRouteHazards(lineFeature.geometry.coordinates,ctrl.signal);
     if(ctrl.signal.aborted||!routeMode)return;
+    trafficData=raw;
     turnPins=ringTurns(getActiveTripForNav()?.steps||[],raw);
     routeHazards = filterHazardsAlongRoute([...customHazards, ...withTurns(raw)], lineFeature, window.turf);
     renderHazardMarkers();

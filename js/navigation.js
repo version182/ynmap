@@ -1,7 +1,8 @@
-import {signSvg} from './road-types.js?v=9150';
-import {reminder} from './profile.js?v=9150';
-import {currentSpeedLimit,speedDisplay} from './speed.js?v=9150';
-import {active as ruleActive} from './schedule.js?v=9150';
+import {projectFix} from './corridor.js?v=9160';
+import {signSvg} from './road-types.js?v=9160';
+import {reminder} from './profile.js?v=9160';
+import {currentSpeedLimit,speedDisplay} from './speed.js?v=9160';
+import {active as ruleActive} from './schedule.js?v=9160';
 import { distanceKm, lineLengthKm, pointAlongLine } from './geo.js';
 import { buildLaneStripElement } from './guidance.js';
 
@@ -122,43 +123,10 @@ export function formatEtaClock(remainingMinutes, now = new Date()) {
   return { durText, clockText: `${hh}:${mm}` };
 }
 
-export function computeRouteProgress(latLon, routeFeature, totalDistanceKm, totalDurationMin, turfLib) {
-  const hasTurf = typeof turfLib?.point === 'function' && typeof turfLib?.nearestPointOnLine === 'function';
-  if (!routeFeature?.geometry?.coordinates?.length || !hasTurf) {
-    return {
-      offRouteMeters: 0,
-      remainingMeters: (totalDistanceKm || 0) * 1000,
-      remainingMin: totalDurationMin || 0,
-      snappedLatLon: latLon
-    };
-  }
-
-  const pt = turfLib.point([latLon[1], latLon[0]]);
-  const nearest = turfLib.nearestPointOnLine(routeFeature, pt, { units: 'kilometers' });
-  const offRouteMeters = (nearest?.properties?.dist ?? 0) * 1000;
-  const coords = routeFeature.geometry.coordinates;
-  const endPt = turfLib.point(coords[coords.length - 1]);
-
-  let remainingKm = totalDistanceKm || 0;
-  try {
-    const sliced = turfLib.lineSlice(nearest, endPt, routeFeature);
-    const len = typeof turfLib.length === 'function' ? turfLib.length(sliced, { units: 'kilometers' }) : lineLengthKm(sliced);
-    if (Number.isFinite(len)) remainingKm = len;
-  } catch {
-    remainingKm = distanceKm(latLon, [coords[coords.length - 1][1], coords[coords.length - 1][0]]);
-  }
-
-  const ratio = totalDistanceKm > 0 ? Math.min(1, Math.max(0, remainingKm / totalDistanceKm)) : 0;
-  const remainingMin = (totalDurationMin || 0) * ratio;
-  const snapped = nearest?.geometry?.coordinates;
-  return {
-    segmentIndex:nearest?.properties?.index,
-    progressKm: nearest?.properties?.location,
-    offRouteMeters,
-    remainingMeters: remainingKm * 1000,
-    remainingMin,
-    snappedLatLon: snapped ? [snapped[1], snapped[0]] : latLon
-  };
+export function computeRouteProgress(latLon,routeFeature,totalDistanceKm,totalDurationMin,_turf,heading=null){
+  const hit=projectFix(routeFeature?.geometry?.coordinates||[],latLon,heading);
+  if(!hit)return {offRouteMeters:Infinity,remainingMeters:(totalDistanceKm||0)*1000,remainingMin:totalDurationMin||0};
+  return {...hit,remainingMin:(totalDurationMin||0)*hit.remainingMeters/(hit.totalKm*1000)};
 }
 
 export class VoiceAnnouncer {
@@ -426,6 +394,7 @@ export class NavigationController {
       return false;
     }
 
+    this.lastFix=null;this.speedKmh=0;this.heading=0;
     this.active = true;
     this.followUser = true;
     this.tripStartAt = Date.now();
@@ -454,7 +423,7 @@ export class NavigationController {
     this._ensureVehicleMarker(startLatLon);
     this._easeCamera(startLatLon);
 
-    this._renderTurnAndMetrics(startLatLon, trip);
+    this._renderTurnAndMetrics(startLatLon, {...trip,hazards:[],alertStations:[]});
     const firstStep = trip.steps?.[1] || trip.steps?.[0];
     const intro = firstStep
       ? `Bắt đầu điều hướng. ${formatManeuverInstruction(firstStep, trip.steps.length <= 2).speechBase}`
@@ -594,6 +563,12 @@ export class NavigationController {
     this.onStop?.();
   }
 
+  refreshAlerts(){
+    const trip=this.active&&this.getActiveTrip?.(),fix=this.lastFix;
+    if(!trip||!fix||Date.now()-fix.ts>=15000)return;
+    this._checkRoadAlerts(fix.latLon,trip,computeRouteProgress(fix.latLon,trip.line,trip.distanceKm,trip.durationMin,null,fix.course));
+  }
+
   notifyRouteUpdated() {
     if (!this.active) return;
     this.stepIndex = 0;
@@ -647,9 +622,10 @@ export class NavigationController {
     if (!this.active) return;
     const { latitude, longitude, accuracy, heading, speed } = position.coords;
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return;
-    if (this.lastFix && Number.isFinite(accuracy) && accuracy > MAX_ACCEPTED_ACCURACY_M) return;
+    if (Number.isFinite(accuracy) && accuracy > MAX_ACCEPTED_ACCURACY_M) return;
 
     const now = position.timestamp || Date.now();
+    if(!this.simulating&&(Date.now()-now>15000||now<=(this.lastFix?.ts||0)))return;
     const latLon = [latitude, longitude];
     let movedMeters = 0;
     let dtSec = 0;
@@ -674,7 +650,7 @@ export class NavigationController {
       this.heading = smoothAngle(this.heading, computed, 0.35);
     }
 
-    this.lastFix = { latLon, ts: now, accuracy };
+    this.lastFix = { latLon, ts: now, accuracy, course:rawSpeedKmh>=7.2?heading:null };
     this._syncGpsBadge(accuracy);
     this.onUserPosition?.(latitude, longitude);
     this._ensureVehicleMarker(latLon);
@@ -694,7 +670,7 @@ export class NavigationController {
       trip.line,
       trip.distanceKm,
       trip.durationMin,
-      window.turf
+      window.turf,this.lastFix?.course
     );
 
     if (progress.offRouteMeters <= ARRIVE_THRESHOLD_M && progress.remainingMeters <= ARRIVE_THRESHOLD_M) {
@@ -732,7 +708,7 @@ export class NavigationController {
     const speedEl = this._el('nav-speed-val');
     if (speedEl) {
       speedEl.textContent = this.lastFix ? String(this.speedKmh) : "–";
-      speedEl.dataset.fix=String(this.lastFix?.ts || this.startedAt || Date.now());
+      speedEl.dataset.fix=String(this.lastFix?.ts || this.tripStartAt || Date.now());
     }
 
     const distEl = this._el('nav-rem-dist');
@@ -826,10 +802,11 @@ export class NavigationController {
   }
 
   _checkRoadAlerts(latLon, trip, progress) {
+    if(this.active&&(!this.lastFix||this.lastFix.accuracy>20))progress={...progress,headingOK:false};
     const strip = this._el('nav-alert-strip');
     if(typeof document!=='undefined')document.dispatchEvent(new CustomEvent('yn-progress',{detail:{trip,progress}}));
     const limitEl = this._el('nav-speed-limit');
-    if(!Number.isFinite(progress.progressKm)||progress.offRouteMeters>35){
+    if(progress.headingOK===false||!Number.isFinite(progress.progressKm)||progress.offRouteMeters>12){
       if(strip)strip.hidden=true;
       if(limitEl){
         limitEl.hidden=false;

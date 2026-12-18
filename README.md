@@ -1,4 +1,4 @@
-# YNMap V9.15
+# YNMap V9.16
 
 Khi bắt đầu dẫn đường hoặc chạy thử, lớp biển báo được bật lại và cập nhật theo khung nhìn. Nút 🚦 bật hoặc ẩn điểm trên bản đồ. Điểm xung quanh chỉ hiện khi chọn hiển thị cả khu vực và zoom từ 14. Cảnh báo bằng giọng nói vẫn lọc theo tuyến.
 
@@ -125,7 +125,7 @@ Mở Hướng rẽ và làn đường, chọn một bước để phóng to giao
 
 Khi dịch vụ ô tô thiếu phương án, ứng dụng có thể thử hai điểm trung gian. Điểm này không phải điểm dừng. Không bảo đảm mọi hành trình đều có nhiều phương án hoặc luôn tìm được tuyến ngắn nhất tuyệt đối.
 
-## Đồng hồ và HUD web V9.15
+## Đồng hồ và HUD web V9.16
 
 Cho phép vị trí trên HTTPS. Khi bản đồ mở và tab đang hiển thị, ứng dụng theo dõi GPS. Khi bắt đầu điều hướng, đồng hồ chuyển sang dùng dữ liệu của bộ dẫn đường. Khi dừng, ứng dụng quay lại chế độ theo dõi tự do. Dấu – cho biết thiếu số đo, dấu ? là chưa xác định giới hạn. OSM chỉ để tham khảo. Tự đặt là ngưỡng cá nhân. Hãy kiểm tra biển tại đường, đặc biệt ở đường song song, nút giao và đoạn có biển phụ.
 
@@ -133,12 +133,16 @@ Chạm HUD để xem thông số lớn và hướng rẽ, Lật gương để đ
 
 Chạy npm ci, npm test và npm run build. Thư mục xuất bản là dist.
 
-## Kiểm tra độ phủ biển báo V9.15
+## Kiểm tra độ phủ biển báo V9.16
 
 GitHub Actions chạy scripts/sign-audit.mjs sau khi nhập dữ liệu. Tệp rules/sign-audit.json thống kê các bản ghi có thẻ traffic_sign, các mã khớp và các giá trị chưa xác định. Số trong danh mục chỉ tính thẻ biển khớp mã, không bao gồm quy định dừng đỗ, dữ liệu tốc độ theo đoạn, hạn chế rẽ, ghim cá nhân hay đặc điểm mặt đường. Một bản ghi có thể chứa nhiều mã. Chưa khớp không có nghĩa là ngoài đường không có biển.
 
-## Định tuyến xe máy V9.15
+## Định tuyến xe máy V9.16
 
 Khi lỗi kết nối hoặc máy chủ tạm thời, ứng dụng thử lại một lần với một tuyến. Khi máy chủ giới hạn lượt gọi, ứng dụng dừng thử. Chặng dài có thể dùng tuyến tham chiếu ô tô để chọn điểm chia, nhưng hình học dẫn đường chỉ lấy từ motor_scooter. Các đoạn nối cách nhau quá 4 m bị loại. Khi gặp hạn chế OSM, ứng dụng thử tránh điểm bị chặn và kiểm tra lại kết quả. Tối đa 4 điểm tránh mỗi chặng và 6 lần tính lại trên một hành trình chia chặng. Dữ liệu thiếu, mất mạng hoặc dịch vụ gián đoạn có thể khiến việc kiểm tra hoặc tìm đường không hoàn tất.
 
 Kiểm tra bằng npm test và npm run build. Triển khai cả api và mã web cùng phiên bản.
+
+## Theo dõi GPS V9.16
+
+Chạy node tests/tracking.mjs để kiểm tra tiến độ khi thiếu Turf, chuyển hướng ở góc đường, camera Đà Nẵng khi tệp quốc gia lỗi, dữ liệu đèn đến muộn và trạng thái sau khi đi qua. GPS trong bài thử là mô phỏng. Dữ liệu biển tốc độ tại điểm và giới hạn tham khảo trên đoạn đường là hai nguồn khác nhau. Tệp nào tải lỗi sẽ được thử lại khi gọi lại sau 15 giây hoặc nhấn tải lại. Tín hiệu ngược hướng và sai số lớn có thể khiến cảnh báo bị ẩn.
