@@ -2166,9 +2166,13 @@ function drawRoadPins(points){
     badge.className = `hazard-badge ${safeType}${h.custom ? ' custom' : ''}`;
     badge.textContent = String(h.icon || '⚠️').slice(0, 4);
     if(safeType==='traffic_signals'){
+      if(h.ringLight && map.getZoom()<18){
+        Object.assign(badge.style,{width:'14px',height:'25px',gap:'1px',padding:'1px'});
+      }
       badge.replaceChildren();
       for(const color of ['#ff554e','#ffca2c','#36d987']){
         const dot=document.createElement('i');
+        if(h.ringLight && map.getZoom()<18)Object.assign(dot.style,{width:'6px',height:'6px'});
         dot.style.background=color;badge.append(dot);
       }
     }
@@ -2185,10 +2189,10 @@ function drawRoadPins(points){
     if(safeType==='roundabout'){
       el.classList.add('ring-pin');
       badge.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="white"><defs></defs>'+[0,120,240].map(a=>'<g transform="rotate('+a+' 12 12)"><path d="M20 12A8 8 0 0 0 14 4.25" fill="none" stroke="white" stroke-width="2.4"/><path d="M10 4 16 1 15 8Z"/></g>').join('')+'</svg>';
-      if(h.exit||h.signals){
+      if(h.exit){
         const caption=document.createElement('span');
         caption.className='ring-caption';
-        caption.textContent=(h.exit?'Lối '+h.exit:'Vòng xuyến')+(h.signals?' · 🚦 ×'+h.signals:'');
+        caption.textContent='Lối '+h.exit;
         el.append(caption);
       }
     }else if(map.getZoom()>=17&&safeType!=='traffic_signals'&&safeType!=='restriction'&&!h.approximate&&!h.feature){

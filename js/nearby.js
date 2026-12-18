@@ -49,7 +49,13 @@ export function groupSignals(points, zoom = 0){
     if(p.type==='roundabout')continue;
     if(p.type==='traffic_signals'&&!p.custom){
       const near=kept.find(k=>gap(k,p)<52);
-      if(near){near.signals++;continue}
+      if(near){
+        // Keep signal positions independent of the roundabout and its exit label.
+        
+        if(!rest.some(q=>q.ringLight && gap(q,p)<1)){ near.signals++;
+          rest.push({...p,ringLight:true}); }
+        continue;
+      }
       const close=lights.find(q=>gap(p,q)<(zoom>=18?9:24));
       if(close){close.signals++;continue}
       const light={...p,signals:1};
