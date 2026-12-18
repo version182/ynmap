@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="./css/style.css?v=980" />
+  <link rel="stylesheet" href="./css/style.css?v=9110" />
 </head>
 <body>
   <div id="map" aria-label="Bản đồ cây xăng"></div>
@@ -32,7 +32,8 @@
         <div id="nav-turn-title" class="nav-turn-title">Đang định vị tuyến đường...</div>
         <div id="nav-turn-road" class="nav-turn-road"></div>
       </div>
-      <div class="nav-top-actions">
+      <button id="nav-more" type="button" class="nav-ctrl-btn" aria-label="Công cụ dẫn đường" aria-expanded="false" aria-controls="drive-actions">•••</button>
+      <div class="nav-top-actions" id="drive-actions">
         <button id="btn-nav-mute" class="nav-ctrl-btn" type="button" title="Tắt giọng nói" aria-label="Bật hoặc tắt giọng nói">🔊</button>
         <button id="btn-nav-compass" class="nav-ctrl-btn" type="button" title="Đang xoay 3D theo hướng xe" aria-label="Chuyển chế độ xoay bản đồ">🧭</button>
         <button id="btn-sim-speed" class="nav-ctrl-btn" type="button" hidden title="Đổi tốc độ mô phỏng">1x</button>
@@ -56,13 +57,21 @@
   </section>
 
   <!-- Thanh điều hướng phía dưới -->
-  <footer id="nav-bottom" class="nav-bottom" aria-label="Thông số di chuyển">
-    <div class="nav-progress-track" aria-hidden="true"><div id="nav-progress-fill" class="nav-progress-fill"></div></div>
+  <section id="gauges" aria-label="Tốc độ và giới hạn">
+    <div id="route-watch" hidden></div>
     <div class="nav-speed" aria-label="Tốc độ hiện tại">
-      <strong id="nav-speed-val">0</strong>
+      <strong id="nav-speed-val">–</strong>
       <span>km/h</span>
     </div>
-    <div id="nav-speed-limit" class="nav-speed-limit" hidden title="Giới hạn tốc độ đoạn đường">--</div>
+    <div id="nav-speed-limit" class="nav-speed-limit" data-source="Chưa rõ" title="Giới hạn tốc độ đoạn đường">--</div>
+    <button type="button" id="open-hud">HUD</button>
+  </section>
+  <dialog id="drive-hud">
+    <article><div id="next-turn"></div><div id="readings"></div><div id="upcoming"></div></article>
+    <button id="mirror">Lật gương</button> <button id="close-hud">Đóng HUD</button>
+  </dialog>
+  <footer id="nav-bottom" class="nav-bottom" aria-label="Thông số di chuyển">
+    <div class="nav-progress-track" aria-hidden="true"><div id="nav-progress-fill" class="nav-progress-fill"></div></div>
     <div class="nav-metrics">
       <strong id="nav-rem-dist">--</strong>
       <span id="nav-rem-eta">Đang tính ETA...</span>
@@ -71,7 +80,7 @@
     <button id="btn-stop-nav" class="nav-btn-stop" type="button">Kết thúc</button>
   </footer>
 
-  <aside class="panel" aria-label="Bảng tìm kiếm cây xăng">
+  <aside class="panel mobile-collapsed" aria-label="Bảng tìm kiếm cây xăng">
     <div class="panel-head">
       <div class="brand-row">
         <div class="brand">
@@ -127,6 +136,7 @@
         <span>💡 Nhấn giữ bản đồ để đặt điểm đi/đến hoặc ghim camera · Vuốt thẻ xuống để đóng</span>
         <button id="btn-dismiss-tip" type="button" aria-label="Đóng mẹo">✕</button>
       </div>
+      <button id="mini-trip" type="button" aria-label="Xem chi tiết và chọn tuyến"><b></b><span></span></button>
       <div id="route-banner" class="route-banner">
         <div aria-hidden="true">↗</div>
         <div>
@@ -194,7 +204,7 @@
     </div>
 
     <div class="panel-foot">
-      <div>Bản đồ: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM</a> · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a><span id="snapshot-date"> · V9.8</span></div>
+      <div>Bản đồ: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM</a> · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a><span id="snapshot-date"> · V9.11</span></div>
       <div class="backup-links"><button id="btn-export-backup" type="button">⬇ Sao lưu</button> · <button id="btn-import-backup" type="button">⬆ Khôi phục</button><input id="backup-file-input" type="file" accept="application/json,.json" hidden /></div>
     </div>
   </aside>
@@ -265,6 +275,6 @@
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
-  <script type="module" src="./js/main.js?v=980"></script>
+  <script type="module" src="./js/main.js?v=9110"></script>
 </body>
 </html>

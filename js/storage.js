@@ -1,4 +1,4 @@
-import {validatePin} from './schedule.js?v=980';
+import {validatePin} from './schedule.js?v=9110';
 import {
   STORAGE_FAV_KEY,
   STORAGE_HISTORY_KEY,

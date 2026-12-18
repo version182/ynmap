@@ -25,6 +25,7 @@ export function alongRoute(coords,candidates,radius){
         const d=Math.hypot(px-t*dx,py-t*dy);
         if(d>radius||d>=(hits.get(s.id)?.routeOffsetKm??Infinity))continue;
         hits.set(s.id,{...s,routeProgressKm:travelled+t*len,routeOffsetKm:d,
+          ...(s.liveFix?{segmentIndex:i-1,snappedLatLon:[y+t*(v-y),x+t*(u-x)]}:{}),
           routeSide:d<.025?'on-road':dx*py-dy*px<0?'right':'left',detour:null});
       }
     }

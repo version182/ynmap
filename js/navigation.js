@@ -1,7 +1,7 @@
-import {signSvg} from './road-types.js?v=980';
-import {reminder} from './profile.js?v=980';
-import {currentSpeedLimit,speedDisplay} from './speed.js?v=980';
-import {active as ruleActive} from './schedule.js?v=980';
+import {signSvg} from './road-types.js?v=9110';
+import {reminder} from './profile.js?v=9110';
+import {currentSpeedLimit,speedDisplay} from './speed.js?v=9110';
+import {active as ruleActive} from './schedule.js?v=9110';
 import { distanceKm, lineLengthKm, pointAlongLine } from './geo.js';
 import { buildLaneStripElement } from './guidance.js';
 
@@ -730,7 +730,10 @@ export class NavigationController {
     }
 
     const speedEl = this._el('nav-speed-val');
-    if (speedEl) speedEl.textContent = String(this.speedKmh);
+    if (speedEl) {
+      speedEl.textContent = this.lastFix ? String(this.speedKmh) : "–";
+      speedEl.dataset.fix=String(this.lastFix?.ts || this.startedAt || Date.now());
+    }
 
     const distEl = this._el('nav-rem-dist');
     if (distEl) distEl.textContent = formatNavDistance(progress.remainingMeters);
@@ -824,10 +827,19 @@ export class NavigationController {
 
   _checkRoadAlerts(latLon, trip, progress) {
     const strip = this._el('nav-alert-strip');
+    if(typeof document!=='undefined')document.dispatchEvent(new CustomEvent('yn-progress',{detail:{trip,progress}}));
     const limitEl = this._el('nav-speed-limit');
     if(!Number.isFinite(progress.progressKm)||progress.offRouteMeters>35){
       if(strip)strip.hidden=true;
-      if(limitEl)limitEl.hidden=true;
+      if(limitEl){
+        limitEl.hidden=false;
+        limitEl.textContent='?';
+        limitEl.dataset.source='Chưa rõ';
+        delete limitEl.dataset.face;
+        limitEl.title='Chưa xác định được đường';
+        limitEl.setAttribute('aria-label',limitEl.title);
+        limitEl.classList.remove('speeding');
+      }
       return;
     }
     const hazards = trip.hazards || [];
@@ -901,7 +913,12 @@ export class NavigationController {
         strip.hidden = false;
         strip.className = 'nav-alert-strip' + (nearestHazard.type === 'speed_camera' || nearestHazard.type === 'level_crossing' ? ' danger' : '');
         const badge=site.map(signSvg).filter(Boolean).slice(0,3).join('');
-        strip.textContent = `${badge?'':nearestHazard.icon} ${site.map(h=>h.label).join(' · ')} · còn ${formatNavDistance(nearestDist)}`;
+        strip.textContent = `Còn ${formatNavDistance(nearestDist)} · ${badge?'':nearestHazard.icon} ${site.map(h=>{
+          const r=h.rule;
+          if(!r)return h.label;
+          const unit=['maxweight','maxaxleload'].includes(r.field)?' t':' m';
+          return [h.label,r.limit?r.limit+unit:'',r.mask===1?'Ô tô':r.mask===2?'Xe máy':'',r.spec].filter(Boolean).join(' · ');
+        }).join(' • ')}`;
         if(badge&&strip.insertAdjacentHTML)strip.insertAdjacentHTML('afterbegin',badge);
       }
       const fresh=site.filter(h=>!this.spokenHazards.has(h.id));

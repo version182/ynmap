@@ -54,3 +54,24 @@ for(const speedLimit of [5,40,60,100,120,140]){
  assert.ok(markup.includes('speed-face')&&markup.includes('>'+speedLimit+'</text>'));
  assert.ok(!markup.includes('OSM '+speedLimit));
 }
+const {cruisingLimit}=await import('../js/speed.js');
+const fix={longitude:p[0],latitude:p[1],accuracy:4,speed:9,heading:90,vehicle:'car'};
+assert.equal(cruisingLimit(fix,grid),60);
+assert.equal(cruisingLimit({...fix,heading:270,vehicle:'scooter'},grid),30);
+assert.equal(cruisingLimit({...fix,accuracy:32},grid),null);
+assert.equal(cruisingLimit({...fix,speed:0},grid),null);
+assert.equal(cruisingLimit({...fix,speed:0},speedIndex([[1,[50,50,40,40],[a,b]]])),50);
+const {dimensionMarkers}=await import('../js/profile.js');
+assert.match(signSvg(dimensionMarkers([[1,p,null,'maxheight',3.5]])[0]),/3,5 m/);
+const {thinRoads}=await import('../js/drive.js');
+assert.equal(thinRoads(['interpolate',['linear'],['zoom'],10,1,15,5])[6][1],5);
+const {matchTrip,nextPoint}=await import('../js/drive.js');
+const trip={vehicle:'car',line:{geometry:{coordinates:[a,b,c]}},hazards:[{id:1,routeProgressKm:.08,alertMeters:120},{id:2,routeProgressKm:.17,alertMeters:80}]};
+const live=matchTrip(trip,fix);
+assert.equal(live.segmentIndex,0);
+assert.equal(nextPoint(trip,live).h.id,1);
+assert.equal(nextPoint(trip,matchTrip(trip,{...fix,longitude:108.0012})).h.id,2);
+assert.equal(matchTrip(trip,{...fix,heading:270}),null);
+assert.equal(matchTrip(trip,{...fix,latitude:16.01}),null);
+assert.equal(matchTrip(trip,{...fix,accuracy:70}),null);
+assert.equal(nextPoint(trip,{progressKm:.18,offRouteMeters:0}),null);

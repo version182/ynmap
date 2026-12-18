@@ -1,5 +1,5 @@
-import {frames} from './sign-frames.js?v=980';
-import {signs} from './sign-data.js?v=980';
+import {frames} from './sign-frames.js?v=9110';
+import {signs} from './sign-data.js?v=9110';
 // Metadata for user pins and explicitly tagged OSM features.
 const groups=[
  ['Camera','traffic_camera','📷',250,['Camera giao thông','Camera giám sát xử phạt','Camera vượt đèn đỏ','Camera nhận diện biển số','Camera giám sát làn đường','Camera tốc độ trung bình']],
@@ -66,12 +66,12 @@ export function plate(item){
   return '<svg class="vn-sign plate" aria-hidden="true" viewBox="0 0 '+w+' '+h+'"><svg width="'+w+'" height="'+h+'" overflow="hidden"><image href="'+url+'" x="-'+x+'" y="-'+y+'" width="'+W+'" height="'+H+'"/></svg></svg>';
 }
 function signGraphic(h){
-  const item=byLabel.get(h.label)||lookup.get(legacy.get(h.label)?.toLowerCase());
+  const item=lookup.get(h.dimensionCode?.toLowerCase())||byLabel.get(h.label)||lookup.get(legacy.get(h.label)?.toLowerCase());
   if(!item)return '';
   const code=item.code;
   // Never promote example values in the standard to live limits.
   if(/^P\.(11[5-9]|12[01]|127)$/.test(code)){
-    const n=h.rule?.limit;
+    const n=h.rule?.limit??h.dimensionValue;
     const value=Number.isFinite(n)&&n>0&&n<1000?String(n).replace('.',','):'?';
     const unit=code==='P.127'?'':code==='P.115'||code==='P.116'?' t':' m';
     return '<svg class="vn-sign" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="white" stroke="#da071f" stroke-width="11"/><text x="50" y="61" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="32" fill="#111" textLength="60" lengthAdjust="spacingAndGlyphs">'+value+unit+'</text></svg>';

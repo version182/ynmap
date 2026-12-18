@@ -1,4 +1,4 @@
-# YNMap V9.8
+# YNMap V9.11
 
 Khi bắt đầu dẫn đường hoặc chạy thử, lớp biển báo được bật lại và cập nhật theo khung nhìn. Nút 🚦 bật hoặc ẩn điểm trên bản đồ. Điểm xung quanh chỉ hiện khi chọn hiển thị cả khu vực và zoom từ 14. Cảnh báo bằng giọng nói vẫn lọc theo tuyến.
 
@@ -124,3 +124,11 @@ Chọn Ngắn hợp lý hoặc Ít thời gian hơn để so sánh các phương
 Mở Hướng rẽ và làn đường, chọn một bước để phóng to giao lộ. Làn xếp từ trái qua phải, màu xanh là làn phù hợp khi dịch vụ cung cấp dữ liệu làn. Dấu ✓ là làn phù hợp chưa có ký hiệu hướng cụ thể. Mũi tên trắng trên tuyến thể hiện chiều di chuyển. Đây là bản xem trước lộ trình, không định vị xe ở làn cụ thể. Tuân theo biển báo và vạch kẻ thực tế.
 
 Khi dịch vụ ô tô thiếu phương án, ứng dụng có thể thử hai điểm trung gian. Điểm này không phải điểm dừng. Không bảo đảm mọi hành trình đều có nhiều phương án hoặc luôn tìm được tuyến ngắn nhất tuyệt đối.
+
+## Đồng hồ và HUD web V9.11
+
+Cho phép vị trí trên HTTPS. Khi bản đồ mở và tab đang hiển thị, ứng dụng theo dõi GPS. Khi bắt đầu điều hướng, đồng hồ chuyển sang dùng dữ liệu của bộ dẫn đường. Khi dừng, ứng dụng quay lại chế độ theo dõi tự do. Dấu – cho biết thiếu số đo, dấu ? là chưa xác định giới hạn. OSM chỉ để tham khảo. Tự đặt là ngưỡng cá nhân. Hãy kiểm tra biển tại đường, đặc biệt ở đường song song, nút giao và đoạn có biển phụ.
+
+Chạm HUD để xem thông số lớn và hướng rẽ, Lật gương để đảo theo chiều dọc. Chế độ này chạy trên màn hình web, chưa truyền thông tin đến xe. Lớp đường nhỏ chỉ thay đổi ở bản đồ vector tương thích. Ảnh vệ tinh giữ nguyên.
+
+Chạy npm ci, npm test và npm run build. Thư mục xuất bản là dist.

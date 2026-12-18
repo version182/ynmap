@@ -1,22 +1,23 @@
-import {openProfile} from './profile.js?v=980';
-import {nationalRules,checkedChoices} from './restrictions.js?v=980';
-import {configurePin,headings,vietnamese,active} from './schedule.js?v=980';
-import {openSignBook} from './sign-book.js?v=980';
-import {installImagery} from './imagery.js?v=980';
-import {navPoints,inView,describe,ringTurns,groupSignals} from './nearby.js?v=980';
-import {catalog,pinSelector,signSvg} from './road-types.js?v=980';
-import {driveTime,uniqueRoutes,alternatives,renderChoices} from './routes.js?v=980';
-import { alongRoute, numbered } from './corridor.js';
-import { getSnapshot } from './stations.js?v=980';
-import { routePainter } from './guidance.js?v=980';
-import { NavigationController } from './navigation.js?v=980';
-import { parseDirectLocationInput } from './places.js?v=980';
+import {setupDrive} from './drive.js?v=9110';
+import {openProfile} from './profile.js?v=9110';
+import {nationalRules,checkedChoices} from './restrictions.js?v=9110';
+import {configurePin,headings,vietnamese,active} from './schedule.js?v=9110';
+import {openSignBook} from './sign-book.js?v=9110';
+import {installImagery} from './imagery.js?v=9110';
+import {navPoints,inView,describe,ringTurns,groupSignals} from './nearby.js?v=9110';
+import {catalog,pinSelector,signSvg} from './road-types.js?v=9110';
+import {driveTime,uniqueRoutes,alternatives,renderChoices} from './routes.js?v=9110';
+import { alongRoute, numbered } from './corridor.js?v=9110';
+import { getSnapshot } from './stations.js?v=9110';
+import { routePainter } from './guidance.js?v=9110';
+import { NavigationController } from './navigation.js?v=9110';
+import { parseDirectLocationInput } from './places.js?v=9110';
 import {
   roadSnapshot, fetchRouteHazards,
   filterHazardsAlongRoute,
   buildShareRouteUrl,
   parseSharedRouteParams
-} from './hazards.js?v=980';
+} from './hazards.js?v=9110';
 import {
   DEFAULT_CENTER,
   VIETNAM_BOUNDS_COORDS,
@@ -26,7 +27,7 @@ import {
   MAP_STYLE_LIGHT,
   MAP_STYLE_DARK,
   FUEL_ICON
-} from './config.js?v=980';
+} from './config.js?v=9110';
 import {
   evaluateOpeningHours,
   evaluateArrivalStatus,
@@ -43,7 +44,7 @@ import {
   pickRecommendedNextStop,
   buildBboxQuery,
   buildRouteOverpassQueries
-} from './geo.js?v=980';
+} from './geo.js?v=9110';
 import {
   parseOverpassElements,
   isAreaCached,
@@ -56,7 +57,7 @@ import {
   computeStationDetour,
   enrichTopStationsWithDetour,
   searchPlacesApi
-} from './api.js?v=980';
+} from './api.js?v=9110';
 import {
   loadFavorites,
   saveFavorites,
@@ -74,7 +75,7 @@ import {
   deleteCustomHazard,
   exportUserBackup,
   importUserBackup
-} from './storage.js?v=980';
+} from './storage.js?v=9110';
 
 const $ = (id) => document.getElementById(id);
 
@@ -451,8 +452,9 @@ function fitTrip() {
   for (const coord of currentRouteGeometry.coordinates) bounds.extend(coord);
   if(!getActiveStopStation())for(const alt of currentRoute?.choices||[])
     for(const coord of alt.geometry.coordinates)bounds.extend(coord);
-  const mobile = window.matchMedia('(max-width: 700px)').matches;
-  const panelHeight = document.querySelector('.panel')?.offsetHeight || 130;
+  const mobile = window.matchMedia('(max-width: 700px), (max-width: 940px) and (max-height: 500px) and (pointer: coarse)').matches;
+  if(mobile && mobilePanelExpanded)compactMap();
+  const panelHeight = document.querySelector('.panel')?.offsetHeight || 64;
   map.fitBounds(bounds, {
     padding: mobile
       ? { top: panelHeight + 18, right: 28, bottom: 72, left: 28 }
@@ -1306,13 +1308,14 @@ async function findGasAlongRoute(destination, previous = null, chosen = -1) {
       .addTo(map);
     loadRouteHazards(line);
 
-    fitTrip();
+    compactMap();
     const seconds = Math.max(1, Math.round(baseRoute.durationMin * 60));
     const eta = seconds < 600 ? (Math.floor(seconds / 60) + ' phút ' + (seconds % 60) + ' giây') : driveTime(baseRoute.durationMin);
     const distText = (mainLeg.segments ? mainLeg.segments+' chặng · ' : '') + baseRoute.distanceKm.toFixed(2) + ' km · khoảng ' + eta;
     $('route-title').textContent = `Đường đến ${destination.name}`;
     $('route-subtitle').textContent = `${distText} · đang quét trạm xăng dọc tuyến...`;
     $('route-banner').classList.add('show');
+    fitTrip();
     setMapStatus('Đang tìm cây xăng bám sát tuyến đường...', 'loading');
 
     const snapshot = await getSnapshot();
@@ -1477,7 +1480,7 @@ $('btn-recenter').addEventListener('click', () => {
 });
 function exposedMap(){
   const rect=document.querySelector('.panel').getBoundingClientRect();
-  const mobile=innerWidth<=700;
+  const mobile=mobileQuery.matches;
   const top=mobile?Math.min(innerHeight*.72,Math.max(0,rect.bottom)):0;
   const left=mobile?0:Math.max(0,rect.right);
   return {top,left};
@@ -1804,7 +1807,7 @@ if ('serviceWorker' in navigator) {
 }
 
 // ===== THU GỌN / MỞ RỘNG BẢNG TRÊN ĐIỆN THOẠI =====
-const mobileQuery = window.matchMedia('(max-width: 700px)');
+const mobileQuery = window.matchMedia('(max-width: 700px), (max-width: 940px) and (max-height: 500px) and (pointer: coarse)');
 let mobilePanelExpanded = false;
 
 function syncMobilePanelToggle() {
@@ -1817,6 +1820,7 @@ function syncMobilePanelToggle() {
   const isMobile = mobileQuery.matches;
   panel.classList.toggle('mobile-collapsed', isMobile && !mobilePanelExpanded);
   btn.setAttribute('aria-expanded', String(mobilePanelExpanded));
+  btn.setAttribute('aria-label',mobilePanelExpanded?'Thu gọn về bản đồ':'Mở tìm kiếm, tuyến đường, danh sách trạm và bộ lọc');
   if (arrow) arrow.textContent = '▾';
   if (label) {
     const count = visibleStations.length;
@@ -1834,7 +1838,28 @@ function syncMobilePanelToggle() {
 
 $('btn-panel-toggle')?.addEventListener('click', () => {
   mobilePanelExpanded = !mobilePanelExpanded;
+  document.querySelector('.panel').scrollTop=0;
   syncMobilePanelToggle();
+});
+function compactMap(){
+  if(!mobileQuery.matches)return;
+  if(document.activeElement=== $('search-input')) $('search-input').blur();
+  mobilePanelExpanded=false;
+  syncMobilePanelToggle();
+}
+const miniTrip=$('mini-trip');
+function renderMiniTrip(){
+  miniTrip.firstElementChild.textContent=$('route-title').textContent.replace(/^Đường đến /,'');
+  miniTrip.lastElementChild.textContent=$('route-subtitle').textContent.replace(/^\d+ chặng · /,'').replace('khoảng ','').split(' · ').slice(0,2).join(' · ');
+}
+const summaryObserver=new MutationObserver(renderMiniTrip);
+for(const id of ['route-title','route-subtitle'])summaryObserver.observe($(id),{childList:true,subtree:true,characterData:true});
+miniTrip.onclick=()=>{
+  $('btn-panel-toggle').click();
+  $('route-banner').scrollIntoView({block:'start'});
+};
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&mobilePanelExpanded&&!document.querySelector('dialog[open]')&&event.target!==$('search-input'))compactMap();
 });
 mobileQuery.addEventListener?.('change', syncMobilePanelToggle);
 syncMobilePanelToggle();
@@ -2094,7 +2119,7 @@ function renderHazardMarkers() {
     row.append((svg?'':h.icon)+'  '+h.label+' · km '+h.routeProgressKm.toFixed(2));
     row.onclick=()=>{
       if(!showHazards)$('btn-toggle-hazards').click();
-      map.easeTo({center:[h.lon,h.lat],zoom:17,duration:420,padding:innerWidth<700?{top:Math.round(innerHeight*.4),left:0}:{left:380,top:0},retainPadding:false});
+      map.easeTo({center:[h.lon,h.lat],zoom:17,duration:420,padding:mobileQuery.matches?{top:Math.round(exposedMap().top+10),left:0}:{left:380,top:0},retainPadding:false});
     };
     list.append(row);
   }
@@ -2583,3 +2608,11 @@ $('btn-close-nav-fuel')?.addEventListener('click', () => {
     try { localStorage.setItem('ynmap_ux_tip_v75_seen', '1'); } catch { /* ignore */ }
   });
 })();
+
+setupDrive(map,getActiveTripForNav,({latitude,longitude})=>{
+  if(!userMarker)setUserPosition(latitude,longitude);
+  else {
+    userPos=[latitude,longitude];
+    userMarker.setLngLat([longitude,latitude]);
+  }
+});

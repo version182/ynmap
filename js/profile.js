@@ -7,7 +7,11 @@ let calendar=new Set(read('dates',defaults.split(' ')));
 export const holiday=d=>calendar.has(d.toISOString().slice(0,10));
 export const profile=v=>read(v,{});
 export function dimensionMarkers(data){
- return data.map(([id,[lon,lat],spec,k,n])=>({id:'size-'+id+k,type:'info',lat,lon,alertMeters:0,icon:'↕',label:'Điểm OSM · '+measures[k]+' ≤ '+n+(spec?' · '+spec:'')}));
+ const codes={maxweight:"P.115",maxaxleload:"P.116",maxheight:"P.117",maxwidth:"P.118",maxlength:"P.119"};
+ return data.map(([id,[lon,lat],spec,k,n])=>{
+   const label="OSM · "+measures[k]+" ≤ "+n+(spec?" · "+spec:"");
+   return {id:"size-"+id+k,type:"info",lat,lon,approximate:true,dimensionCode:codes[k],dimensionValue:Number(n),alertMeters:spec?0:200,icon:"↕",label,speech:"Kiểm tra biển phía trước. "+label};
+ });
 }
 export function openProfile(vehicle,done){
  const dialog=document.createElement('dialog');
