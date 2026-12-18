@@ -652,7 +652,7 @@ export class NavigationController {
 
     this.lastFix = { latLon, ts: now, accuracy, course:rawSpeedKmh>=7.2?heading:null };
     this._syncGpsBadge(accuracy);
-    this.onUserPosition?.(latitude, longitude);
+    this.onUserPosition?.(latitude, longitude, this.simulating ? null : position);
     this._ensureVehicleMarker(latLon);
 
     if (this.followUser) {

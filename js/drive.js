@@ -30,7 +30,7 @@ export function thinRoads(width){
   if(typeof width!=='number'&&!Array.isArray(width))return width;
   return ['*',width,['match',['get','class'],['minor','residential','unclassified'],.74,['service','track','path','living_street'],.55,1]];
 }
-export function setupDrive(map,getTrip=()=>null,move=()=>{}){
+export function setupDrive(map,getTrip=()=>null,move=()=>{},onGps=()=>{}){
   const card=document.getElementById('route-watch');
   let previous,geometry,matched;
   function showPoint(trip,progress){
@@ -135,7 +135,7 @@ export function setupDrive(map,getTrip=()=>null,move=()=>{}){
     render();
     if(mode==='free'&&navigator.geolocation){
       watch=navigator.geolocation.watchPosition(p=>{
-        if(mode==='free'){fix=p;render()}
+        if(mode==='free'){fix=p;render();onGps(p)}
       },()=>{fix=null;render()},{enableHighAccuracy:true,maximumAge:3000,timeout:15000});
     }
   }

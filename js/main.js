@@ -1,3 +1,4 @@
+import {installDirections} from "./directions.js";
 import {setupDrive} from './drive.js?v=9170';
 import {openProfile} from './profile.js?v=9170';
 import {nationalRules,checkedChoices} from './restrictions.js?v=9170';
@@ -1733,7 +1734,8 @@ const navController = new NavigationController({
   map,
   getActiveTrip: getActiveTripForNav,
   onReroute: rerouteDuringNavigation,
-  onUserPosition: (lat, lon) => {
+  onUserPosition: (lat, lon, fix) => {
+    if(fix)checkDirection(fix);
     userPos = [lat, lon];
     if (userMarker) userMarker.setLngLat([lon, lat]);
   },
@@ -2649,10 +2651,11 @@ $('btn-close-nav-fuel')?.addEventListener('click', () => {
   });
 })();
 
+const checkDirection=installDirections(map,$("vehicle"),showToast);
 setupDrive(map,getActiveTripForNav,({latitude,longitude})=>{
   if(!userMarker)setUserPosition(latitude,longitude);
   else {
     userPos=[latitude,longitude];
     userMarker.setLngLat([longitude,latitude]);
   }
-});
+},checkDirection);
