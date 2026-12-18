@@ -1,7 +1,7 @@
-import {signSvg} from './road-types.js?v=9130';
-import {reminder} from './profile.js?v=9130';
-import {currentSpeedLimit,speedDisplay} from './speed.js?v=9130';
-import {active as ruleActive} from './schedule.js?v=9130';
+import {signSvg} from './road-types.js?v=9140';
+import {reminder} from './profile.js?v=9140';
+import {currentSpeedLimit,speedDisplay} from './speed.js?v=9140';
+import {active as ruleActive} from './schedule.js?v=9140';
 import { distanceKm, lineLengthKm, pointAlongLine } from './geo.js';
 import { buildLaneStripElement } from './guidance.js';
 

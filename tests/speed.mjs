@@ -51,7 +51,7 @@ assert.equal(speedDisplay('loading',40).threshold,undefined);
 const {signSvg}=await import('../js/road-types.js');
 for(const speedLimit of [5,40,60,100,120,140]){
  const markup=signSvg({type:'maxspeed',speedLimit,approximate:true});
- assert.ok(markup.includes('speed-face')&&markup.includes('>'+speedLimit+'</text>'));
+ assert.ok(markup.includes('speed-face')&&markup.includes('>'+speedLimit+' km/h</title>')&&markup.match(/<path /g).length===String(speedLimit).length);
  assert.ok(!markup.includes('OSM '+speedLimit));
 }
 const {cruisingLimit}=await import('../js/speed.js');

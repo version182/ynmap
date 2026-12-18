@@ -1,5 +1,5 @@
-import {profile,measures} from './profile.js?v=9130';
-import {active,validatePin,vietnamese,headings} from './schedule.js?v=9130';
+import {profile,measures} from './profile.js?v=9140';
+import {active,validatePin,vietnamese,headings} from './schedule.js?v=9140';
 import {loadCustomHazards} from './storage.js';
 // GeoJSON order [longitude, latitude]. Require a directed match, not a radius around a sign.
 const cell=([x,y])=>Math.floor(x*1000)*100000+Math.floor(y*1000);

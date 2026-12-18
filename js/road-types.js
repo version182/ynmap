@@ -1,5 +1,5 @@
-import {frames} from './sign-frames.js?v=9130';
-import {signs} from './sign-data.js?v=9130';
+import {frames} from './sign-frames.js?v=9140';
+import {signs} from './sign-data.js?v=9140';
 // Metadata for user pins and explicitly tagged OSM features.
 const groups=[
  ['Camera','traffic_camera','📷',250,['Camera giao thông','Camera giám sát xử phạt','Camera vượt đèn đỏ','Camera nhận diện biển số','Camera giám sát làn đường','Camera tốc độ trung bình']],
@@ -114,9 +114,11 @@ export function signSvg(h){
   if(h.type==='maxspeed'){
     const n=h.speedLimit;
     if(!Number.isInteger(n)||n<1||n>140)return '';
-    const size=n>=100?39:54;
-    const svg='<svg class="vn-sign speed-face" aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#fff"/><circle cx="50" cy="50" r="42" fill="none" stroke="#df001c" stroke-width="11"/><text x="50" y="'+(n>=100?64:69)+'" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="'+size+'" textLength="'+(n>=100?62:n<10?30:58)+'" lengthAdjust="spacingAndGlyphs" fill="#10151c">'+n+'</text></svg>';
-    return h.approximate?'<span class="osm-face">'+svg+'</span>':svg;
+    // Draw numerals as paths so map transforms and font loading cannot erase them.
+    const digits=['M12 2Q2 2 2 21T12 40T22 21T12 2Z','M5 10L14 3V39','M2 11Q3 2 12 2Q22 2 22 12Q22 18 3 39H22','M3 7Q7 2 13 2Q22 2 21 12Q21 20 11 20Q22 20 22 30Q22 40 12 40Q5 40 2 35','M18 39V3L1 28H23','M21 3H5L3 20Q21 12 22 28Q22 40 12 40Q5 40 2 35','M20 5Q3 -6 2 25Q2 40 12 40Q22 40 22 29Q22 13 3 21','M2 3H22L7 39','M12 20C-2 20 -1 2 12 2C25 2 26 20 12 20C-2 20 -2 40 12 40C26 40 26 20 12 20Z','M4 37Q21 48 22 17Q22 2 12 2Q2 2 2 13Q2 29 21 21'];
+    const text=String(n),scale=text.length===3?.74:1;
+    const paths=[...text].map((digit,i)=>'<path transform="translate('+(i*31-(text.length-1)*15.5-12)+' -21)" d="'+digits[+digit]+'"/>').join('');
+    return '<svg class="vn-sign speed-face" role="img" aria-label="'+text+' km/h" viewBox="0 0 100 100"><title>'+text+' km/h</title><circle cx="50" cy="50" r="44" fill="white" stroke="#df001c" stroke-width="10"/><g transform="translate(50 50) scale('+scale+')" fill="none" stroke="#10151c" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round">'+paths+'</g></svg>';
   }
   let face='';
   const code=h.code||byLabel.get(h.label)?.code||legacy.get(h.label);

@@ -63,3 +63,9 @@ assert.equal(groupSignals([...junction,...ring],18).find(h=>h.type==='roundabout
 const turns912=(await import('../js/restrictions.js')).turnMarkers(JSON.parse(readFileSync('rules/turns.json')));
 assert.ok(turns912.every(h=>graphic(h).includes('<svg')));
 console.log(curbs.length,'curb rules',turns912.length,'junction symbols');
+const speedPins=raw.filter(e=>e.tags.traffic_sign==='maxspeed').flatMap(e=>parseHazardElements([e])).filter(h=>h.type==='maxspeed');
+assert.ok(speedPins.length&&speedPins.every(h=>h.osmNode&&h.speedLimit>0));
+for(const [type,tags] of [['way',{maxspeed:'60'}],['node',{maxspeed:'60'}],['node',{traffic_sign:'yes',maxspeed:'60'}],['node',{traffic_sign:'maxspeed',maxspeed:'implicit'}],['node',{traffic_sign:'VN:P.127[40]',maxspeed:'60'}]]){
+ const list=parseHazardElements([{id:7,type,lat:16,lon:108,tags}]);
+ assert.ok(!list.some(h=>h.type==='maxspeed'));
+}

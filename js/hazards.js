@@ -1,7 +1,7 @@
-import {dimensionMarkers} from './profile.js?v=9130';
-import {turnMarkers} from './restrictions.js?v=9130';
-import {signInfo} from './road-types.js?v=9130';
-import { alongRoute } from './corridor.js?v=9130';
+import {dimensionMarkers} from './profile.js?v=9140';
+import {turnMarkers} from './restrictions.js?v=9140';
+import {signInfo} from './road-types.js?v=9140';
+import { alongRoute } from './corridor.js?v=9140';
 
 export const HAZARDS_PROXY_URL = '/api/hazards';
 
@@ -68,12 +68,12 @@ export function parseHazardElements(elements) {
       if(!sign)continue;
     }
     const parts=sign.replace(/^VN:401,127\[(\d+)\]$/i,'I.401;VN:P.127[$1]').replace(/([RS]\.[EGH]),(\d)/gi,'$1~$2').split(/[;,]/).map(x=>x.replace('~',',')).map(x=>x.trim().replace(/^(?:VN:)?P\.?(127|128|130)(?=\[|$)/i,'VN:P.$1'));
-    if(sign==='yes'&&!t.maxspeed)add('sign','?','Có biển báo · chưa rõ loại',0);
+    if(sign==='yes'||sign==='residential')add('sign','?','Có biển báo · chưa rõ loại',0);
     const named=[...new Set(parts.map(signInfo).filter(item=>item && !(item.code==='P.127' && parseMaxSpeedValue(t.maxspeed))))];
     const signedLimit=parts.filter(x=>/^(?:VN:P\.127\[|maxspeed[:= ])/i.test(x)).map(parseMaxSpeedValue).find(Boolean);
     if(sign==='maxspeed'&&!parseMaxSpeedValue(t.maxspeed)){
       add('sign','?','Biển tốc độ chưa rõ trị số',0);
-      list.at(-1).dimensionCode='P.127';
+      list.at(-1).sourceId=el.id;
     }
     if(t.enforcement==='average_speed')add('traffic_camera','📷','Camera tốc độ trung bình',300);
     else if(t.enforcement==='red_light_camera')add('traffic_camera','📷','Camera vượt đèn đỏ',250);
@@ -90,7 +90,7 @@ export function parseHazardElements(elements) {
     });
     else if(t.highway==='stop'||/^(stop|VN:R\.122)$/i.test(sign))add('stop','🛑','Biển dừng lại',130);
     else if(t.highway==='give_way'||/^give_way$/i.test(sign))add('yield','▽','Biển nhường đường',120);
-    else if(sign&&sign!=='maxspeed'&&sign.toLowerCase()!=='yes'&&!signedLimit&&!t.maxspeed)
+    else if(sign&&sign!=='residential'&&sign!=='maxspeed'&&sign.toLowerCase()!=='yes'&&!signedLimit&&!t.maxspeed)
       add('sign','⚠',({
         city_limit:'Ranh giới khu dân cư',hazard:'Biển cảnh báo nguy hiểm',
         maxspeed:'Biển tốc độ chưa rõ trị số','VN:102':'Biển cấm đi ngược chiều','VN:P.102':'Biển cấm đi ngược chiều',
@@ -160,19 +160,16 @@ export function parseHazardElements(elements) {
       continue;
     }
 
-    const limit = parseMaxSpeedValue(t.maxspeed) || signedLimit;
-    const approximate=el.type==='way';
-    if (limit) {
+    // A road attribute alone is not evidence of a roadside sign.
+    const posted=parts.some(x=>/^maxspeed$/i.test(x)||signInfo(x)?.code==='P.127')||!!signedLimit;
+    const tagLimit=parseMaxSpeedValue(t.maxspeed);
+    const limit=signedLimit||tagLimit;
+    if(el.type==='node'&&posted&&limit&&(!tagLimit||tagLimit===limit)){
       list.push({
-        id: `spd-${el.type}-${el.id}`,
-        type: 'maxspeed',
-        icon: String(limit),
-        label: (approximate?'Đoạn đường OSM · ':'')+`Giới hạn tốc độ ${limit} km/h`,
-        speech: `Đoạn đường giới hạn tốc độ ${limit} ki lô mét giờ.`,
-        alertMeters: approximate?0:180,
-        approximate, speedLimit: limit,
-        lat,
-        lon
+        id:'spd-node-'+el.id,type:'maxspeed',icon:String(limit),
+        label:`Giới hạn tốc độ ${limit} km/h · OSM node ${el.id}`,
+        speech:`Phía trước có biển tốc độ ${limit} ki lô mét giờ.`,
+        alertMeters:180,speedLimit:limit,osmNode:el.id,lat,lon
       });
     }
   }

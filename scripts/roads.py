@@ -64,36 +64,14 @@ for key,points in sorted(groups.items()):
                      lon=round((max(xs)+min(xs))/2,7),tags={'junction':'roundabout'}))
 print(len(groups),'roundabout groups')
 
-# Also extract road WAY segments carrying maxspeed (in VN OSM, speed limits live on WAYs, not NODEs)
-maxspeed_ways = []
-speed_node_ids = set()
-for way in osmium.FileProcessor(sys.argv[1], osmium.osm.WAY).with_filter(osmium.filter.KeyFilter('maxspeed')):
-    hw = way.tags.get('highway')
-    ms = way.tags.get('maxspeed')
-    if not hw or not ms or hw in ('footway','cycleway','path','steps','pedestrian','construction','proposed'):
-        continue
-    if len(way.nodes) < 2:
-        continue
-    mid_ref = way.nodes[len(way.nodes)//2].ref
-    speed_node_ids.add(mid_ref)
-    maxspeed_ways.append((way.id, mid_ref, hw, ms))
-
+# Segment speed limits are indexed separately by speeds.py. Never invent a sign location.
+speed_node_ids=set()
 for w in osmium.FileProcessor(sys.argv[1],osmium.osm.WAY).with_filter(osmium.filter.KeyFilter(*sign_keys)):
     if len(w.nodes):speed_node_ids.add(w.nodes[0].ref)
 speed_coords = {}
 if speed_node_ids:
     for n in osmium.FileProcessor(sys.argv[1], osmium.osm.NODE).with_filter(osmium.filter.IdFilter(list(speed_node_ids))):
         speed_coords[n.id] = (n.location.lat, n.location.lon)
-
-added_speed = 0
-for wid, mid_ref, hw, ms in maxspeed_ways:
-    pos = speed_coords.get(mid_ref)
-    if not pos:
-        continue
-    rows.append(dict(type='way', id=wid, lat=round(pos[0], 7), lon=round(pos[1], 7),
-                     tags={'highway': hw, 'maxspeed': ms}))
-    added_speed += 1
-print(added_speed, 'way maxspeed points in Vietnam OSM extract')
 
 # A sign on a way has an approximate location. Keep it distinguishable from surveyed nodes.
 for w in osmium.FileProcessor(sys.argv[1],osmium.osm.WAY).with_filter(osmium.filter.KeyFilter(*sign_keys)):

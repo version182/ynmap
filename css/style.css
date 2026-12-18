@@ -1207,8 +1207,6 @@ body.nav-active #road-counts,body.pick-map-mode #road-counts,body:has(.detail-ca
 .nav-speed-limit[data-source="Tự đặt"]{border-color:#2563eb;color:#1e40af;background:#eff6ff}
 .nav-speed-limit[data-source="Theo làn"]{font-size:11px;flex-basis:58px;border-color:#e7ad28}
 .nav-speed-limit[data-source="Tự đặt"].speeding{color:white;background:#a64a00;border-color:#ffcb70}
-.osm-face{display:inline-grid;position:relative;vertical-align:middle;place-items:center}
-.road-post .osm-face::after{content:'OSM';position:absolute;top:95%;font:700 8px/1.2 system-ui;color:white;background:#334155;padding:1px 3px;border-radius:4px}
 .road-post .speed-face{height:36px;width:36px}
 .road-post .road-close .speed-face{height:42px;width:42px}
 .nav-speed-limit[data-source="OSM"]{background:white;border:0;flex-basis:50px;width:50px;height:50px}

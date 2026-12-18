@@ -117,11 +117,11 @@ const parsedHazards = parseHazardElements([
   { type: 'node', id: 3, lat: 16.07, lon: 108.23, tags: { railway: 'level_crossing' } },
   { type: 'way', id: 4, center: { lat: 16.08, lon: 108.24 }, tags: { highway: 'primary', maxspeed: '50' } }
 ]);
-assert.equal(parsedHazards.length, 4);
+assert.equal(parsedHazards.length, 3);
 assert.equal(parsedHazards[0].type, 'traffic_signals');
 assert.equal(parsedHazards[1].speedLimit, 60);
 assert.equal(parsedHazards[2].type, 'level_crossing');
-assert.equal(parsedHazards[3].speedLimit, 50);
+assert.ok(!parsedHazards.some(h=>h.type==="maxspeed"));
 
 const shareLink = buildShareRouteUrl('https://ynmap.vercel.app/', {
   destination: { lat: 16.0678, lon: 108.2208, name: 'Cầu Rồng' },
