@@ -29,10 +29,10 @@ function buildHazardsQuery(coordsStr) {
     node["highway"="traffic_signals"](around:45,${coordsStr});
     node["highway"="speed_camera"](around:60,${coordsStr});
     node["railway"="level_crossing"](around:50,${coordsStr});
-    node["traffic_calming"~"^(bump|hump|table)$"](around:40,${coordsStr});
+    node["traffic_calming"](around:40,${coordsStr});
     node["maxspeed"](around:45,${coordsStr});
     way["highway"]["maxspeed"](around:35,${coordsStr});
-    node["traffic_sign"](around:60,${coordsStr});
+    nwr[~"^traffic_sign(:(forward|backward|left|right|both))?$"~"."](around:60,${coordsStr});
     node["highway"~"^(stop|give_way)$"](around:45,${coordsStr});
     node["enforcement"~"^(maxspeed|traffic_signals|red_light_camera)$"](around:65,${coordsStr});
     node["surveillance:type"="camera"]["surveillance:zone"="traffic"](around:65,${coordsStr});
@@ -76,7 +76,7 @@ export default async function handler(req, res) {
   }
 
   const hash = crypto.createHash('sha256').update(coordsStr).digest('hex');
-  const cacheKey = `cache:hazards:v3:${hash}`;
+  const cacheKey = `cache:hazards:v4:${hash}`;
   const cached = await getCache(cacheKey, 600);
   if (cached) {
     res.setHeader('X-Cache', cached.source);

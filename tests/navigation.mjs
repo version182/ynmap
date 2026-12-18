@@ -140,7 +140,7 @@ const slowCam = computeAdaptiveCamera(10);
 const medCam = computeAdaptiveCamera(50);
 const fastCam = computeAdaptiveCamera(90);
 assert.ok(slowCam.zoom > medCam.zoom && medCam.zoom > fastCam.zoom, 'zoom decreases as speed increases');
-assert.ok(slowCam.pitch > fastCam.pitch, 'pitch lowers slightly at highway speed');
+assert.equal(slowCam.pitch,0);assert.equal(fastCam.pitch,0);
 console.log('V7.3 adaptive camera tests OK');
 
 // V7.4 Weather description tests

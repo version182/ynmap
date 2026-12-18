@@ -1,5 +1,5 @@
-import {frames} from './sign-frames.js?v=9110';
-import {signs} from './sign-data.js?v=9110';
+import {frames} from './sign-frames.js?v=9130';
+import {signs} from './sign-data.js?v=9130';
 // Metadata for user pins and explicitly tagged OSM features.
 const groups=[
  ['Camera','traffic_camera','📷',250,['Camera giao thông','Camera giám sát xử phạt','Camera vượt đèn đỏ','Camera nhận diện biển số','Camera giám sát làn đường','Camera tốc độ trung bình']],
@@ -45,8 +45,13 @@ export const book=signs.map(([code,name,file])=>{
 }).sort((a,b)=>a.code.localeCompare(b.code,'vi',{numeric:true}));
 catalog.push(...book);
 export function signInfo(raw){
-  const code=raw.trim().replace(/^(VN|VI):/i,'').split(': ')[0]
+  const code=raw.trim().replace(/^(VN|VI)[:.]/i,'').split(': ')[0]
     .replace(/^R\.413([i-p])$/i,'R.412$1').replace(/^(DP|IE|[IPWRS])(?=\d)/i,'$1.');
+  if(/^(?:P\.)?131$|^no_parking$/i.test(code))return lookup.get('p.131a');
+  if(/^no_stopping$/i.test(code))return lookup.get('p.130');
+  if(code==='stop')return lookup.get('r.122');
+  if(code==='give_way')return lookup.get('w.208');
+  if(code==='maxheight')return lookup.get('p.117');
   const numeric=code.match(/^([1-4])\d\d[a-z]?$/i);
   const key=numeric?['','P','W','R','I'][numeric[1]]+'.'+code:code;
   return lookup.get(key.toLowerCase()) || byName.get(codes.get(code));
@@ -97,6 +102,15 @@ export function pinSelector(){
 }
 
 export function signSvg(h){
+  if(h.symbol&&signInfo(h.symbol))return plate(signInfo(h.symbol));
+  if(h.curbCode)return signSvg(signInfo(h.curbCode));
+  if(h.type==='restriction'){
+    const arrow={no_left_turn:'M50 78V43H24M38 29L24 43L38 57',no_right_turn:'M50 78V43H76M62 29L76 43L62 57',no_u_turn:'M68 76V43A18 18 0 0 0 32 43V66M21 55L32 66L43 55',no_straight_on:'M50 77V23M34 39L50 23L66 39'};
+    const d=arrow[h.kind]||arrow[h.kind?.replace('only_','no_')];
+    if(!d)return '';
+    const ban=h.kind.startsWith('no_');
+    return '<svg class="vn-sign" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" stroke="'+(ban?'#df001c':'white')+'" stroke-width="9" fill="'+(ban?'white':'#0655c7')+'"/><path stroke="'+(ban?'#121826':'white')+'" stroke-width="9" fill="none" d="'+d+'"/>'+(ban?'<path stroke="#df001c" stroke-width="8" d="M19 19L81 81"/>':'')+'</svg>';
+  }
   if(h.type==='maxspeed'){
     const n=h.speedLimit;
     if(!Number.isInteger(n)||n<1||n>140)return '';
@@ -105,7 +119,12 @@ export function signSvg(h){
     return h.approximate?'<span class="osm-face">'+svg+'</span>':svg;
   }
   let face='';
-  if(h.type==='ban' && (h.label==='Cấm dừng và đỗ xe'||h.label==='P.130 · Cấm dừng và đỗ xe'))
+  const code=h.code||byLabel.get(h.label)?.code||legacy.get(h.label);
+  if(['P.131a','P.131b','P.131c'].includes(code)){
+    const bars=code==='P.131b'?[50]:code==='P.131c'?[43,57]:[];
+    face='<circle cx="50" cy="50" r="42" fill="#062797"/>'+bars.map(x=>'<path d="M'+x+' 22v56" stroke="white" stroke-width="8"/>').join('')+'<path d="M20 20L80 80" stroke="#e50021" stroke-width="9"/>';
+  }
+  else if(h.type==='ban' && (h.label==='Cấm dừng và đỗ xe'||h.label==='P.130 · Cấm dừng và đỗ xe'))
     face='<circle cx="50" cy="50" r="42" fill="#062797"/><path d="M20 20L80 80M20 80L80 20" stroke="#e50021" stroke-width="9"/>';
   else if(h.type==='ban' && (h.label==='Cấm sử dụng còi'||h.label==='P.128 · Cấm sử dụng còi'))
     face='<path fill="#111" d="M17 29Q30 43 45 43V52Q30 52 17 65Z"/><path d="M40 45H75C85 45 85 56 75 56H41C33 56 33 65 41 65H62Q72 65 72 56M40 51H84" stroke="#111" fill="none" stroke-width="4"/><path d="M20 20L80 80" stroke="#e50021" stroke-width="8"/>';

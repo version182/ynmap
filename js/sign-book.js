@@ -1,4 +1,4 @@
-import {book,catalog,plate} from './road-types.js?v=9110';
+import {book,catalog,plate} from './road-types.js?v=9130';
 
 const fold=s=>s.normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]/g,'');
 const index=book.map(h=>({h,text:fold(h.code+h.name)}));
@@ -17,6 +17,7 @@ export function openSignBook(pin){
   for(const g of new Set(book.map(h=>h.group)))select.add(new Option(g,g));
   get('header button').onclick=()=>dialog.close();
   dialog.onclose=()=>dialog.remove();
+  let audit;
   function render(){
     const q=fold(input.value);
     const matches=index.filter(({h,text})=>(!select.value||select.value===h.group)&&text.includes(q));
@@ -42,7 +43,7 @@ export function openSignBook(pin){
       };
       card.querySelector('strong').textContent=h.code;
       card.querySelector('div').textContent=h.name;
-      card.querySelector('small').textContent=h.group;
+      card.querySelector('small').textContent=h.group+(audit?' · Thẻ biển OSM: '+(audit.counts[h.code]||'chưa khớp'):'');
       if(pin){
         const btn=document.createElement('button');
         btn.type='button';
@@ -69,4 +70,13 @@ export function openSignBook(pin){
   document.body.append(dialog);
   render();
   dialog.showModal();
+  fetch('/rules/sign-audit.json').then(r=>r.ok?r.json():null).then(data=>{
+    if(!data?.counts||!dialog.open)return;
+    audit=data;
+    const top=list.scrollTop;
+    render();
+    list.scrollTop=top;
+    get('header small').textContent='QCVN 41:2024 · OSM '+data.date;
+  }).catch(()=>{});
+
 }

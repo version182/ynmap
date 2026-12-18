@@ -9,15 +9,21 @@ old = json.loads(target.read_text(encoding='utf-8'))
 keys = ('traffic_sign','traffic_sign:forward','traffic_sign:backward','highway',
         'enforcement','surveillance:zone','surveillance','railway','traffic_calming',
         'maxspeed','crossing','crossing:signals','railway:crossing:light')
-keep = keys + ('direction','traffic_sign:direction','surveillance:type','man_made')
+sign_keys=keys[:3]+('traffic_sign:left','traffic_sign:right','traffic_sign:both')
+keys+=sign_keys[3:]+('hazard','ford','barrier','crossing:markings','railway:crossing:barrier','crossing:barrier')
+keep = keys + ('maxheight','maxwidth','maxlength','maxweight','maxaxleload','overtaking','code') + ('direction','traffic_sign:direction','surveillance:type','man_made')
 nodes = osmium.FileProcessor(sys.argv[1], osmium.osm.NODE).with_filter(osmium.filter.KeyFilter(*keys))
 rows = []
 for n in nodes:
     t = n.tags
     if not (t.get('highway') in ('speed_camera','traffic_signals','stop','give_way','mini_roundabout')
             or t.get('railway') == 'level_crossing'
-            or t.get('traffic_calming') in ('hump','bump','table')
-            or any(k in t for k in keys[:3])
+            or t.get('traffic_calming') not in (None,'no')
+            or t.get('ford') in ('yes','stepping_stones')
+            or t.get('hazard') not in (None,'no')
+            or t.get('barrier') in ('toll_booth','height_restrictor','border_control')
+            or (t.get('highway')=='crossing' and (t.get('crossing') in ('marked','zebra') or t.get('crossing:markings') in ('yes','zebra','lines')))
+            or any(k in t for k in sign_keys)
             or t.get('enforcement') in ('traffic_signals','red_light_camera','maxspeed','average_speed')
             or (t.get('surveillance:type') in ('camera','ALPR') and
                 'traffic' in (t.get('surveillance:zone'),t.get('surveillance')))
@@ -72,7 +78,7 @@ for way in osmium.FileProcessor(sys.argv[1], osmium.osm.WAY).with_filter(osmium.
     speed_node_ids.add(mid_ref)
     maxspeed_ways.append((way.id, mid_ref, hw, ms))
 
-for w in osmium.FileProcessor(sys.argv[1],osmium.osm.WAY).with_filter(osmium.filter.KeyFilter(*keys[:3])):
+for w in osmium.FileProcessor(sys.argv[1],osmium.osm.WAY).with_filter(osmium.filter.KeyFilter(*sign_keys)):
     if len(w.nodes):speed_node_ids.add(w.nodes[0].ref)
 speed_coords = {}
 if speed_node_ids:
@@ -90,13 +96,13 @@ for wid, mid_ref, hw, ms in maxspeed_ways:
 print(added_speed, 'way maxspeed points in Vietnam OSM extract')
 
 # A sign on a way has an approximate location. Keep it distinguishable from surveyed nodes.
-for w in osmium.FileProcessor(sys.argv[1],osmium.osm.WAY).with_filter(osmium.filter.KeyFilter(*keys[:3])):
-    if not w.tags.get('highway') or len(w.nodes)<2:continue
+for w in osmium.FileProcessor(sys.argv[1],osmium.osm.WAY).with_filter(osmium.filter.KeyFilter(*sign_keys)):
+    if not len(w.nodes):continue
     ref=w.nodes[0].ref
     if ref not in speed_coords:
         continue
     lat,lon=speed_coords[ref]
-    rows.append(dict(type='way',id='sign-'+str(w.id),lat=lat,lon=lon,tags={k:w.tags[k] for k in keys[:3] if k in w.tags}))
+    rows.append(dict(type='way',id='sign-'+str(w.id),lat=lat,lon=lon,tags={k:w.tags[k] for k in sign_keys+('maxheight','maxwidth','maxlength','maxweight','maxaxleload') if k in w.tags}))
 if len(rows) < max(14000,len(old['elements'])*.90):
     raise ValueError('Incomplete snapshot')
 def camera_count(items):

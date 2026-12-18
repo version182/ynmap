@@ -1329,3 +1329,8 @@ body.nav-active #gauges{left:max(12px,env(safe-area-inset-left))}
 #route-watch small{display:block;color:#cbd5e1;clear:both}
 @media(min-width:701px) and (max-width:860px){body:not(.nav-active) #route-watch:not([hidden]){width:130px}}
 body.nav-active:has(#nav-alert-strip:not([hidden])) #route-watch{display:none!important}
+.road-post .rule-note{position:absolute;top:96%;left:50%;transform:translateX(-50%);font:700 10px/1.35 system-ui;background:#fff;color:#14213a;border:1px solid #475569;padding:1px 4px;border-radius:4px;white-space:nowrap}
+.map-pick-popup{max-height:65dvh;overflow-y:auto}
+.curb-pins{display:flex;gap:5px;margin-block:6px}
+.curb-pins button{display:grid;place-items:center;flex:1;background:#eff6ff;color:#172033;border:1px solid #bfcde0;border-radius:9px;padding:5px;font:650 12px system-ui}
+.curb-pins .vn-sign{height:36px;width:36px}

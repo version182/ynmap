@@ -1,4 +1,4 @@
-import {holiday,measures} from './profile.js?v=9110';
+import {holiday,measures} from './profile.js?v=9130';
 const days=['Su','Mo','Tu','We','Th','Fr','Sa'];
 const minutes=s=>Number(s.slice(0,2))*60+Number(s.slice(3));
 // Local weekly wall time in Vietnam, independent of browser time zone.

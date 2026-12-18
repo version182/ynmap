@@ -4,6 +4,7 @@ export function inView(source,custom,bounds){
 export function describe(points){
   let lights=0,cameras=0,signs=0,rings=0,limits=0;
   for(const h of points){
+    if(h.feature)continue;
     if(h.type==='restriction'||h.approximate)limits++;
     else if(h.type==='roundabout')rings++;
     else if(h.type==='traffic_signals')lights++;
@@ -36,7 +37,7 @@ export function ringTurns(steps,features){
   return turns;
 }
 export function groupSignals(points, zoom = 0){
-  const keepExactLights = Number.isFinite(zoom) && zoom >= 16.5;
+  const lights=[];
   const rings=points.filter(p=>p.type==='roundabout').sort((a,b)=>Number(b.id.startsWith('turn-'))-Number(a.id.startsWith('turn-')));
   const kept=[];
   for(const p of rings){
@@ -46,9 +47,13 @@ export function groupSignals(points, zoom = 0){
   const rest=[];
   for(const p of points){
     if(p.type==='roundabout')continue;
-    if(!keepExactLights&&p.type==='traffic_signals'&&!p.custom){
+    if(p.type==='traffic_signals'&&!p.custom){
       const near=kept.find(k=>gap(k,p)<52);
       if(near){near.signals++;continue}
+      const close=lights.find(q=>gap(p,q)<(zoom>=18?9:24));
+      if(close){close.signals++;continue}
+      const light={...p,signals:1};
+      lights.push(light);rest.push(light);continue;
     }
     rest.push(p);
   }

@@ -1,23 +1,23 @@
-import {setupDrive} from './drive.js?v=9110';
-import {openProfile} from './profile.js?v=9110';
-import {nationalRules,checkedChoices} from './restrictions.js?v=9110';
-import {configurePin,headings,vietnamese,active} from './schedule.js?v=9110';
-import {openSignBook} from './sign-book.js?v=9110';
-import {installImagery} from './imagery.js?v=9110';
-import {navPoints,inView,describe,ringTurns,groupSignals} from './nearby.js?v=9110';
-import {catalog,pinSelector,signSvg} from './road-types.js?v=9110';
-import {driveTime,uniqueRoutes,alternatives,renderChoices} from './routes.js?v=9110';
-import { alongRoute, numbered } from './corridor.js?v=9110';
-import { getSnapshot } from './stations.js?v=9110';
-import { routePainter } from './guidance.js?v=9110';
-import { NavigationController } from './navigation.js?v=9110';
-import { parseDirectLocationInput } from './places.js?v=9110';
+import {setupDrive} from './drive.js?v=9130';
+import {openProfile} from './profile.js?v=9130';
+import {nationalRules,checkedChoices} from './restrictions.js?v=9130';
+import {configurePin,headings,vietnamese,active} from './schedule.js?v=9130';
+import {openSignBook} from './sign-book.js?v=9130';
+import {installImagery} from './imagery.js?v=9130';
+import {navPoints,inView,describe,ringTurns,groupSignals} from './nearby.js?v=9130';
+import {catalog,pinSelector,signSvg} from './road-types.js?v=9130';
+import {driveTime,uniqueRoutes,alternatives,renderChoices} from './routes.js?v=9130';
+import { alongRoute, numbered } from './corridor.js?v=9130';
+import { getSnapshot } from './stations.js?v=9130';
+import { routePainter } from './guidance.js?v=9130';
+import { NavigationController } from './navigation.js?v=9130';
+import { parseDirectLocationInput } from './places.js?v=9130';
 import {
   roadSnapshot, fetchRouteHazards,
   filterHazardsAlongRoute,
   buildShareRouteUrl,
   parseSharedRouteParams
-} from './hazards.js?v=9110';
+} from './hazards.js?v=9130';
 import {
   DEFAULT_CENTER,
   VIETNAM_BOUNDS_COORDS,
@@ -27,7 +27,7 @@ import {
   MAP_STYLE_LIGHT,
   MAP_STYLE_DARK,
   FUEL_ICON
-} from './config.js?v=9110';
+} from './config.js?v=9130';
 import {
   evaluateOpeningHours,
   evaluateArrivalStatus,
@@ -44,7 +44,7 @@ import {
   pickRecommendedNextStop,
   buildBboxQuery,
   buildRouteOverpassQueries
-} from './geo.js?v=9110';
+} from './geo.js?v=9130';
 import {
   parseOverpassElements,
   isAreaCached,
@@ -57,7 +57,7 @@ import {
   computeStationDetour,
   enrichTopStationsWithDetour,
   searchPlacesApi
-} from './api.js?v=9110';
+} from './api.js?v=9130';
 import {
   loadFavorites,
   saveFavorites,
@@ -75,7 +75,7 @@ import {
   deleteCustomHazard,
   exportUserBackup,
   importUserBackup
-} from './storage.js?v=9110';
+} from './storage.js?v=9130';
 
 const $ = (id) => document.getElementById(id);
 
@@ -133,7 +133,7 @@ const SATELLITE_STYLE = {
 // ===== CHẾ ĐỘ BẢN ĐỒ: SÁNG / TỐI / VỆ TINH =====
 const savedTheme = loadThemePreference();
 const currentHour = new Date().getHours();
-let mapTheme = savedTheme || (currentHour >= 18 || currentHour < 6 ? 'dark' : 'light');
+let mapTheme = savedTheme === 'dark' ? 'dark' : 'light';
 let styleFallbackUsed = false;
 
 function getMapStyleForTheme(theme) {
@@ -163,6 +163,7 @@ const map = new maplibregl.Map({
   zoom: 5.4,
   minZoom: 4.5,
   maxZoom: 19,
+  maxPitch: 0, touchPitch: false,
   maxBounds: VIETNAM_BOUNDS_ARR,
   attributionControl: true
 });
@@ -1207,6 +1208,7 @@ function clearRoute({ keepSearchText = false } = {}) {
   routeController = null;
   paintRoute(null);
   clearRouteHazards();
+  if(areaVisible)refreshAreaRoads();
   $('remove-stop').hidden = true;
   if ($('btn-range-best')) $('btn-range-best').hidden = true;
   if (destinationMarker) { destinationMarker.remove(); destinationMarker = null; }
@@ -1259,7 +1261,6 @@ async function findGasAlongRoute(destination, previous = null, chosen = -1) {
   selectedStationId = null;
   selectedStopStationId = null;
 
-  areaVisible=false;
   $("area-roads").setAttribute("aria-pressed","false");
   clearRouteHazards();
   paintRoute(null);
@@ -1642,7 +1643,7 @@ map.on('zoomend', () => {
   else scheduleBboxLoad(250);
 });
 
-// ===== ĐIỀU HƯỚNG TURN-BY-TURN 3D & TỰ TÌM LẠI ĐƯỜNG =====
+// ===== ĐIỀU HƯỚNG TURN-BY-TURN 2D & TỰ TÌM LẠI ĐƯỜNG =====
 function getActiveTripForNav() {
   if (!routeMode || !currentRoute) return null;
   const stop = getActiveStopStation();
@@ -2003,7 +2004,19 @@ function openMapContextPopup(lngLat) {
       showToast(`Đã sao chép vị trí (${coordStr})!`);
     } catch { /* ignore */ }
   };
-  wrap.append(coordsText, btn, pinType, camBtn, browse, quick, shareLocBtn);
+  const curbPins=document.createElement('div');
+  curbPins.className='curb-pins';
+  for(const code of ['P.130','P.131a']){
+    const item=catalog.find(h=>h.code===code);
+    const pin=document.createElement('button');
+    pin.type='button';
+    pin.innerHTML=signSvg(item);
+    pin.append(item.name);
+    pin.title='Ghim '+item.label;
+    pin.onclick=()=>pinItems([item]);
+    curbPins.append(pin);
+  }
+  wrap.append(coordsText, btn, curbPins, pinType, camBtn, browse, quick, shareLocBtn);
   activeContextPopup = new maplibregl.Popup({ closeButton: true, maxWidth: '220px' })
     .setLngLat(lngLat)
     .setDOMContent(wrap)
@@ -2015,7 +2028,7 @@ map.on('contextmenu', (event) => {
 });
 
 // ===== BIỂN BÁO GIAO THÔNG, ĐÈN ĐỎ & CHIA SẺ LINK LỘ TRÌNH (V6.1) =====
-let areaVisible=false,includeNearby=true,trafficData=null,turnPins=[];
+let areaVisible=true,includeNearby=true,trafficData=null,turnPins=[];
 function withTurns(raw){
   return [...raw.filter(h=>h.type!=='roundabout'),...turnPins];
 }
@@ -2032,7 +2045,7 @@ function displayPoints(){
   if(routeMode&&document.body.classList.contains('nav-active')){
     const zoom=map.getZoom(),mask=$('vehicle').value==='scooter'?2:1;
     const points=navPoints(routeHazards,trafficData,map.getBounds(),mask,includeNearby&&zoom>=14)
-      .filter(h=>{const p=map.project([h.lon,h.lat]);return p.x>=-48&&p.x<=innerWidth+48&&p.y>=-48&&p.y<=innerHeight+48});
+      .filter(h=>{if(h.feature&&zoom<17&&!h.alertMeters)return false;const p=map.project([h.lon,h.lat]);return p.x>=-48&&p.x<=innerWidth+48&&p.y>=-48&&p.y<=innerHeight+48});
     const key=[zoom>=16.5,zoom>=17,mask,...points.map(h=>h.id)].join('|');
     if(key===navPinKey)return;
     resetPins();
@@ -2047,6 +2060,7 @@ function displayPoints(){
   const modeMask=$('vehicle').value==='scooter'?2:1;
   const points=inView(nearby?trafficData||[]:routeHazards,nearby?[...customHazards,...turnPins]:[],bounds).filter(h=>{
     if(h.type==='restriction'&&(!detailed||!(h.mask&modeMask)))return false;
+    if(h.feature&&map.getZoom()<(h.alertMeters?16:17))return false;
     if(h.approximate&&!detailed)return false;
     const p=map.project([h.lon,h.lat]);
     return p.x>=left&&p.x<=innerWidth&&p.y>=top&&p.y<=innerHeight;
@@ -2070,7 +2084,7 @@ async function refreshAreaRoads(){
   if(!data){areaVisible=false;showToast('Chưa tải được dữ liệu giao thông');return}
   trafficData=data;
   $('area-roads').setAttribute('aria-pressed','true');
-  if(map.getZoom()<14){showToast('Phóng to từ mức 14 để xem điểm giao thông');return}
+  if(map.getZoom()<14)return
   displayPoints();
 }
 $('sign-book').onclick=()=>openSignBook();
@@ -2126,6 +2140,18 @@ function renderHazardMarkers() {
   if(!showHazards)return;
   displayPoints();
 }
+let curbTimer;
+function highlightCurb(h){
+  if(!map.isStyleLoaded())return;
+  const id='yn-curb';
+  const data={type:'Feature',properties:{},geometry:{type:'LineString',coordinates:h.curbLine}};
+  if(!map.getSource(id)){
+    map.addSource(id,{type:'geojson',data});
+    map.addLayer({id,type:'line',source:id,paint:{'line-color':'#d6004a','line-width':6,'line-opacity':.82,'line-dasharray':[2,1]}});
+  }else map.getSource(id).setData(data);
+  clearTimeout(curbTimer);
+  curbTimer=setTimeout(()=>map.getSource(id)?.setData({type:'FeatureCollection',features:[]}),10000);
+}
 function drawRoadPins(points){
   const posts=new Map();
   for (const h of groupSignals(points, map.getZoom())) {
@@ -2144,20 +2170,26 @@ function drawRoadPins(points){
         dot.style.background=color;badge.append(dot);
       }
     }
-    if(safeType==='restriction'){badge.textContent=h.spec?'◷ ↱':'OSM ↱';if(h.spec&&!active(h.spec))badge.style.background='#526175'}
+    if(safeType==='restriction'&&h.spec&&!active(h.spec))el.style.opacity='.55';
     const svg=signSvg(h);
     if(svg)el.innerHTML=svg;
     else el.append(badge);
+    if(h.feature||h.curb||h.type==='restriction'){
+      const note=document.createElement('span');
+      note.className='rule-note';
+      note.textContent=h.feature?h.label.split(' · ')[0]:h.curb?(h.timed?'◷ Đoạn':'Đoạn'):(h.spec?'◷ ':'')+['','Ô tô','Xe máy','Hai loại xe'][h.mask];
+      el.append(note);
+    }
     if(safeType==='roundabout'){
       el.classList.add('ring-pin');
       badge.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="white"><defs></defs>'+[0,120,240].map(a=>'<g transform="rotate('+a+' 12 12)"><path d="M20 12A8 8 0 0 0 14 4.25" fill="none" stroke="white" stroke-width="2.4"/><path d="M10 4 16 1 15 8Z"/></g>').join('')+'</svg>';
       if(h.exit||h.signals){
         const caption=document.createElement('span');
         caption.className='ring-caption';
-        caption.textContent=(h.exit?'Lối '+h.exit:'Vòng xuyến')+(h.signals?' · 🚦':'');
+        caption.textContent=(h.exit?'Lối '+h.exit:'Vòng xuyến')+(h.signals?' · 🚦 ×'+h.signals:'');
         el.append(caption);
       }
-    }else if(map.getZoom()>=17&&safeType!=='traffic_signals'&&safeType!=='restriction'&&!h.approximate){
+    }else if(map.getZoom()>=17&&safeType!=='traffic_signals'&&safeType!=='restriction'&&!h.approximate&&!h.feature){
       const label=document.createElement('span');
       label.className='road-caption';
       label.textContent=h.label.split(' · ')[0];
@@ -2175,6 +2207,7 @@ function drawRoadPins(points){
         showToast('Đã xóa điểm cảnh báo cá nhân.');
         return;
       }
+      if(h.curb)highlightCurb(h);
       showToast(h.icon+" "+el.title);
     });
     const key=h.lat+','+h.lon;
@@ -2311,7 +2344,7 @@ $('btn-nearest-fuel')?.addEventListener('click', async () => {
   }
 });
 
-// Nút đưa bản đồ về hướng Bắc khi người dùng tự xoay/nghiêng 3D
+// Nút đưa bản đồ về hướng Bắc khi người dùng tự xoay/nghiêng 2D
 function syncNorthResetButton() {
   const btn = $('btn-reset-north');
   if (!btn) return;
@@ -2359,7 +2392,7 @@ $('backup-file-input')?.addEventListener('change', async (e) => {
 
 // ===== KHỞI ĐỘNG =====
 async function initialize() {
-  setMapStatus('Bản đồ 3D Việt Nam · đang xác định vị trí của bạn...', 'loading');
+  setMapStatus('Bản đồ 2D Việt Nam · đang xác định vị trí của bạn...', 'loading');
   requestUserLocation({ recenter: true, silent: true });
 
   const shared = parseSharedRouteParams(window.location.search);
@@ -2521,7 +2554,7 @@ map.on('dragstart', () => {
   mapEl.addEventListener('touchend', cancelPress, { passive: true });
   mapEl.addEventListener('touchcancel', cancelPress, { passive: true });
 })();
-// ===== V7.3: CHỌN NHANH CÂY XĂNG PHÍA TRƯỚC NGAY KHI ĐANG DẪN ĐƯỜNG 3D =====
+// ===== V7.3: CHỌN NHANH CÂY XĂNG PHÍA TRƯỚC NGAY KHI ĐANG DẪN ĐƯỜNG 2D =====
 function renderNavFuelSheet() {
   const sheet = $('nav-fuel-sheet');
   const list = $('nav-fuel-list');

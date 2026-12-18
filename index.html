@@ -8,13 +8,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="YNMap" />
-  <meta name="description" content="Bản đồ tìm kiếm cây xăng gần bạn, dẫn đường 3D MapLibre, giọng nói tiếng Việt và PWA tại Việt Nam." />
+  <meta name="description" content="Bản đồ tìm kiếm cây xăng gần bạn, dẫn đường 2D MapLibre, giọng nói tiếng Việt và PWA tại Việt Nam." />
   <title>Bản đồ Cây Xăng · YNMap</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
-  <link rel="stylesheet" href="./css/style.css?v=9110" />
+  <link rel="stylesheet" href="./css/style.css?v=9130" />
 </head>
 <body>
   <div id="map" aria-label="Bản đồ cây xăng"></div>
@@ -35,7 +35,7 @@
       <button id="nav-more" type="button" class="nav-ctrl-btn" aria-label="Công cụ dẫn đường" aria-expanded="false" aria-controls="drive-actions">•••</button>
       <div class="nav-top-actions" id="drive-actions">
         <button id="btn-nav-mute" class="nav-ctrl-btn" type="button" title="Tắt giọng nói" aria-label="Bật hoặc tắt giọng nói">🔊</button>
-        <button id="btn-nav-compass" class="nav-ctrl-btn" type="button" title="Đang xoay 3D theo hướng xe" aria-label="Chuyển chế độ xoay bản đồ">🧭</button>
+        <button id="btn-nav-compass" class="nav-ctrl-btn" type="button" title="Đang xoay 2D theo hướng xe" aria-label="Chuyển chế độ xoay bản đồ">🧭</button>
         <button id="btn-sim-speed" class="nav-ctrl-btn" type="button" hidden title="Đổi tốc độ mô phỏng">1x</button>
         <button id="btn-nav-fuel" class="nav-ctrl-btn nav-fuel-btn" type="button" title="Tìm nhanh cây xăng phía trước để ghé ngay" aria-label="Cây xăng phía trước">⛽</button>
         <button id="btn-nav-pin-cam" class="nav-ctrl-btn" type="button" title="Ghim camera tốc độ tại vị trí hiện tại" aria-label="Ghim camera tốc độ">+📷</button>
@@ -47,7 +47,7 @@
   </header>
 
 
-  <!-- Bảng chọn nhanh cây xăng phía trước khi đang dẫn đường 3D (V7.3) -->
+  <!-- Bảng chọn nhanh cây xăng phía trước khi đang dẫn đường 2D (V7.3) -->
   <section id="nav-fuel-sheet" class="nav-fuel-sheet" aria-label="Cây xăng phía trước" hidden>
     <div class="nav-fuel-head">
       <strong>⛽ Trạm xăng phía trước dọc tuyến</strong>
@@ -145,7 +145,7 @@
           <span id="road-summary"></span><div id="trip-options" role="group" aria-label="Chọn tuyến đường"></div>
           <span id="route-weather" class="route-weather" hidden></span>
           <div class="trip-tools">
-            <button type="button" id="btn-start-nav" class="nav-btn-start">▶ Bắt đầu</button><button type="button" id="btn-sim-nav" class="nav-btn-sim" title="Mô phỏng chạy thử 3D dọc tuyến">▷ Chạy thử</button>
+            <button type="button" id="btn-start-nav" class="nav-btn-start">▶ Bắt đầu</button><button type="button" id="btn-sim-nav" class="nav-btn-sim" title="Mô phỏng chạy thử 2D dọc tuyến">▷ Chạy thử</button>
             <select id="route-choice" aria-label="Ưu tiên tuyến đường"><option value="short">Ngắn hợp lý</option><option value="fast">Ít thời gian hơn</option><option value="manual" disabled>Tự chọn</option></select>
             <button type="button" id="fit-trip">Toàn tuyến</button><button type="button" id="btn-reverse-route" title="Đảo chiều lộ trình (khứ hồi)">⇄ Đảo chiều</button><button type="button" id="btn-toggle-hazards" class="hazard-toggle-btn active" title="Hiện hoặc ẩn biển báo, đèn giao thông">🚦 Biển báo</button><button type="button" id="btn-share-route" title="Chia sẻ link lộ trình">🔗 Chia sẻ</button>
           </div>
@@ -204,7 +204,7 @@
     </div>
 
     <div class="panel-foot">
-      <div>Bản đồ: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM</a> · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a><span id="snapshot-date"> · V9.11</span></div>
+      <div>Bản đồ: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM</a> · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a><span id="snapshot-date"> · V9.13</span></div>
       <div class="backup-links"><button id="btn-export-backup" type="button">⬇ Sao lưu</button> · <button id="btn-import-backup" type="button">⬆ Khôi phục</button><input id="backup-file-input" type="file" accept="application/json,.json" hidden /></div>
     </div>
   </aside>
@@ -249,7 +249,7 @@
 
   <div id="map-status" class="map-status" role="status">
     <span id="status-dot" class="status-dot"></span>
-    <span id="status-text">Đang khởi tạo bản đồ 3D...</span>
+    <span id="status-text">Đang khởi tạo bản đồ 2D...</span>
   </div>
 
   <section id="road-counts" hidden aria-label="Dữ liệu giao thông">
@@ -275,6 +275,6 @@
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
-  <script type="module" src="./js/main.js?v=9110"></script>
+  <script type="module" src="./js/main.js?v=9130"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
-import {signSvg} from './road-types.js?v=9110';
-import {reminder} from './profile.js?v=9110';
-import {currentSpeedLimit,speedDisplay} from './speed.js?v=9110';
-import {active as ruleActive} from './schedule.js?v=9110';
+import {signSvg} from './road-types.js?v=9130';
+import {reminder} from './profile.js?v=9130';
+import {currentSpeedLimit,speedDisplay} from './speed.js?v=9130';
+import {active as ruleActive} from './schedule.js?v=9130';
 import { distanceKm, lineLengthKm, pointAlongLine } from './geo.js';
 import { buildLaneStripElement } from './guidance.js';
 
@@ -242,13 +242,13 @@ export class VoiceAnnouncer {
 
 export function computeAdaptiveCamera(speedKmh) {
   const s = Number.isFinite(speedKmh) ? Math.max(0, speedKmh) : 0;
-  if (s <= 20) return { zoom: 17.6, pitch: 54 };
+  if (s <= 20) return { zoom: 17.6, pitch: 0 };
   if (s <= 50) {
     const t = (s - 20) / 30;
-    return { zoom: +(17.6 - t * 0.7).toFixed(2), pitch: Math.round(54 - t * 4) };
+    return { zoom: +(17.6 - t * 0.7).toFixed(2), pitch: 0 };
   }
   const t = Math.min(1, (s - 50) / 40);
-  return { zoom: +(16.9 - t * 1.3).toFixed(2), pitch: Math.round(50 - t * 8) };
+  return { zoom: +(16.9 - t * 1.3).toFixed(2), pitch: 0 };
 }
 
 export class NavigationController {
@@ -314,7 +314,7 @@ export class NavigationController {
       }
       this._updateArrowRotation();
       this._syncButtons();
-      this.onToast?.(this.rotateWithHeading ? 'Bản đồ 3D tự xoay theo hướng xe.' : 'Đã khóa bản đồ theo hướng Bắc.');
+      this.onToast?.(this.rotateWithHeading ? 'Bản đồ 2D tự xoay theo hướng xe.' : 'Đã khóa bản đồ theo hướng Bắc.');
     });
     this._el('btn-nav-recenter')?.addEventListener('click', () => {
       this.followUser = true;
@@ -344,7 +344,7 @@ export class NavigationController {
     if (compassBtn) {
       compassBtn.classList.toggle('north-lock', !this.rotateWithHeading);
       compassBtn.textContent = this.rotateWithHeading ? '🧭' : 'N↑';
-      compassBtn.title = this.rotateWithHeading ? 'Đang xoay 3D theo hướng xe' : 'Đang khóa hướng Bắc';
+      compassBtn.title = this.rotateWithHeading ? 'Đang xoay 2D theo hướng xe' : 'Đang khóa hướng Bắc';
     }
     const recenterBtn = this._el('btn-nav-recenter');
     if (recenterBtn) {
@@ -499,7 +499,7 @@ export class NavigationController {
     document.body.classList.add('nav-active');
     this._el('nav-top')?.classList.add('show');
     this._el('nav-bottom')?.classList.add('show');
-    this._setNavNote('Chế độ chạy thử 3D');
+    this._setNavNote('Chế độ chạy thử 2D');
     this._syncButtons();
 
     this.voice.unlock();

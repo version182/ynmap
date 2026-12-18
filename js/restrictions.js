@@ -1,5 +1,5 @@
-import {profile,measures} from './profile.js?v=9110';
-import {active,validatePin,vietnamese,headings} from './schedule.js?v=9110';
+import {profile,measures} from './profile.js?v=9130';
+import {active,validatePin,vietnamese,headings} from './schedule.js?v=9130';
 import {loadCustomHazards} from './storage.js';
 // GeoJSON order [longitude, latitude]. Require a directed match, not a radius around a sign.
 const cell=([x,y])=>Math.floor(x*1000)*100000+Math.floor(y*1000);
@@ -138,7 +138,7 @@ export function turnMarkers(rows){
     const angle=Math.atan2((lon-x)*Math.cos(lat*Math.PI/180),lat-y)*4/Math.PI;
     const heading=headings[(Math.round(angle)+8)%8];
     const vehicle=['','ô tô','xe máy','ô tô và xe máy'][mask];
-    return {id:'junction-'+id+'-'+mask,lat,lon,mask,type:'restriction',icon:'↱',
+    return {id:'junction-'+id+'-'+mask,lat,lon,mask,kind,type:'restriction',icon:'↱',
       label:'Nút giao OSM · '+turnNames[kind]+' · '+vehicle+' đi về hướng '+heading+(spec?' · '+vietnamese(spec)+' (giờ VN)':''),spec,alertMeters:0};
   });
 }
