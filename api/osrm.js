@@ -60,9 +60,20 @@ export default async function handler(req, res) {
   const shape = req.query?.shape === 'true' && normalizedCoords.split(';').length === 3;
   const auto=vehicle==='car'&&alternatives&&req.query?.engine==='valhalla';
   const guide=vehicle==='scooter'&&req.query?.engine==='checkpoints'&&normalizedCoords.split(';').length===2;
+  let avoid=[];
+  if(vehicle==='scooter'&&!guide&&req.query?.avoid){
+    try{
+      const pairs=String(req.query.avoid).split(';');
+      if(pairs.length>4)throw Error();
+      avoid=pairs.map(pair=>{
+        const [lon,lat]=parseAndValidateVietnamCoords(pair+';'+pair).split(';')[0].split(',').map(Number);
+        return {lon,lat};
+      });
+    }catch{return res.status(400).json({error:'Invalid avoidance point'})}
+  }
   const hash = crypto
     .createHash('sha256')
-    .update(`${guide}|${auto}|${vehicle}|${normalizedCoords}|${overview}|${geometries}|${alternatives}|${steps}|${shape}`)
+    .update(`${JSON.stringify(avoid)}|${guide}|${auto}|${vehicle}|${normalizedCoords}|${overview}|${geometries}|${alternatives}|${steps}|${shape}`)
     .digest('hex');
   const cacheKey = `cache:osrm:v4:${hash}`;
 
@@ -87,6 +98,7 @@ export default async function handler(req, res) {
         locations, costing:'motor_scooter', format:'osrm', shape_format:'geojson',
         costing_options:{motor_scooter:{top_speed:50,use_primary:0.5}}
       };
+      if(avoid.length)request.exclude_locations=avoid;
       if(auto){
         request.costing='auto';
         delete request.costing_options;
@@ -95,6 +107,7 @@ export default async function handler(req, res) {
         // The guide is never navigated. Use it only to locate intermediate road points.
         request.costing='auto';
         delete request.format;
+        request.shape_format='polyline6';
         request.directions_type='none';
         request.generalize=100;
         request.costing_options={auto:{use_highways:0,use_tolls:0}};
@@ -110,6 +123,15 @@ export default async function handler(req, res) {
       signal: controller.signal
     });
 
+    if(!upstream.ok && vehicle==='scooter' && upstream.status!==429){
+      const failure=await upstream.json().catch(()=>({}));
+      res.setHeader('Cache-Control','no-store');
+      if(failure.code==='DistanceExceeded'||Number(failure.error_code)===154)
+        return res.status(422).json({code:'DistanceExceeded'});
+      if(['NoRoute','NoSegment','NoSuitableEdges'].includes(failure.code)||[170,171,442].includes(Number(failure.error_code)))
+        return res.status(422).json({code:'NoRoute'});
+      return res.status(502).json({error:'Scooter routing failed',upstream:upstream.status});
+    }
     if (upstream.status === 429 || upstream.status >= 500) {
       res.setHeader('Cache-Control', 'no-store');
       return res.status(upstream.status === 429 ? 429 : 502).json({

@@ -1,6 +1,6 @@
-import {nationalRules,checkedChoices} from './restrictions.js?v=9140';
-import {checkpoints,combine,km} from './segments.js?v=9140';
-import {localStations,rememberRegion,cachedRegion} from './stations.js?v=9140';
+import {nationalRules,checkedChoices} from './restrictions.js?v=9150';
+import {checkpoints,combine,km} from './segments.js?v=9150';
+import {localStations,rememberRegion,cachedRegion} from './stations.js?v=9150';
 import {
   OVERPASS_PROXY_URL,
   OSRM_PROXY_URL,
@@ -174,29 +174,75 @@ async function splitRide(from,to,via,signal,progress){
     if(end===via)stationIndex=parts.length;
     from=end;
   }
-  const ride=combine(parts,stationIndex);
-  const choices=checkedChoices(ride.choices,'scooter',await nationalRules(ride.choices));
-  signal?.throwIfAborted();
-  return {...choices[0],choices};
+  const avoided=new Map();
+  for(let retry=0;;retry++){
+    const ride=combine(parts,stationIndex);
+    const rules=await nationalRules(ride.choices);
+    signal?.throwIfAborted();
+    try{
+      const choices=checkedChoices(ride.choices,'scooter',rules);
+      return {...choices[0],choices};
+    }catch(err){
+      if(!err.blocked||retry>=6)throw err;
+      let pos=err.blocked.at;
+      const i=parts.findIndex(p=>(pos-=p.geometry.coordinates.length-1)<=0);
+      if(i<0)throw err;
+      const avoid=avoidMore(avoided.get(i)||[],err);
+      avoided.set(i,avoid);
+      const line=parts[i].geometry.coordinates;
+      progress?.('Đang tìm đường tránh cho chặng '+(i+1)+'…');
+      parts[i]=await fetchOsrmLeg([...line[0]].reverse(),[...line.at(-1)].reverse(),signal,
+        {vehicle:'scooter',includeGeometry:true,segment:true,avoid});
+    }
+  }
 }
 
-export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { vehicle = "car", segment=false, progress, engine="default", includeGeometry = false, preferShorter = false, via = null, shape = false, alternatives = preferShorter } = {}) {
+function avoidMore(previous,error){
+  const key=error.blocked.point.join(',');
+  if(previous.length>=4||previous.includes(key))throw error;
+  return [...previous,key];
+
+}
+
+export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { vehicle = "car", avoid=[], segment=false, progress, engine="default", includeGeometry = false, preferShorter = false, via = null, shape = false, alternatives = preferShorter } = {}) {
   const overview = includeGeometry ? 'full' : 'false';
   const geometries = includeGeometry ? 'geojson' : 'polyline';
   const coords = [fromLatLon,via,toLatLon].filter(Boolean).map(([lat,lon])=>lon+','+lat).join(';');
-  const url = `${OSRM_PROXY_URL}?engine=${engine}&vehicle=${vehicle}&coords=${encodeURIComponent(coords)}&overview=${overview}&geometries=${geometries}&alternatives=${alternatives}&steps=${includeGeometry}&shape=${shape}`;
+  const url = `${OSRM_PROXY_URL}?engine=${engine}&vehicle=${vehicle}&coords=${encodeURIComponent(coords)}&overview=${overview}&geometries=${geometries}&alternatives=${alternatives}&steps=${includeGeometry}&shape=${shape}`+(avoid.length?"&avoid="+encodeURIComponent(avoid.join(";")):"");
 
-  const res = await fetchWithTimeout(url, { headers: { Accept: 'application/json' } }, shape ? 3500 : 40000, signal);
-  if(res.status===422&&vehicle==='scooter'&&!segment){
-    const info=await res.json().catch(()=>({}));
-    if(info.code==='DistanceExceeded')return splitRide(fromLatLon,toLatLon,via,signal,progress);
+  const bike=vehicle==='scooter';
+  const canSplit=bike&&!segment;
+  const split=()=>splitRide(fromLatLon,toLatLon,via,signal,progress);
+  let data;
+  for(let attempt=0;attempt<(bike?2:1);attempt++){
+    signal?.throwIfAborted();
+    const request=attempt?url.replace('alternatives=true','alternatives=false'):url;
+    let res;
+    try{
+      res=await fetchWithTimeout(request,{headers:{Accept:'application/json'}},shape?3500:40000,signal);
+      data=await res.json().catch(()=>null);
+    }catch(error){
+      if(!bike||signal?.aborted||error.name==='AbortError')throw error;
+    }
+    signal?.throwIfAborted();
+    if(res?.status===429)throw Error('Dịch vụ chỉ đường đang giới hạn lượt tìm. Vui lòng thử lại sau.');
+    if(data?.code==='DistanceExceeded'&&canSplit)return split();
+    if(res?.ok&&data?.code==='Ok'&&Array.isArray(data.routes)&&data.routes.length)break;
+    const temporary=!res||res.status>=500||res.status===408||(res.ok&&!data);
+    if(!bike||!temporary){
+      if(canSplit&&via&&data?.code==='NoRoute')return split();
+      throw Error(bike?'Không tìm được tuyến xe máy phù hợp. Kiểm tra điểm đi và điểm đến.':'Không tìm được tuyến ô tô.');
+    }
+    if(attempt){
+      if(canSplit&&(via||km(fromLatLon,toLatLon)>125))return split();
+      throw Error('Chưa kết nối được dịch vụ xe máy'+(res?' (HTTP '+res.status+')':'')+'. Vui lòng thử lại.');
+    }
+    progress?.('Đang thử lại với một tuyến xe máy…');
+    await new Promise(resolve=>setTimeout(resolve,350));
   }
-  if (!res.ok) throw new Error(`Dịch vụ chỉ đường ${vehicle==="scooter"?"xe máy":"ô tô"} gặp lỗi (HTTP ${res.status})`);
-  const data = await res.json();
-  if (data.code !== 'Ok' || !data.routes?.length) throw new Error('Không tìm được tuyến đường.');
 
   let choices=data.routes.filter(r=>Number.isFinite(r.distance)&&r.distance>0&&Number.isFinite(r.duration)&&r.duration>0
-    && (!includeGeometry || r.geometry?.coordinates?.length>=2)
+    && (!includeGeometry || (Array.isArray(r.geometry?.coordinates)&&r.geometry.coordinates.length>=2&&r.geometry.coordinates.every(p=>Array.isArray(p)&&Number.isFinite(p[0])&&Number.isFinite(p[1]))))
     && (!shape || r.legs?.length===1)).map(route=>({
       distanceKm: route.distance/1000, durationMin:route.duration/60,
       steps:(route.legs||[]).flatMap(l=>l.steps||[]),firstLeg:route.legs?.[0],
@@ -204,7 +250,13 @@ export async function fetchOsrmLeg(fromLatLon, toLatLon, signal, { vehicle = "ca
     }));
   if(!choices.length)throw Error('Không có tuyến đường hợp lệ.');
   if(includeGeometry && !segment){
-    choices=checkedChoices(choices,vehicle,await nationalRules(choices));
+    const rules=await nationalRules(choices);
+    signal?.throwIfAborted();
+    try{choices=checkedChoices(choices,vehicle,rules)}
+    catch(error){
+      if(!bike||!error.blocked)throw error;
+      return fetchOsrmLeg(fromLatLon,toLatLon,signal,{vehicle,via,includeGeometry,preferShorter,progress,avoid:avoidMore(avoid,error)});
+    }
     signal?.throwIfAborted();
   }
   return {...chooseTrip(choices,preferShorter),choices};
@@ -308,7 +360,7 @@ export async function enrichTopStationsWithDetour(candidates, originLatLon, dest
     ...pool.filter(s => s.openingHours.state !== 'closed'),
     ...pool.filter(s => s.openingHours.state === 'closed')
   ];
-  const topK = prioritized.slice(0, DETOUR_TOP_K);
+  const topK = prioritized.slice(0, baseRoute.vehicle==='scooter'?2:DETOUR_TOP_K);
   const rest = candidates.filter(s => !topK.some(t => t.id === s.id));
   const destLatLon = [destination.lat, destination.lon];
 

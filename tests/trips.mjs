@@ -46,3 +46,32 @@ assert.deepEqual(requests,['scooter','scooter']);
 globalThis.fetch=async()=>new Response('',{status:502});
 await assert.rejects(compareTrips(from,to,undefined,'scooter'),/xe máy/);
 console.log('Scooter and stop OK');
+
+// Motorcycle recovery must never silently switch to a driving route.
+const calls=[];
+const respond=async url=>{
+  const q=new URL(url,'https://localhost').searchParams;
+  calls.push(q);
+  assert.equal(q.get('vehicle'),'scooter');
+  const coordinates=q.get('coords').split(';').map(v=>v.split(',').map(Number));
+  return Response.json({code:'Ok',routes:[{distance:1500,duration:200,geometry:{coordinates},legs:[{distance:1500,duration:200,steps:[]}]}]});
+};
+global.fetch=async url=>{
+ if(!calls.length){calls.push(new URL(url,'https://localhost').searchParams);return new Response('busy',{status:502})}
+ return respond(url);
+};
+assert.equal((await compareTrips(from,to,null,'scooter'))[0].distanceKm,1.5);
+assert.deepEqual(calls.map(q=>q.get('alternatives')),['true','false']);
+global.fetch=async url=>new URL(url,'https://localhost').searchParams.get('coords').split(';').length===3?Response.json({code:'NoRoute'},{status:422}):respond(url);
+const joined=await computeStationDetour({lat:16.07,lon:108.214},from,to,{...main,vehicle:'scooter'});
+assert.equal(joined.legToStationKm,1.5);
+assert.equal(joined.viaDistanceKm,3);
+let n=0;
+global.fetch=async()=>{n++;return new Response(null,{status:429})};
+await assert.rejects(compareTrips(from,to,null,'scooter'),/giới hạn/);
+assert.equal(n,1);
+const ctrl=new AbortController();
+global.fetch=async()=>{n++;ctrl.abort();return new Response(null,{status:503})};
+await assert.rejects(compareTrips(from,to,ctrl.signal,'scooter'),{name:'AbortError'});
+assert.equal(n,2);
+console.log('Scooter retry, station join, rate limit and abort OK');

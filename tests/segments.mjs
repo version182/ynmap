@@ -33,3 +33,13 @@ assert.equal(r.steps.length,2);
 assert.equal(r.geometry.coordinates.length,3);
 assert.throws(()=>combine([r,r]),/Không nối/);
 console.log('DistanceExceeded and scooter-only joins OK');
+let exclude;
+global.fetch=async url=>{
+ const q=JSON.parse(new URL(url).searchParams.get('json'));
+ exclude=q.exclude_locations;
+ assert.equal(q.costing,'motor_scooter');
+ return Response.json({code:'Ok',routes:[]});
+};
+const out={setHeader(){},status(code){this.code=code;return this},json(data){this.body=data}};
+await handler({method:'GET',headers:{'sec-fetch-site':'same-origin'},query:{vehicle:'scooter',coords:'108,16;108,13.5',avoid:'108,14.5'}},out);
+assert.deepEqual(exclude,[{lon:108,lat:14.5}]);

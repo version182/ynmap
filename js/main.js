@@ -1,23 +1,23 @@
-import {setupDrive} from './drive.js?v=9140';
-import {openProfile} from './profile.js?v=9140';
-import {nationalRules,checkedChoices} from './restrictions.js?v=9140';
-import {configurePin,headings,vietnamese,active} from './schedule.js?v=9140';
-import {openSignBook} from './sign-book.js?v=9140';
-import {installImagery} from './imagery.js?v=9140';
-import {navPoints,inView,describe,ringTurns,groupSignals} from './nearby.js?v=9140';
-import {catalog,pinSelector,signSvg} from './road-types.js?v=9140';
-import {driveTime,uniqueRoutes,alternatives,renderChoices} from './routes.js?v=9140';
-import { alongRoute, numbered } from './corridor.js?v=9140';
-import { getSnapshot } from './stations.js?v=9140';
-import { routePainter } from './guidance.js?v=9140';
-import { NavigationController } from './navigation.js?v=9140';
-import { parseDirectLocationInput } from './places.js?v=9140';
+import {setupDrive} from './drive.js?v=9150';
+import {openProfile} from './profile.js?v=9150';
+import {nationalRules,checkedChoices} from './restrictions.js?v=9150';
+import {configurePin,headings,vietnamese,active} from './schedule.js?v=9150';
+import {openSignBook} from './sign-book.js?v=9150';
+import {installImagery} from './imagery.js?v=9150';
+import {navPoints,inView,describe,ringTurns,groupSignals} from './nearby.js?v=9150';
+import {catalog,pinSelector,signSvg} from './road-types.js?v=9150';
+import {driveTime,uniqueRoutes,alternatives,renderChoices} from './routes.js?v=9150';
+import { alongRoute, numbered } from './corridor.js?v=9150';
+import { getSnapshot } from './stations.js?v=9150';
+import { routePainter } from './guidance.js?v=9150';
+import { NavigationController } from './navigation.js?v=9150';
+import { parseDirectLocationInput } from './places.js?v=9150';
 import {
   roadSnapshot, fetchRouteHazards,
   filterHazardsAlongRoute,
   buildShareRouteUrl,
   parseSharedRouteParams
-} from './hazards.js?v=9140';
+} from './hazards.js?v=9150';
 import {
   DEFAULT_CENTER,
   VIETNAM_BOUNDS_COORDS,
@@ -27,7 +27,7 @@ import {
   MAP_STYLE_LIGHT,
   MAP_STYLE_DARK,
   FUEL_ICON
-} from './config.js?v=9140';
+} from './config.js?v=9150';
 import {
   evaluateOpeningHours,
   evaluateArrivalStatus,
@@ -44,7 +44,7 @@ import {
   pickRecommendedNextStop,
   buildBboxQuery,
   buildRouteOverpassQueries
-} from './geo.js?v=9140';
+} from './geo.js?v=9150';
 import {
   parseOverpassElements,
   isAreaCached,
@@ -57,7 +57,7 @@ import {
   computeStationDetour,
   enrichTopStationsWithDetour,
   searchPlacesApi
-} from './api.js?v=9140';
+} from './api.js?v=9150';
 import {
   loadFavorites,
   saveFavorites,
@@ -75,7 +75,7 @@ import {
   deleteCustomHazard,
   exportUserBackup,
   importUserBackup
-} from './storage.js?v=9140';
+} from './storage.js?v=9150';
 
 const $ = (id) => document.getElementById(id);
 
@@ -512,7 +512,7 @@ function showTrip(stop) {
   updateStationDistances();
   updateFuelRangeBanner();
   setMapStatus(stations.length + ' trạm dọc tuyến', 'ok');
-  fitTrip();
+  if(!document.body.classList.contains('nav-active'))fitTrip();
 }
 
 let routeTarget = null;
@@ -521,6 +521,7 @@ $('vehicle-profile').onclick=()=>openProfile($('vehicle').value,()=>{
   if(routeTarget)findGasAlongRoute(routeTarget.destination,{origin:routeTarget.origin});
 });
 $('vehicle').onchange = () => {
+  clearDetourLayer();
   if(!routeTarget && areaVisible)refreshAreaRoads();
   if (routeTarget) findGasAlongRoute(routeTarget.destination, { origin: routeTarget.origin });
   else $('detail-card').classList.remove('show');
@@ -822,19 +823,6 @@ async function previewStationRoute(station) {
   const ctrl = detourController = new AbortController();
 
   if (routeMode && currentRoute?.line && currentRoute?.destination) {
-    if (typeof window.turf?.point === 'function' && typeof window.turf?.nearestPointOnLine === 'function') {
-      try {
-        const pt = window.turf.point([station.lon, station.lat]);
-        const nearest = window.turf.nearestPointOnLine(currentRoute.line, pt);
-        if (nearest?.geometry?.coordinates) {
-          setBranchGeometry({
-            type: 'LineString',
-            coordinates: [nearest.geometry.coordinates, [station.lon, station.lat]]
-          }, { dashed: true });
-        }
-      } catch { /* ignore */ }
-    }
-
     if (station.detour?.geometry) {
       setBranchGeometry(station.detour.geometry, { dashed: true });
       return;
@@ -851,7 +839,12 @@ async function previewStationRoute(station) {
       const legDist = distanceLabel(trip.legToStationKm);
       $('detail-distance').textContent =
         `Cách điểm đi ~${legDist} (mốc tuyến ${distanceLabel(station.routeProgressKm)}) · Rẽ thực tế: ${extraDist}, ${extraTime} (${sideLabel(station.routeSide)}).`;
-    } catch { /* giữ nhánh tạm */ }
+     } catch (error) {
+      if(req===detourRequestId&&!ctrl.signal.aborted){
+        clearDetourLayer();
+        $('detail-distance').textContent='Chưa xác định được đường ghé trạm. '+error.message;
+      }
+    }
     return;
   }
 
@@ -1274,7 +1267,7 @@ async function findGasAlongRoute(destination, previous = null, chosen = -1) {
   setBusy($('btn-search'), true, 'Đang tìm...');
 
   try {
-    const choices = previous?.choices || uniqueRoutes(await compareTrips(origin, [destination.lat, destination.lon], controller.signal, vehicle,msg=>{if(requestId===routeRequestId)setMapStatus(msg,"loading")}));
+    const choices = (previous?.vehicle===vehicle&&previous?.choices) || uniqueRoutes(await compareTrips(origin, [destination.lat, destination.lon], controller.signal, vehicle,msg=>{if(requestId===routeRequestId)setMapStatus(msg,"loading")}));
     if (requestId !== routeRequestId || controller.signal.aborted) return;
     $('road-summary').style.display = '';
     const picker = $('route-choice');
@@ -1344,7 +1337,7 @@ async function findGasAlongRoute(destination, previous = null, chosen = -1) {
       currentRoute.summary = $('route-subtitle').textContent;
       renderMarkers();
       setMapStatus(`Tìm thấy ${onRoute.length} cây xăng dọc tuyến`, 'ok');
-      if (vehicle === 'car') {
+      if (vehicle === 'car'||baseRoute.distanceKm<=125) {
         enrichTopStationsWithDetour(onRoute, origin, destination, baseRoute, controller.signal).then((ranked) => {
           if (requestId !== routeRequestId || controller.signal.aborted || stations !== onRoute) return;
           const best = pickRecommendedNextStop(ranked);
@@ -1673,13 +1666,15 @@ function getActiveTripForNav() {
   };
 }
 
+let liveReroute;
 async function rerouteDuringNavigation(newOrigin) {
   if (!routeMode || !currentRoute?.destination) return;
-  const vehicle = $('vehicle').value;
+  const vehicle = currentRoute.vehicle;
   const target=currentRoute;
   const dest = target.destination;
   const stop = getActiveStopStation();
-  const ctrl = new AbortController();
+  liveReroute?.abort();
+  const ctrl = liveReroute = new AbortController();
 
   if (stop) {
     const baseChoices = await compareTrips(newOrigin, [dest.lat, dest.lon], ctrl.signal, vehicle);
@@ -1687,8 +1682,9 @@ async function rerouteDuringNavigation(newOrigin) {
     const baseMain = chooseTrip(baseChoices, preferShort);
     const baseRoute = { vehicle, distanceKm: baseMain.distanceKm, durationMin: baseMain.durationMin };
     const detour = await computeStationDetour(stop, newOrigin, [dest.lat, dest.lon], baseRoute, ctrl.signal);
-    if(target!==currentRoute||getActiveStopStation()!==stop)return;
+    if(ctrl.signal.aborted||target!==currentRoute||getActiveStopStation()!==stop)return;
     currentRoute.origin = newOrigin;
+    if(routeTarget)routeTarget.origin=newOrigin;
     currentRoute.choices = uniqueRoutes(baseChoices);
     Object.assign(currentRoute,{selected:baseMain,line:{type:'Feature',geometry:baseMain.geometry,properties:{}},
       steps:baseMain.steps,distanceKm:baseMain.distanceKm,durationMin:baseMain.durationMin,
@@ -1697,8 +1693,7 @@ async function rerouteDuringNavigation(newOrigin) {
     renderChoices(currentRoute,selectRoute);
     $('trip-options').hidden=true;
     stop.detour = detour;
-    loadRouteHazards({type:'Feature',geometry:detour.geometry,properties:{}});
-    currentRouteGeometry = paintRoute(detour.geometry, detour.steps);
+    showTrip(stop);
     navController.notifyRouteUpdated();
     return;
   }
@@ -1708,8 +1703,9 @@ async function rerouteDuringNavigation(newOrigin) {
   const mainLeg = chooseTrip(choices, preferShort);
   const line = { type: 'Feature', properties: {}, geometry: mainLeg.geometry };
 
-  if(target!==currentRoute||getActiveStopStation()!==stop)return;
+  if(ctrl.signal.aborted||target!==currentRoute||getActiveStopStation()!==stop)return;
   currentRoute.origin = newOrigin;
+  if(routeTarget)routeTarget.origin=newOrigin;
   currentRoute.choices = choices;
   currentRoute.line = line;
   currentRoute.steps = mainLeg.steps;
@@ -1749,6 +1745,7 @@ const navController = new NavigationController({
   },
   onToast: showToast,
   onStop: () => {
+    liveReroute?.abort();
     if (routeMode){displayPoints();fitTrip()}
   }
 });

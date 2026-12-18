@@ -1,5 +1,5 @@
-import {alongRoute} from './corridor.js?v=9140';
-import {active} from './schedule.js?v=9140';
+import {alongRoute} from './corridor.js?v=9150';
+import {active} from './schedule.js?v=9150';
 
 export function matchTrip(trip,c){
   const line=trip?.line?.geometry?.coordinates;
@@ -24,9 +24,9 @@ export function nextPoint(trip,progress){
   }
   return best;
 }
-import {cruisingLimit,currentSpeedLimit,speedDisplay} from './speed.js?v=9140';
-import {reminder} from './profile.js?v=9140';
-import {signSvg} from './road-types.js?v=9140';
+import {cruisingLimit,currentSpeedLimit,speedDisplay} from './speed.js?v=9150';
+import {reminder} from './profile.js?v=9150';
+import {signSvg} from './road-types.js?v=9150';
 
 export function thinRoads(width){
   if(Array.isArray(width)&&['interpolate','step'].includes(width[0])&&width.some(v=>v?.[0]==='zoom')){

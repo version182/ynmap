@@ -1,5 +1,5 @@
-import {profile,measures} from './profile.js?v=9140';
-import {active,validatePin,vietnamese,headings} from './schedule.js?v=9140';
+import {profile,measures} from './profile.js?v=9150';
+import {active,validatePin,vietnamese,headings} from './schedule.js?v=9150';
 import {loadCustomHazards} from './storage.js';
 // GeoJSON order [longitude, latitude]. Require a directed match, not a radius around a sign.
 const cell=([x,y])=>Math.floor(x*1000)*100000+Math.floor(y*1000);
@@ -97,20 +97,20 @@ export function conflict(line,vehicle,index,depart=Date.now(),minutes=0,pins=[],
         if(kind==='limit'||kind==='point'){
           if(!(Number(info[field])>limit)||dist(line[i],v)>1.7)continue;
           if(kind==='limit'&&!follows(line,i,-1,a))continue;
-          if(active(spec,kind==='limit'?depart+progress[i-1]*msPerMeter:arrival))return {kind,id,field,limit};
+          if(active(spec,kind==='limit'?depart+progress[i-1]*msPerMeter:arrival))return {kind,id,field,limit,at:i,point:line[i]};
           continue;
         }
         if(!(mode&mask)||dist(line[i],v)>1.7||!follows(line,i,-1,a))continue;
         if(spec&&!active(spec,kind==='access'?depart+progress[i-1]*msPerMeter:arrival))continue;
-        if(kind==='access')return {kind,id};
+        if(kind==='access')return {kind,id,at:i,point:line[i]};
         if(!line[i+1])continue;
         if(kind.startsWith('only_')){
           // Require clear divergence at the junction. A truncated route isn't evidence.
           const p=line[i+1];
           if(dist(v,p)<5||dist(v,b)<5)continue;
           const dot=(p[0]-v[0])*(b[0]-v[0])+(p[1]-v[1])*(b[1]-v[1]);
-          if(dot<.85*Math.hypot(p[0]-v[0],p[1]-v[1])*Math.hypot(b[0]-v[0],b[1]-v[1]))return {kind,id};
-        }else if(follows(line,i,1,b))return {kind,id};
+          if(dot<.85*Math.hypot(p[0]-v[0],p[1]-v[1])*Math.hypot(b[0]-v[0],b[1]-v[1]))return {kind,id,at:i,point:line[i]};
+        }else if(follows(line,i,1,b))return {kind,id,at:i,point:line[i]};
       }
     }
   }
@@ -122,6 +122,11 @@ export function checkedChoices(choices,vehicle,index){
   const reasons=choices.map(c=>conflict(c.geometry.coordinates,vehicle,index,depart,c.durationMin,pins,info));
   const ok=choices.filter((c,i)=>!reasons[i]);
   const size=reasons.find(r=>r?.field);
+  if(!ok.length&&vehicle==='scooter'&&reasons[0]?.point){
+    const error=new Error('Tuyến xe máy gặp hạn chế. Hãy chọn điểm trung gian khác.');
+    error.blocked=reasons[0];
+    throw error;
+  }
   if(!ok.length&&size)throw Error('Không có tuyến phù hợp. Có tuyến vượt giới hạn '+measures[size.field]+' '+size.limit+'.');
   if(!ok.length)throw Error('Các tuyến trả về đều trùng đoạn cấm hoặc hướng đi bị hạn chế theo OSM hoặc ghim cá nhân. Thử chọn điểm trung gian khác.');
   const removed=choices.length-ok.length;
